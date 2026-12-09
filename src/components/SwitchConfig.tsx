@@ -48,6 +48,7 @@ import {
   epochMillis,
   type SwitchDocument,
   type SwitchPort,
+  useNodeInfoQuery,
   useSwitchPortsQuery,
   useSwitchPresetsQuery,
   useSwitchQuery,
@@ -75,6 +76,7 @@ import {
   withLag,
   withoutLag,
 } from "@/lib/api/switchDraft";
+import { nodeOwnName } from "@/lib/nodeNames";
 import { cn } from "@/lib/utils";
 
 const human = (bytes: number) => filesize(bytes, { standard: "jedec" });
@@ -160,6 +162,18 @@ function TrafficCell({ port }: { port: SwitchPort | undefined }) {
 /** The port's name, with the BMC, bond, or LACP slave marked. */
 function PortName({ name, lag }: { name: string; lag: boolean }) {
   const { t } = useTranslation();
+  const { data: nodeInfo } = useNodeInfoQuery();
+  // node1..node4 carry the node's own name (Power Control, Edit) when it has
+  // one, the way bmc carries "this board": the ports are what a person wires
+  // VLANs to, and they know their nodes by name.
+  const nodeMatch = /^node([1-4])$/.exec(name);
+  const nodeName = nodeMatch
+    ? nodeOwnName(
+        nodeInfo,
+        Number(nodeMatch[1]) - 1,
+        t("nodes.node", { nodeId: Number(nodeMatch[1]) })
+      )
+    : null;
   const note =
     name === BMC_PORT
       ? t("switchConfig.thisBoard")
@@ -175,6 +189,15 @@ function PortName({ name, lag }: { name: string; lag: boolean }) {
       {note && (
         <span className="ml-2 text-xs whitespace-nowrap text-muted-foreground">
           {note}
+        </span>
+      )}
+      {!note && nodeName && (
+        <span
+          data-slot="node-name"
+          title={nodeName}
+          className="ml-2 inline-block max-w-40 truncate align-bottom text-xs text-muted-foreground"
+        >
+          {nodeName}
         </span>
       )}
     </>
