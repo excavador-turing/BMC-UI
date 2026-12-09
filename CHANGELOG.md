@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v4.10.0] — 2026-12-09
+
+The name you gave each node now shows beside its number wherever a page
+chooses or lists nodes. Suggested by maximede (Discord), with a mock-up. Thank
+you.
+
 ### Added
 
 - **Node names next to node numbers on Console, Flash Node, USB and Switch.**
