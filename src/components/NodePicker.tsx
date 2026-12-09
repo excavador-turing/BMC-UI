@@ -4,6 +4,8 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Field, FieldLabel } from "@/components/ui/field";
+import { useNodeInfoQuery } from "@/lib/api/get";
+import { nodeOwnName } from "@/lib/nodeNames";
 import { cn } from "@/lib/utils";
 
 const NODE_INDEXES = [0, 1, 2, 3] as const;
@@ -22,6 +24,11 @@ const NODE_INDEXES = [0, 1, 2, 3] as const;
  * unchanged. An empty value means nothing is chosen yet (the USB page, when
  * the board reports no node); a radio group cannot be emptied by clicking,
  * which is the point -- a node is always chosen once one is.
+ *
+ * Each segment carries the node's own name under its number when it has one
+ * (Power Control, Edit): people remember "rk1-ubuntu-node-01", not "node 1".
+ * The names come from the same node information the Power Control and Console
+ * pages read, and a board that does not answer it leaves plain numbers.
  */
 export default function NodePicker({
   label,
@@ -40,6 +47,11 @@ export default function NodePicker({
 }) {
   const { t } = useTranslation();
   const labelId = useId();
+  const { data: nodeInfo } = useNodeInfoQuery();
+  const names = NODE_INDEXES.map((index) =>
+    nodeOwnName(nodeInfo, index, t("nodes.node", { nodeId: index + 1 }))
+  );
+  const anyName = names.some((name) => name !== null);
 
   return (
     <Field className={className}>
@@ -57,12 +69,13 @@ export default function NodePicker({
       >
         {NODE_INDEXES.map((index) => {
           const itemValue = String(index);
+          const name = names[index];
           return (
             <Radio.Root
               key={itemValue}
               value={itemValue}
               nativeButton
-              render={<button type="button" />}
+              render={<button type="button" title={name ?? undefined} />}
               onKeyDown={(event) => {
                 // A radio activates on Space alone; Enter is the key people
                 // reach for on a button-shaped choice, so it chooses too.
@@ -72,11 +85,26 @@ export default function NodePicker({
                 }
               }}
               className={cn(
-                "inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-md px-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/60 data-checked:bg-primary data-checked:text-primary-foreground data-checked:shadow-sm data-checked:hover:bg-primary data-checked:hover:text-primary-foreground data-disabled:cursor-not-allowed"
+                "inline-flex min-w-0 cursor-pointer items-center justify-center rounded-md px-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/60 data-checked:bg-primary data-checked:text-primary-foreground data-checked:shadow-sm data-checked:hover:bg-primary data-checked:hover:text-primary-foreground data-disabled:cursor-not-allowed",
+                // Every segment grows to two lines when any node has a name,
+                // so the four stay one height.
+                anyName ? "min-h-11 py-1" : "h-8"
               )}
             >
-              <span className="truncate">
-                {t("nodes.node", { nodeId: index + 1 })}
+              <span className="flex min-w-0 flex-col items-center leading-tight">
+                <span className="max-w-full truncate">
+                  {t("nodes.node", { nodeId: index + 1 })}
+                </span>
+                {/* Spoken as "Node 1, rk1-ubuntu-node-01", not run together. */}
+                {name && <span className="sr-only">, </span>}
+                {name && (
+                  <span
+                    data-slot="node-name"
+                    className="max-w-full truncate text-xs font-normal opacity-80"
+                  >
+                    {name}
+                  </span>
+                )}
               </span>
             </Radio.Root>
           );

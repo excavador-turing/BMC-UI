@@ -10,6 +10,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Node names next to node numbers on Console, Flash Node, USB and Switch.**
+  People name their nodes under Power Control, Edit ("rk1-ubuntu-node-01"),
+  and remember them by those names, but the pages that choose or list a node
+  showed only "Node 1" to "Node 4", so choosing the right one meant keeping the
+  mapping in your head. The node picker on Console, Flash Node and USB now
+  shows each node's name under its number, and the Switch page shows it beside
+  `node1` to `node4`, as it already says "this board" beside `bmc`. A node
+  without a name, or whose name only repeats the default "Node N", stays as it
+  was; a board that does not answer the node information leaves plain
+  numbers. Thanks to maximede (Discord) for the idea and the mock-up.
+
 ## [v4.9.1] — 2026-11-25
 
 A notice when the console looks like the wrong speed, and the install dialog no
