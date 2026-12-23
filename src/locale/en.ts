@@ -808,6 +808,12 @@ export type Translations = typeof translations;
  * This type is used to define optional translations for a component.
  * If a key is not present, the default English translation will be used.
  */
-export type OptionalTranslations = {
-  [Key in keyof Translations]?: Translations[Key];
-};
+/**
+ * A missing key, at any depth, falls back to English. A present section does
+ * not have to repeat every English string.
+ */
+type DeepPartial<T> = T extends object
+  ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T;
+
+export type OptionalTranslations = DeepPartial<Translations>;

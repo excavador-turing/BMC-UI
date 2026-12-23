@@ -1,4 +1,3 @@
-import { filesize } from "filesize";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -25,7 +24,7 @@ import {
   useSdCardPresenceQuery,
   useSdCardQuery,
 } from "@/lib/api/get";
-import { EMPTY_VALUE } from "@/lib/format";
+import { bytesLabel, EMPTY_VALUE } from "@/lib/format";
 
 /**
  * `filesize` throws "Invalid number" on anything that is not one, and the
@@ -34,7 +33,7 @@ import { EMPTY_VALUE } from "@/lib/format";
  */
 const human = (bytes: number | null | undefined) =>
   typeof bytes === "number" && Number.isFinite(bytes)
-    ? filesize(bytes, { standard: "jedec" })
+    ? bytesLabel(bytes)
     : EMPTY_VALUE;
 
 /**

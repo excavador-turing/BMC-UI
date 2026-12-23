@@ -1,4 +1,3 @@
-import { filesize } from "filesize";
 import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -22,14 +21,13 @@ import {
   useThermalQuery,
 } from "@/lib/api/get";
 import {
+  bytesLabel,
   eepromLabel,
   EMPTY_VALUE,
   isReading,
   versionLabel,
 } from "@/lib/format";
 import { hottestReading } from "@/lib/thermal";
-
-const human = (bytes: number) => filesize(bytes, { standard: "jedec" });
 
 /** What a section that reported `present: false` renders as. */
 function Absent() {
@@ -100,7 +98,7 @@ function MemoryReading({ memory }: { memory: HealthMemory }) {
     <UsageBar
       aria-label={t("info.ariaMemoryUtilization")}
       value={Math.round((used / total) * 100)}
-      label={`${human(used)} / ${human(total)}`}
+      label={`${bytesLabel(used)} / ${bytesLabel(total)}`}
       warningOnHigh
     />
   );
@@ -116,7 +114,7 @@ function NandReading({ nand }: { nand: HealthNand }) {
   if (!nand.present) return <Absent />;
 
   const free = isReading(nand.available_bytes)
-    ? t("info.healthNandFreeBytes", { size: human(nand.available_bytes) })
+    ? t("info.healthNandFreeBytes", { size: bytesLabel(nand.available_bytes) })
     : isReading(nand.available_eraseblocks) && isReading(nand.total_eraseblocks)
       ? t("info.healthNandFree", {
           available: nand.available_eraseblocks,
@@ -152,7 +150,7 @@ function StorageRows() {
         <UsageBar
           aria-label={t("info.ariaStorageUtilization")}
           value={Math.round((used / storage.total_bytes) * 100)}
-          label={`${human(used)} / ${human(storage.total_bytes)}`}
+          label={`${bytesLabel(used)} / ${bytesLabel(storage.total_bytes)}`}
           warningOnHigh
         />
       </TableItem>

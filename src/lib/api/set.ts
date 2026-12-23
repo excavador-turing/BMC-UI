@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useAxiosWithAuth } from "./_core";
 import type { FirmwareSources, SwitchDocument } from "./get";
+import { type APIResponse, legacyResult, legacySet } from "./legacy.ts";
 import { SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
 import { sendStateChange } from "./stateChange.ts";
 import { REPAIR_HEADERS, repairBody } from "./storageView";
@@ -12,12 +13,6 @@ import { unstageRequest } from "./unstage.ts";
 // MutationCache (`reportMutationError`), with the board's own words.
 // `meta.errorTitle` names the toast's title (an i18n key); `meta.shownInPlace`
 // says which errors the page already shows where they happened.
-
-interface APIResponse<T> {
-  response: {
-    result: T;
-  }[];
-}
 
 interface LoginResponse {
   id: string;
@@ -51,14 +46,9 @@ export function usePowerNodeMutation() {
     meta: { errorTitle: "nodes.powerFailed" },
     mutationKey: ["nodePowerMutation"],
     mutationFn: async (variables: { nodeId: number; powerOn: boolean }) => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "power",
-          [`node${variables.nodeId}`]: variables.powerOn ? "1" : "0",
-        },
+      return legacySet<string>(api, "power", {
+        [`node${variables.nodeId}`]: variables.powerOn ? "1" : "0",
       });
-      return response.data.response[0].result;
     },
     onSettled: () => {
       // Invalidate the query for the power tab data
@@ -111,14 +101,7 @@ export function useResetNodeMutation() {
     meta: { errorTitle: "nodes.pmError" },
     mutationKey: ["setResetNodeMutation"],
     mutationFn: async (nodeId: number) => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "reset",
-          node: nodeId,
-        },
-      });
-      return response.data.response[0].result;
+      return legacySet<string>(api, "reset", { node: nodeId });
     },
   });
 }
@@ -131,14 +114,7 @@ export function useNetworkResetMutation() {
     meta: { errorTitle: "network.resetSwitchButton" },
     mutationKey: ["networkResetMutation"],
     mutationFn: async () => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "network",
-          cmd: "reset",
-        },
-      });
-      return response.data.response[0].result;
+      return legacySet<string>(api, "network", { cmd: "reset" });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["infoTabData"] });
@@ -153,13 +129,7 @@ export function useRebootBMCMutation() {
     meta: { errorTitle: "info.rebootFailed" },
     mutationKey: ["rebootBMCMutation"],
     mutationFn: async () => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "reboot",
-        },
-      });
-      return response.data.response[0].result;
+      return legacySet<string>(api, "reboot");
     },
   });
 }
@@ -193,13 +163,7 @@ export function useReloadBMCMutation() {
     meta: { errorTitle: "info.reloadDaemonFailed" },
     mutationKey: ["reloadBMCMutation"],
     mutationFn: async () => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "reload",
-        },
-      });
-      return response.data.response[0].result;
+      return legacySet<string>(api, "reload");
     },
   });
 }
@@ -212,15 +176,10 @@ export function useUSBModeMutation() {
     meta: { errorTitle: "usb.changeFailedTitle" },
     mutationKey: ["usbModeMutation"],
     mutationFn: async (variables: { node: number; mode: number }) => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "usb",
-          mode: variables.mode,
-          node: variables.node,
-        },
+      return legacySet<string>(api, "usb", {
+        mode: variables.mode,
+        node: variables.node,
       });
-      return response.data.response[0].result;
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["usbTabData"] });
@@ -249,16 +208,11 @@ export function useCoolingDeviceMutation() {
        */
       mode?: "auto" | "manual";
     }) => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "cooling",
-          device: variables.device,
-          speed: variables.speed,
-          ...(variables.mode ? { mode: variables.mode } : {}),
-        },
+      return legacySet<string>(api, "cooling", {
+        device: variables.device,
+        speed: variables.speed,
+        ...(variables.mode ? { mode: variables.mode } : {}),
       });
-      return response.data.response[0].result;
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["coolingDevices"] });
@@ -274,14 +228,9 @@ export function useUSBNode1Mutation() {
     meta: { errorTitle: "usb.changeFailedTitle" },
     mutationKey: ["usbNode1Mutation"],
     mutationFn: async (variables: { alternative_port: boolean }) => {
-      const response = await sendStateChange<APIResponse<string>>(api, "/bmc", {
-        params: {
-          opt: "set",
-          type: "usb_node1",
-          alternative_port: variables.alternative_port ? "" : null,
-        },
+      return legacySet<string>(api, "usb_node1", {
+        alternative_port: variables.alternative_port ? "" : null,
       });
-      return response.data.response[0].result;
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["usbNode1"] });
@@ -298,18 +247,9 @@ export function useSetFirmwareSourcesMutation() {
     meta: { errorTitle: "firmwareUpgrade.sourcesRejected" },
     mutationKey: ["setFirmwareSources"],
     mutationFn: async (sources: FirmwareSources) => {
-      const response = await sendStateChange<APIResponse<FirmwareSources>>(
-        api,
-        "/bmc",
-        {
-          params: {
-            opt: "set",
-            type: "firmware_sources",
-            sources: JSON.stringify(sources),
-          },
-        }
-      );
-      return response.data.response[0].result;
+      return legacySet<FirmwareSources>(api, "firmware_sources", {
+        sources: JSON.stringify(sources),
+      });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["firmwareSources"] });
@@ -344,27 +284,24 @@ export function useInstallFirmwareMutation() {
        */
       localFile?: string;
     }) => {
-      const params = variables.localFile
-        ? {
-            opt: "set",
-            type: "firmware",
-            local: 1,
-            file: variables.localFile,
-          }
-        : {
-            opt: "set",
-            type: "firmware_install",
-            source: variables.source,
-            version: variables.version,
-            ...(variables.allowDowngrade ? { allow_downgrade: 1 } : {}),
-          };
       // The board fetches and stages the image before it answers.
-      const response = await sendStateChange<APIResponse<unknown>>(
-        api,
-        "/bmc",
-        { params, timeout: SLOW_CHANGE_TIMEOUT_MS }
-      );
-      return response.data.response[0].result;
+      return variables.localFile
+        ? legacySet(
+            api,
+            "firmware",
+            { local: 1, file: variables.localFile },
+            { timeout: SLOW_CHANGE_TIMEOUT_MS }
+          )
+        : legacySet(
+            api,
+            "firmware_install",
+            {
+              source: variables.source,
+              version: variables.version,
+              ...(variables.allowDowngrade ? { allow_downgrade: 1 } : {}),
+            },
+            { timeout: SLOW_CHANGE_TIMEOUT_MS }
+          );
     },
     onSuccess: async () => {
       // The slot panel now has something staged to report.
@@ -397,7 +334,7 @@ export function useUnstageFirmwareMutation() {
         "/bmc",
         unstageRequest()
       );
-      return response.data.response[0].result;
+      return legacyResult(response.data);
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["firmwareSlots"] }),
@@ -419,14 +356,7 @@ export function useSetHostnameMutation() {
     meta: { errorTitle: "settings.hostnameTitle" },
     mutationKey: ["setHostname"],
     mutationFn: async (name: string) => {
-      const response = await sendStateChange<APIResponse<unknown>>(
-        api,
-        "/bmc",
-        {
-          params: { opt: "set", type: "hostname", name },
-        }
-      );
-      return response.data.response[0].result;
+      return legacySet(api, "hostname", { name });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["hostname"] });
@@ -445,14 +375,7 @@ export function useSetNtpMutation() {
     meta: { errorTitle: "settings.timeTitle" },
     mutationKey: ["setNtp"],
     mutationFn: async (servers: string[]) => {
-      const response = await sendStateChange<APIResponse<unknown>>(
-        api,
-        "/bmc",
-        {
-          params: { opt: "set", type: "ntp", servers: servers.join(",") },
-        }
-      );
-      return response.data.response[0].result;
+      return legacySet(api, "ntp", { servers: servers.join(",") });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["ntp"] });
@@ -475,15 +398,12 @@ export function useImportConfigMutation() {
     meta: { errorTitle: "settings.configTitle" },
     mutationKey: ["importConfig"],
     mutationFn: async (document: string) => {
-      const response = await sendStateChange<APIResponse<ImportReport>>(
+      return legacySet<ImportReport>(
         api,
-        "/bmc",
-        {
-          params: { opt: "set", type: "config", config: document },
-          timeout: SLOW_CHANGE_TIMEOUT_MS,
-        }
+        "config",
+        { config: document },
+        { timeout: SLOW_CHANGE_TIMEOUT_MS }
       );
-      return response.data.response[0].result;
     },
     onSuccess: async () => {
       // An import can touch any of these, so none of them can be trusted.

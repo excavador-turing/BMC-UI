@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The legacy envelope, an upload, a reboot, a byte count and the query client each exist once.** `legacyGet`, `legacySet` and `guardedGet` are the `opt=` calls and the "this daemon has no …" check. Both uploads post the file through one helper. A reboot still closes its dialog before the request. Byte sizes use `bytesLabel`. Locale strings that were a copy of English are left out, so a change to `en.ts` shows through. The fleet still does not retry a failed read, and the board application still does. The reboot dialog stays its own component, because its button is the loading button.
+
 ## [v4.10.0] — 2026-12-09
 
 The name you gave each node now shows beside its number wherever a page

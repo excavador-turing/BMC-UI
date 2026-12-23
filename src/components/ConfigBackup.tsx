@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useAxiosWithAuth } from "@/lib/api/_core";
 import { useBackupMutation } from "@/lib/api/file";
+import { legacyGet } from "@/lib/api/legacy";
 import { type ImportReport, useImportConfigMutation } from "@/lib/api/set";
 
 /**
@@ -66,18 +67,12 @@ export default function ConfigBackup() {
   const doExport = async () => {
     setExporting(true);
     try {
-      const response = await api.get<{ response: { result: unknown }[] }>(
-        "/bmc",
-        {
-          params: {
-            opt: "get",
-            type: "config",
-            ...(withSecrets ? { secrets: 1 } : {}),
-          },
-        }
-      );
       const document = JSON.stringify(
-        response.data.response[0].result,
+        await legacyGet(
+          api,
+          "config",
+          withSecrets ? { secrets: 1 } : undefined
+        ),
         null,
         2
       );

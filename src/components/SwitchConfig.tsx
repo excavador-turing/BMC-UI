@@ -1,4 +1,3 @@
-import { filesize } from "filesize";
 import { PencilIcon, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -76,10 +75,9 @@ import {
   withLag,
   withoutLag,
 } from "@/lib/api/switchDraft";
+import { bytesLabel } from "@/lib/format";
 import { nodeOwnName } from "@/lib/nodeNames";
 import { cn } from "@/lib/utils";
-
-const human = (bytes: number) => filesize(bytes, { standard: "jedec" });
 
 /** A value that follows another one, late. */
 function useDebounced<T>(value: T, ms: number): T {
@@ -152,8 +150,8 @@ function TrafficCell({ port }: { port: SwitchPort | undefined }) {
   return (
     <span className="text-muted-foreground">
       {t("network.switchPortTraffic", {
-        rx: human(port.rx_bytes ?? 0),
-        tx: human(port.tx_bytes ?? 0),
+        rx: bytesLabel(port.rx_bytes ?? 0),
+        tx: bytesLabel(port.tx_bytes ?? 0),
       })}
     </span>
   );

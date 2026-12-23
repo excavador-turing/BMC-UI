@@ -9,6 +9,12 @@ import { useAxiosWithAuth } from "./_core";
 import { nodesOnReboot, type RebootNodes } from "./boardRevision";
 import { sdCardPresent } from "./firmwarePage";
 import {
+  type APIResponse,
+  guardedGet,
+  legacyGet,
+  requireDaemon,
+} from "./legacy.ts";
+import {
   POLL_TIMEOUT_MS,
   SLOW_READ_TIMEOUT_MS,
   TRANSFER_POLL_TIMEOUT_MS,
@@ -28,12 +34,6 @@ import { parseStorage } from "./storageView";
  * which is how one failed `about` used to blank the interface.
  */
 type Schemas = components["schemas"];
-
-interface APIResponse<T> {
-  response: {
-    result: T;
-  }[];
-}
 
 interface USBTabResponse {
   bus_type: "Single bus" | "Usb hub";
@@ -327,13 +327,7 @@ export function useUSBTabData() {
   return useSuspenseQuery({
     queryKey: ["usbTabData"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<USBTabResponse[]>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "usb",
-        },
-      });
-      return response.data.response[0].result[0];
+      return (await legacyGet<USBTabResponse[]>(api, "usb"))[0];
     },
   });
 }
@@ -344,13 +338,7 @@ export function usePowerTabData() {
   return useSuspenseQuery({
     queryKey: ["powerTabData"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<PowerTabResponse>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "power",
-        },
-      });
-      return response.data.response[0].result;
+      return legacyGet<PowerTabResponse>(api, "power");
     },
   });
 }
@@ -366,10 +354,7 @@ export function useFirmwareSourcesQuery() {
   return useQuery({
     queryKey: ["firmwareSources"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<FirmwareSources>>("/bmc", {
-        params: { opt: "get", type: "firmware_sources" },
-      });
-      return response.data.response[0].result;
+      return legacyGet<FirmwareSources>(api, "firmware_sources");
     },
     retry: false,
   });
@@ -390,11 +375,9 @@ export function useFirmwareAvailableQuery() {
   const query = useQuery({
     queryKey: ["firmwareAvailable"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<FirmwareCatalog>>("/bmc", {
-        params: { opt: "get", type: "firmware_available" },
+      return legacyGet<FirmwareCatalog>(api, "firmware_available", undefined, {
         timeout: SLOW_READ_TIMEOUT_MS,
       });
-      return response.data.response[0].result;
     },
     refetchInterval: false,
     retry: false,
@@ -413,13 +396,14 @@ export function useFirmwareAvailableQuery() {
    * up, and stops when it clears.
    */
   const checkNow = async () => {
-    const response = await api.get<APIResponse<FirmwareCatalog>>("/bmc", {
-      params: { opt: "get", type: "firmware_available", refresh: 1 },
-      timeout: SLOW_READ_TIMEOUT_MS,
-    });
     queryClient.setQueryData(
       ["firmwareAvailable"],
-      response.data.response[0].result
+      await legacyGet<FirmwareCatalog>(
+        api,
+        "firmware_available",
+        { refresh: 1 },
+        { timeout: SLOW_READ_TIMEOUT_MS }
+      )
     );
   };
 
@@ -432,11 +416,9 @@ export function useUpdateCheckQuery() {
   return useQuery({
     queryKey: ["updateCheck"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<UpdateCheckResponse>>("/bmc", {
-        params: { opt: "get", type: "update_check" },
+      return legacyGet<UpdateCheckResponse>(api, "update_check", undefined, {
         timeout: SLOW_READ_TIMEOUT_MS,
       });
-      return response.data.response[0].result;
     },
     // The daemon caches this for an hour; asking more often only spends the
     // board's cores. Never retried: a board with no route out answers the
@@ -454,15 +436,10 @@ export function useAboutTabData() {
     queryKey: ["aboutTabData"],
     staleTime: 1000 * 60 * 60, // Valid for 1 hour
     queryFn: async () => {
-      const response = await api.get<APIResponse<AboutTabResponse>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "about",
-        },
-      });
+      const result = await legacyGet<AboutTabResponse>(api, "about");
       return {
-        ...response.data.response[0].result,
-        buildtime: new Date(response.data.response[0].result.buildtime),
+        ...result,
+        buildtime: new Date(result.buildtime),
       };
     },
   });
@@ -474,13 +451,7 @@ export function useInfoTabData() {
   return useSuspenseQuery({
     queryKey: ["infoTabData"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<InfoTabResponse>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "info",
-        },
-      });
-      return response.data.response[0].result;
+      return legacyGet<InfoTabResponse>(api, "info");
     },
   });
 }
@@ -502,10 +473,7 @@ export function useSdCardPresenceQuery(enabled = true) {
     queryKey: ["infoTabData"],
     enabled,
     queryFn: async () => {
-      const response = await api.get<APIResponse<InfoTabResponse>>("/bmc", {
-        params: { opt: "get", type: "info" },
-      });
-      return response.data.response[0].result;
+      return legacyGet<InfoTabResponse>(api, "info");
     },
     select: (info) => sdCardPresent(info.storage),
     retry: false,
@@ -513,13 +481,7 @@ export function useSdCardPresenceQuery(enabled = true) {
 }
 
 async function fetchNodeInfo(api: ReturnType<typeof useAxiosWithAuth>) {
-  const response = await api.get<APIResponse<NodeInfoResponse[]>>("/bmc", {
-    params: {
-      opt: "get",
-      type: "node_info",
-    },
-  });
-  return response.data.response[0].result;
+  return legacyGet<NodeInfoResponse[]>(api, "node_info");
 }
 
 export function useNodesTabData() {
@@ -615,14 +577,12 @@ export function useFirmwareSlotsQuery() {
   return useQuery({
     queryKey: ["firmwareSlots"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<FirmwareSlotsWire>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "firmware_slots",
-        },
-        timeout: POLL_TIMEOUT_MS,
-      });
-      const result = response.data.response[0].result;
+      const result = await legacyGet<FirmwareSlotsWire>(
+        api,
+        "firmware_slots",
+        undefined,
+        { timeout: POLL_TIMEOUT_MS }
+      );
       return {
         running: result.running ?? null,
         rollback: result.rollback ?? null,
@@ -647,13 +607,7 @@ export function useCoolingDevicesQuery() {
   return useSuspenseQuery({
     queryKey: ["coolingDevices"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<CoolingDevice[]>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "cooling",
-        },
-      });
-      return response.data.response[0].result;
+      return legacyGet<CoolingDevice[]>(api, "cooling");
     },
   });
 }
@@ -690,14 +644,12 @@ export function useThermalQuery(intervalMs = 5000) {
   return useQuery({
     queryKey: ["thermal", intervalMs],
     queryFn: async () => {
-      const response = await api.get<APIResponse<ThermalResponse>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "thermal",
-        },
-        timeout: POLL_TIMEOUT_MS,
-      });
-      const result = response.data.response[0].result;
+      const result = await legacyGet<ThermalResponse>(
+        api,
+        "thermal",
+        undefined,
+        { timeout: POLL_TIMEOUT_MS }
+      );
       return {
         sensors: result.sensors ?? [],
         // The levels table is normalised the same way the lists are: a daemon
@@ -741,14 +693,9 @@ export function useHealthQuery() {
   return useQuery({
     queryKey: ["health"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<HealthWire>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "health",
-        },
+      const result = await legacyGet<HealthWire>(api, "health", undefined, {
         timeout: POLL_TIMEOUT_MS,
       });
-      const result = response.data.response[0].result;
       const clock = result.clock;
       return {
         uptime_seconds: result.uptime_seconds ?? null,
@@ -818,10 +765,7 @@ export function useSdCardQuery(enabled = true) {
       // maxItems: 1` and the board agrees. Reading it as an object gives an
       // undefined `free`, which reaches `filesize` and throws "Invalid
       // number" -- a blank tab with the cause three layers away.
-      const response = await api.get<APIResponse<SdCardUsage[]>>("/bmc", {
-        params: { opt: "get", type: "sdcard" },
-      });
-      return response.data.response[0].result[0];
+      return (await legacyGet<SdCardUsage[]>(api, "sdcard"))[0];
     },
     // No polling. A card's capacity does not move while you look at it, and
     // this board has 116 MB of RAM -- every interval here is a cost it pays
@@ -844,10 +788,7 @@ export function useSdCardFilesQuery(enabled: boolean) {
     queryKey: ["sdCardFiles"],
     enabled,
     queryFn: async () => {
-      const response = await api.get<APIResponse<SdCardEntry[]>>("/bmc", {
-        params: { opt: "get", type: "sdcard_files" },
-      });
-      return response.data.response[0].result;
+      return legacyGet<SdCardEntry[]>(api, "sdcard_files");
     },
     // A daemon older than 2.34.0 has no such endpoint and will answer the
     // same way in five seconds. The picker says so rather than spinning.
@@ -862,14 +803,11 @@ export function useSwitchPortsQuery() {
   return useQuery({
     queryKey: ["switchPorts"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<NetworkTabResponse>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "network",
-        },
-        timeout: POLL_TIMEOUT_MS,
-      });
-      return response.data.response[0].result.ports;
+      return (
+        await legacyGet<NetworkTabResponse>(api, "network", undefined, {
+          timeout: POLL_TIMEOUT_MS,
+        })
+      ).ports;
     },
     // Stop polling once it has failed: an older daemon will fail the same
     // way in five seconds' time, and a panel reporting its own absence has no
@@ -885,14 +823,7 @@ export function useUSBNode1Query() {
   return useSuspenseQuery({
     queryKey: ["usbNode1"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<boolean>>("/bmc", {
-        params: {
-          opt: "get",
-          type: "usb_node1",
-        },
-      });
-
-      return response.data.response[0].result;
+      return legacyGet<boolean>(api, "usb_node1");
     },
   });
 }
@@ -968,10 +899,7 @@ export function useHostnameQuery() {
   return useQuery({
     queryKey: ["hostname"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<HostnameResponse>>("/bmc", {
-        params: { opt: "get", type: "hostname" },
-      });
-      return response.data.response[0].result;
+      return legacyGet<HostnameResponse>(api, "hostname");
     },
     // Plain useQuery with retry off, like everything else this fork added: an
     // older bmcd that has no such endpoint must degrade to a missing card
@@ -1032,11 +960,9 @@ export function useNtpQuery() {
   return useQuery({
     queryKey: ["ntp"],
     queryFn: async () => {
-      const response = await api.get<APIResponse<NtpResponse>>("/bmc", {
-        params: { opt: "get", type: "ntp" },
+      return legacyGet<NtpResponse>(api, "ntp", undefined, {
         timeout: POLL_TIMEOUT_MS,
       });
-      return response.data.response[0].result;
     },
     // The clock line underneath is live state, and a person who has just
     // pointed the board at a server wants to see it take within a poll.
@@ -1298,13 +1224,13 @@ export function useSwitchQuery() {
   return useQuery({
     queryKey: ["switch"],
     queryFn: async () => {
-      const { data } = await api.get<unknown>("/bmc/network/switch", {
-        timeout: POLL_TIMEOUT_MS,
-      });
-      if (!isSwitchState(data)) {
-        throw new Error("this daemon has no /bmc/network/switch endpoint");
-      }
-      return data;
+      return guardedGet(
+        api,
+        "/bmc/network/switch",
+        isSwitchState,
+        "this daemon has no /bmc/network/switch endpoint",
+        { timeout: POLL_TIMEOUT_MS }
+      );
     },
     // A pending change has a deadline, and a card that shows a countdown must
     // notice when the board reverts on its own. Polling stops the moment the
@@ -1321,11 +1247,12 @@ export function useSwitchPresetsQuery() {
   return useQuery({
     queryKey: ["switchPresets"],
     queryFn: async () => {
-      const { data } = await api.get<unknown>("/bmc/network/switch/presets");
-      if (!isSwitchPresets(data)) {
-        throw new Error("this daemon has no switch presets");
-      }
-      return data;
+      return guardedGet(
+        api,
+        "/bmc/network/switch/presets",
+        isSwitchPresets,
+        "this daemon has no switch presets"
+      );
     },
     // The board's own expansion of its presets does not change between
     // releases, so this is fetched once and kept.
@@ -1380,10 +1307,11 @@ export function useSwitchValidationQuery(document: SwitchDocument | null) {
         // the first reading, and it was the second).
         throw new ValidationRefused(reasonFrom(error));
       }
-      if (!isSwitchVerdict(data)) {
-        throw new Error("this daemon cannot check a switch document");
-      }
-      return data;
+      return requireDaemon(
+        data,
+        isSwitchVerdict,
+        "this daemon cannot check a switch document"
+      );
     },
     // A verdict about a document cannot go stale: the document is the whole
     // input, and it is in the key.
@@ -1539,13 +1467,13 @@ export function useAddressQuery() {
   return useQuery({
     queryKey: ["address"],
     queryFn: async () => {
-      const { data } = await api.get<unknown>("/bmc/network/address", {
-        timeout: POLL_TIMEOUT_MS,
-      });
-      if (!isAddressState(data)) {
-        throw new Error("this daemon has no /bmc/network/address endpoint");
-      }
-      return data;
+      return guardedGet(
+        api,
+        "/bmc/network/address",
+        isAddressState,
+        "this daemon has no /bmc/network/address endpoint",
+        { timeout: POLL_TIMEOUT_MS }
+      );
     },
     // A pending change has a deadline; the card must notice the board
     // reverting on its own. Polling stops the moment the query errors.
@@ -1560,11 +1488,12 @@ export function useAddressLimitsQuery() {
   return useQuery({
     queryKey: ["addressLimits"],
     queryFn: async () => {
-      const { data } = await api.get<unknown>("/bmc/network/address/limits");
-      if (!isAddressLimits(data)) {
-        throw new Error("this daemon publishes no address limits");
-      }
-      return data;
+      return guardedGet(
+        api,
+        "/bmc/network/address/limits",
+        isAddressLimits,
+        "this daemon publishes no address limits"
+      );
     },
     staleTime: Infinity,
     retry: false,
@@ -1584,10 +1513,11 @@ export function useAddressValidationQuery(document: AddressDocument | null) {
         "/bmc/network/address/validate",
         document
       );
-      if (!isAddressVerdict(data)) {
-        throw new Error("this daemon cannot check an address");
-      }
-      return data;
+      return requireDaemon(
+        data,
+        isAddressVerdict,
+        "this daemon cannot check an address"
+      );
     },
     staleTime: Infinity,
     retry: false,
@@ -1600,11 +1530,12 @@ export function useTlsCertificateQuery() {
   return useQuery({
     queryKey: ["tlsCertificate"],
     queryFn: async () => {
-      const { data } = await api.get<unknown>("/bmc/tls/certificate");
-      if (!isTlsCertificate(data)) {
-        throw new Error("this daemon has no /bmc/tls/certificate endpoint");
-      }
-      return data;
+      return guardedGet(
+        api,
+        "/bmc/tls/certificate",
+        isTlsCertificate,
+        "this daemon has no /bmc/tls/certificate endpoint"
+      );
     },
     retry: false,
   });
@@ -1616,11 +1547,12 @@ export function useAccessQuery() {
   return useQuery({
     queryKey: ["access"],
     queryFn: async () => {
-      const { data } = await api.get<unknown>("/bmc/access");
-      if (!isAccessState(data)) {
-        throw new Error("this daemon has no /bmc/access endpoint");
-      }
-      return data;
+      return guardedGet(
+        api,
+        "/bmc/access",
+        isAccessState,
+        "this daemon has no /bmc/access endpoint"
+      );
     },
     // One try, no retries: the card hides itself either way, and three
     // attempts only delay that by a few seconds on every older board.
@@ -1673,6 +1605,7 @@ export function useRebootNodesQuery() {
     queryKey: ["rebootNodes"],
     queryFn: async (): Promise<RebootNodes> => {
       try {
+        // legacyGet throws on a non-envelope; this returns "unknown".
         const { data } = await api.get<
           APIResponse<{ board_revision?: unknown }>
         >("/bmc", { params: { opt: "get", type: "about" } });
