@@ -9,6 +9,8 @@
  *
  * A hook's `meta` can shape the report:
  * - `errorTitle`: an i18n key for the title. Default `ui.requestFailed`.
+ *   An error that carries its own `errorTitle` string uses that instead, so
+ *   one mutation can fail in two ways that are not the same sentence.
  * - `shownInPlace(error)`: true for an error the page already shows where it
  *   happened (the sign-in form, the switch card's question), so it is not
  *   reported a second time.
@@ -41,6 +43,13 @@ export interface ErrorReporter {
 
 export const DEFAULT_ERROR_TITLE = "ui.requestFailed";
 
+/** An i18n key an error brought with it, when it names its own title. */
+function titleOn(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  const key = (error as { errorTitle?: unknown }).errorTitle;
+  return typeof key === "string" && key !== "" ? key : undefined;
+}
+
 export function reportMutationError(
   error: unknown,
   meta: Record<string, unknown> | undefined,
@@ -61,10 +70,12 @@ export function reportMutationError(
     });
     return;
   }
+  const ownTitle = titleOn(error);
   const key =
-    typeof meta?.errorTitle === "string" && meta.errorTitle !== ""
+    ownTitle ??
+    (typeof meta?.errorTitle === "string" && meta.errorTitle !== ""
       ? meta.errorTitle
-      : DEFAULT_ERROR_TITLE;
+      : DEFAULT_ERROR_TITLE);
   const title = t(key);
   toast({
     // The same prefix `useToast` gives a toast inside a fleet's board.
