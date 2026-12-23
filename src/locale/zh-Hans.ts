@@ -248,6 +248,8 @@ const translations = {
     searchLabel: "搜索域",
     incomplete: "请输入带前缀的地址，例如 192.168.1.20/24。",
     cannotCheck: "无法向主板询问此地址。",
+    refusedQuestion:
+      "The board refused the question rather than the address: {{reason}}",
     apply: "应用",
     tryIt: "试一下",
     windowLabel: "确认时限",

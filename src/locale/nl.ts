@@ -252,6 +252,8 @@ const translations = {
     searchLabel: "Zoekdomein",
     incomplete: "Typ het adres met prefix, zoals 192.168.1.20/24.",
     cannotCheck: "Het board kon niet over dit adres worden bevraagd.",
+    refusedQuestion:
+      "The board refused the question rather than the address: {{reason}}",
     apply: "Toepassen",
     tryIt: "Uitproberen",
     windowLabel: "Bevestig binnen",

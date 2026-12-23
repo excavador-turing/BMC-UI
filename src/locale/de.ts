@@ -253,6 +253,8 @@ const translations = {
     searchLabel: "Suchdomäne",
     incomplete: "Adresse mit Präfix eingeben, z. B. 192.168.1.20/24.",
     cannotCheck: "Das Board konnte zu dieser Adresse nicht befragt werden.",
+    refusedQuestion:
+      "The board refused the question rather than the address: {{reason}}",
     apply: "Anwenden",
     tryIt: "Ausprobieren",
     windowLabel: "Bestätigen innerhalb von",

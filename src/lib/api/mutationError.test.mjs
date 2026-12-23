@@ -31,6 +31,17 @@ test("bmcdMessage reads the daemon's legacy envelope", () => {
   assert.equal(bmcdMessage(e), "node 5 does not exist");
 });
 
+test("bmcdMessage reads a problem+json detail before the legacy envelope", () => {
+  const e = axiosError({
+    status: 400,
+    data: {
+      detail: "the window is out of range",
+      response: [{ result: "ignored" }],
+    },
+  });
+  assert.equal(bmcdMessage(e), "the window is out of range");
+});
+
 test("bmcdMessage takes a plain string body as it is", () => {
   const e = axiosError({ status: 500, data: "switch is busy" });
   assert.equal(bmcdMessage(e), "switch is busy");
