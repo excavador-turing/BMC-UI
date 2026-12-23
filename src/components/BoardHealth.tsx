@@ -1,7 +1,7 @@
 import { filesize } from "filesize";
-import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import ClockState from "@/components/ClockState";
 import CopyButton from "@/components/CopyButton";
 import TableItem from "@/components/TableItem";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,6 @@ import { useDurationLabel } from "@/hooks/use-duration";
 import { addressedInterfaces } from "@/lib/api/addressView";
 import { visibleStorage } from "@/lib/api/firmwarePage";
 import {
-  type HealthClock,
   type HealthLoad,
   type HealthMemory,
   type HealthNand,
@@ -158,30 +157,6 @@ function StorageRows() {
       </TableItem>
     );
   });
-}
-
-/**
- * Whether the clock is synchronised: yes, no, or the daemon cannot say. The
- * board's time itself is on the Time card.
- */
-function ClockReading({ clock }: { clock: HealthClock }) {
-  const { t } = useTranslation();
-
-  return clock.synchronised === true ? (
-    <span className="inline-flex items-center gap-1.5 font-medium">
-      <CircleCheckIcon className="size-4" />
-      {t("info.healthClockSynced")}
-    </span>
-  ) : clock.synchronised === false ? (
-    <span className="inline-flex items-center gap-1.5 font-medium text-warning">
-      <TriangleAlertIcon className="size-4" />
-      {t("info.healthClockNotSynced")}
-    </span>
-  ) : (
-    <span className="text-muted-foreground">
-      {t("info.healthClockUnknown")}
-    </span>
-  );
 }
 
 function HealthSkeleton() {
@@ -354,7 +329,10 @@ export default function BoardHealth() {
                 {data.clock === null ? (
                   <Absent />
                 ) : (
-                  <ClockReading clock={data.clock} />
+                  <ClockState
+                    synchronised={data.clock.synchronised}
+                    variant="inline"
+                  />
                 )}
               </TableItem>
             </>

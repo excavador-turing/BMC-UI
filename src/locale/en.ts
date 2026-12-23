@@ -736,7 +736,7 @@ const translations = {
       "This firmware cannot take a server list: its chrony configuration has no sourcedir. Upgrade the firmware first.",
     timeUnknown: "the clock's state could not be read",
     timeStratum: "stratum {{stratum}}",
-    timeOffset: "offset {{ms}} ms",
+    timeOffset: "offset {{value}} {{unit}}",
     timeSaved: "time servers saved",
     timeCleared: "cleared; back to the pool this firmware ships with",
     configTitle: "Backup and restore",
@@ -805,9 +805,11 @@ export default translations;
 export type Translations = typeof translations;
 
 /**
- * This type is used to define optional translations for a component.
- * If a key is not present, the default English translation will be used.
+ * A missing key, at any depth, falls back to English. A present section does
+ * not have to repeat every English string.
  */
-export type OptionalTranslations = {
-  [Key in keyof Translations]?: Translations[Key];
-};
+type DeepPartial<T> = T extends object
+  ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T;
+
+export type OptionalTranslations = DeepPartial<Translations>;

@@ -663,6 +663,9 @@ const translations = {
     changeMayHaveApplied:
       "Es posible que el cambio se haya aplicado o no. Comprueba el estado actual antes de volver a intentarlo.",
   },
+  settings: {
+    timeOffset: "desfase {{value}} {{unit}}",
+  },
 } satisfies OptionalTranslations;
 
 export default translations;

@@ -10,6 +10,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A clock offset of a few microseconds no longer reads as "-0.0 ms".** The
+  Time card multiplied `offset_seconds` by 1000 and rounded to one decimal, so
+  `-3.077e-6` seconds became "-0.0 ms". It now uses `offsetReading`, and the
+  locale string carries the unit (`µs` for microseconds) in every language.
+  The synchronised / not synchronised / unknown state is one component, shared
+  with the health card.
+
 ## [v4.10.0] — 2026-12-09
 
 The name you gave each node now shows beside its number wherever a page
