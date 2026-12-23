@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The config export no longer offers an "include the metrics token" switch.**
+  The daemon ignores `secrets` and an export has no secrets key, so the
+  switch changed nothing. The parameter and the warning that the file was a
+  credential are gone with it.
 ## [v4.10.0] — 2026-12-09
 
 The name you gave each node now shows beside its number wherever a page
