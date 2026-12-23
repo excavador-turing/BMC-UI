@@ -6,11 +6,16 @@
  * of the newer fields, and an absent field never reads as a refusal. It reads
  * as the old behaviour -- the board has its bridge, nothing else is listed.
  *
- * Types are imported with `import type` only: they are erased, so this file
- * runs under node with nothing else loaded.
+ * The time and the apply body live in `pendingChange`, which also loads under
+ * node. The types come from `get` as types only.
  */
 
-import type { AddressInterface, AddressState, DaemonTime } from "./get";
+import type { AddressInterface, AddressState } from "./get";
+import {
+  applyRequestBody,
+  type DaemonTime,
+  epochMillis,
+} from "./pendingChange.ts";
 
 /** How long a failed apply stays on the page. After it, it is history. */
 export const APPLY_FAILED_SHOWN_MS = 10 * 60 * 1000;
@@ -20,23 +25,9 @@ export const APPLY_FAILED_SHOWN_MS = 10 * 60 * 1000;
  * cannot be read -- a banner about a time nobody can read is not worth showing.
  */
 export function timeMillis(
-  value: DaemonTime | number | null | undefined
+  value: DaemonTime | null | undefined
 ): number | null {
-  if (value == null) return null;
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? value * 1000 : null;
-  }
-  if (typeof value === "string") {
-    const ms = Date.parse(value);
-    return Number.isFinite(ms) ? ms : null;
-  }
-  if (typeof value.secs_since_epoch === "number") {
-    return (
-      value.secs_since_epoch * 1000 +
-      Math.floor((value.nanos_since_epoch ?? 0) / 1e6)
-    );
-  }
-  return null;
+  return epochMillis(value);
 }
 
 /**
@@ -102,8 +93,5 @@ export function applyBody(
   windowSeconds: number | null,
   replaceHandWritten: boolean
 ): Record<string, unknown> {
-  const body: Record<string, unknown> = { ...proposed };
-  if (windowSeconds !== null) body.window_s = windowSeconds;
-  if (replaceHandWritten) body.replace_hand_written = true;
-  return body;
+  return applyRequestBody(proposed, windowSeconds, replaceHandWritten);
 }

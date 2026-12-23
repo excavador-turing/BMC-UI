@@ -8,6 +8,7 @@ import axios from "axios";
 import { useAxiosWithAuth } from "./_core";
 import { nodesOnReboot, type RebootNodes } from "./boardRevision";
 import { sdCardPresent } from "./firmwarePage";
+import { type DaemonTime } from "./pendingChange.ts";
 import {
   POLL_TIMEOUT_MS,
   SLOW_READ_TIMEOUT_MS,
@@ -15,6 +16,9 @@ import {
 } from "./requestTimeout.ts";
 import type { components } from "./schema";
 import { parseStorage } from "./storageView";
+
+export type { DaemonTime };
+export { epochMillis } from "./pendingChange.ts";
 
 /**
  * The daemon's own description of what it sends, generated from the OpenAPI
@@ -1178,33 +1182,6 @@ export type SwitchDocument = Omit<
    */
   names?: Record<string, string>;
 };
-
-/**
- * A moment as the daemon sends it. Rust's `SystemTime` serialises as an
- * object with seconds and nanoseconds since the epoch, not as a string; a
- * client that did `new Date(value)` on it got an Invalid Date and a countdown
- * of NaN. `epochMillis` takes either form, so a daemon that ever switches to
- * RFC 3339 keeps working too.
- */
-export type DaemonTime =
-  string | { secs_since_epoch: number; nanos_since_epoch: number };
-
-export function epochMillis(
-  value: DaemonTime | null | undefined
-): number | null {
-  if (value == null) return null;
-  if (typeof value === "string") {
-    const ms = Date.parse(value);
-    return Number.isFinite(ms) ? ms : null;
-  }
-  if (typeof value.secs_since_epoch === "number") {
-    return (
-      value.secs_since_epoch * 1000 +
-      Math.floor((value.nanos_since_epoch ?? 0) / 1e6)
-    );
-  }
-  return null;
-}
 
 export interface SwitchPending {
   token: string;
