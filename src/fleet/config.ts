@@ -70,17 +70,27 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
+/**
+ * Which bound a board's bmcd missed. The banner's words live in the locale;
+ * this only says which side, so the same sentence follows the active language.
+ */
+export interface RangeFault {
+  version: string;
+  bound: string;
+  side: "older" | "newer";
+}
+
 /** Why this board is out of range, or null when it is fine or unknowable. */
 export function outOfRange(
   version: string | null | undefined,
   range: FleetConfig["supportedBmcd"]
-): string | null {
+): RangeFault | null {
   if (!version || !range) return null;
   if (range.min && compareVersions(version, range.min) < 0) {
-    return `bmcd ${version} is older than the ${range.min} this build was tested against`;
+    return { version, bound: range.min, side: "older" };
   }
   if (range.max && compareVersions(version, range.max) > 0) {
-    return `bmcd ${version} is newer than the ${range.max} this build was tested against`;
+    return { version, bound: range.max, side: "newer" };
   }
   return null;
 }

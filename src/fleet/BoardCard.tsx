@@ -1,11 +1,18 @@
+import { type TFunction } from "i18next";
 import { Suspense, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { useDurationLabel } from "@/hooks/use-duration";
 import { useToast } from "@/hooks/use-toast";
 import {
+  type FirmwarePromotion,
+  type FirmwareSlot,
+  type FirmwareSlotsResponse,
+  type SwitchPort,
   useAboutTabData,
   useFirmwareSlotsQuery,
   useHealthQuery,
@@ -13,6 +20,13 @@ import {
   useSwitchPortsQuery,
 } from "@/lib/api/get";
 import { usePowerNodeMutation } from "@/lib/api/set";
+import {
+  EMPTY_VALUE,
+  isReading,
+  parseBoardDate,
+  promotionOutcome,
+  versionLabel,
+} from "@/lib/format";
 
 import { BoardScope, makeClient } from "./BoardScope";
 import {
@@ -83,7 +97,8 @@ function Title({ board, sub }: { board: FleetBoard; sub?: string }) {
 }
 
 function Reaching({ board }: { board: FleetBoard }) {
-  return <Title board={board} sub="reaching it…" />;
+  const { t } = useTranslation();
+  return <Title board={board} sub={t("fleet.reaching")} />;
 }
 
 function Unreachable({
@@ -93,12 +108,10 @@ function Unreachable({
   board: FleetBoard;
   onRetry: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-start justify-between gap-3">
-      <Title
-        board={board}
-        sub="did not answer. It may be rebooting, or off the management network."
-      />
+      <Title board={board} sub={t("fleet.unreachable")} />
       <Button
         type="button"
         size="sm"
@@ -106,13 +119,18 @@ function Unreachable({
         className="shrink-0"
         onClick={onRetry}
       >
-        Try again
+        {t("fleet.tryAgain")}
       </Button>
     </div>
   );
 }
 
 function BoardBody({ board, range, onOpen }: Props) {
+  const {
+    t,
+    i18n: { language },
+  } = useTranslation();
+  const durationLabel = useDurationLabel();
   // Suspense queries: these three decide whether the card can render at all.
   const { data: about } = useAboutTabData();
   // node_info, not type=power. The board's own Nodes page derives power from
@@ -130,7 +148,11 @@ function BoardBody({ board, range, onOpen }: Props) {
   const slots = useFirmwareSlotsQuery();
 
   const bmcd = about.bmcd_version ?? null;
-  const warning = outOfRange(bmcd, range);
+  const fault = outOfRange(bmcd, range);
+  const promotion = promotionText(slots.data?.last_promotion, language, t);
+  const uptimeSeconds = health.data?.uptime_seconds;
+  const runningSlot = slots.data ? slotText(slots.data.running, t) : null;
+  const rollbackSlot = slots.data ? slotText(slots.data.rollback, t) : null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -138,35 +160,52 @@ function BoardBody({ board, range, onOpen }: Props) {
         <Title board={board} sub={board.note ?? about.hostname} />
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span>
-            firmware <b className="text-foreground">{about.version ?? "—"}</b>
-            {bmcd ? <> · bmcd {bmcd}</> : null}
+            {t("about.firmwareVersion")}{" "}
+            <b className="text-foreground">{versionLabel(about.version)}</b>
+            {bmcd ? (
+              <>
+                {" · "}
+                {t("about.daemonVersion")} {versionLabel(bmcd)}
+              </>
+            ) : null}
           </span>
           {onOpen ? (
             <Button size="sm" variant="outline" onClick={onOpen}>
-              Open
+              {t("fleet.open")}
             </Button>
           ) : null}
         </div>
       </div>
 
-      {warning ? (
+      {fault ? (
         <p className="rounded-md border border-warning/50 bg-warning/10 px-2 py-1 text-xs text-foreground">
-          {warning}. Readings may be incomplete; nothing here is a lie, but some
-          of it may be absent.
+          {t(fault.side === "older" ? "fleet.bmcdOlder" : "fleet.bmcdNewer", {
+            version: fault.version,
+            bound: fault.bound,
+          })}{" "}
+          {t("fleet.readingsIncomplete")}
         </p>
       ) : null}
 
       <div className="grid grid-cols-4 gap-2">
         {nodes.map((node, i) => {
-          const on = node.power_on_time != null;
+          const poweredFor = node.power_on_time;
+          const on = poweredFor != null;
+          const since = poweredFor == null ? null : durationLabel(poweredFor);
           const port = ports.data?.find((p) => p.name === `node${i + 1}`);
           return (
             <div key={i} className="rounded-md border px-2 py-1 text-xs">
-              <div className="font-medium">Node {i + 1}</div>
-              <div className={on ? "text-foreground" : "text-muted-foreground"}>
-                {on ? `on ${formatUptime(node.power_on_time)}` : "off"}
+              <div className="font-medium">
+                {t("nodes.node", { nodeId: i + 1 })}
               </div>
-              <div className="text-muted-foreground">{portWord(port)}</div>
+              <div className={on ? "text-foreground" : "text-muted-foreground"}>
+                {on
+                  ? since === null
+                    ? t("nodes.powerOnUnreadable")
+                    : t("nodes.powerOnFor", { duration: since })
+                  : t("nodes.powerOff")}
+              </div>
+              <div className="text-muted-foreground">{portText(port, t)}</div>
               {/* The one control worth having on a summary. Everything else
                   wants the context of a full tab; "that node is wedged, cut
                   its power" does not, and making an operator open two views
@@ -179,109 +218,194 @@ function BoardBody({ board, range, onOpen }: Props) {
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
         <Fact
-          label="uptime"
-          value={formatUptime(health.data?.uptime_seconds)}
-        />
-        <Fact
-          label="clock"
-          value={clockWord(health.data?.clock?.synchronised)}
-        />
-        <Fact label="running slot" value={slotWord(slots.data?.running)} />
-        <Fact
-          label="rollback image"
-          value={slotWord(slots.data?.rollback, "none")}
-        />
-        <Fact
-          label="staged"
+          label={t("info.healthUptime")}
           value={
-            slots.data?.update_staged ? stagedWord(slots.data.staged) : "—"
+            uptimeSeconds == null
+              ? EMPTY_VALUE
+              : (durationLabel(uptimeSeconds) ?? EMPTY_VALUE)
           }
         />
         <Fact
-          label="last promotion"
-          value={promotionWord(slots.data?.last_promotion)}
+          label={t("info.healthClock")}
+          value={clockText(health.data?.clock?.synchronised, t)}
+        />
+        <Fact
+          label={t("firmwareUpgrade.slotRunning")}
+          value={runningSlot?.value ?? EMPTY_VALUE}
+          detail={runningSlot?.detail}
+          muted={runningSlot?.muted}
+        />
+        <Fact
+          label={t("firmwareUpgrade.slotRollback")}
+          value={rollbackSlot?.value ?? EMPTY_VALUE}
+          detail={rollbackSlot?.detail}
+          muted={rollbackSlot?.muted}
+        />
+        <Fact
+          label={t("firmwareUpgrade.slotNextboot")}
+          value={stagedText(slots.data, t)}
+        />
+        <Fact
+          label={t("firmwareUpgrade.slotPromotion")}
+          value={promotion.value}
+          title={promotion.title}
         />
       </dl>
     </div>
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({
+  label,
+  value,
+  title,
+  detail,
+  muted = false,
+}: {
+  label: string;
+  value: string;
+  title?: string;
+  /** Volume name under a slot whose version cannot be read. */
+  detail?: string;
+  /** An unreadable version is not a version, so it is not drawn as one. */
+  muted?: boolean;
+}) {
   return (
     <div>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-medium">{value}</dd>
+      <dd className="flex flex-col" title={title}>
+        <span
+          className={
+            muted ? "font-medium text-muted-foreground" : "font-medium"
+          }
+        >
+          {value}
+        </span>
+        {detail ? (
+          <span className="font-normal text-muted-foreground">{detail}</span>
+        ) : null}
+      </dd>
     </div>
   );
 }
 
-function formatUptime(seconds: number | null | undefined): string {
-  if (seconds == null) return "—";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  return h > 0 ? `${h} h ${m} m` : `${m} m`;
-}
-
-function clockWord(synchronised: boolean | null | undefined): string {
-  if (synchronised == null) return "—";
-  return synchronised ? "synchronised" : "not synchronised";
-}
-
-/** What a switch port is doing, in the words the board itself uses. */
-function portWord(
-  port:
-    | { link?: boolean | null; speed_mbps?: number | null; present?: boolean }
-    | undefined
+/** Yes, no, or the daemon cannot say. Missing health is a dash, not a guess. */
+function clockText(
+  synchronised: boolean | null | undefined,
+  t: TFunction
 ): string {
-  if (!port) return "—";
-  if (port.present === false) return "no port";
-  if (port.link == null) return "—";
-  if (!port.link) return "link down";
-  return port.speed_mbps ? `${port.speed_mbps} Mb/s` : "link up";
+  if (synchronised === true) return t("info.healthClockSynced");
+  if (synchronised === false) return t("info.healthClockNotSynced");
+  if (synchronised === null) return t("info.healthClockUnknown");
+  return EMPTY_VALUE;
 }
 
 /**
- * A slot, named the way an operator would name it.
+ * What a node's switch port is doing, in the words the node tiles use.
  *
- * The daemon reports a slot as an object -- which UBI volume, and the version
- * in it when the image was named well enough to tell. An older daemon answers
- * with a bare string. Both are handled, because the fleet talks to boards on
- * different firmware by design and neither shape is wrong.
+ * No port in the answer is a dash: the line stays, and it does not claim the
+ * port is down. A port the driver never registered is the absent wording.
  */
-function slotWord(
-  slot:
-    string | { volume?: string; version?: string | null } | null | undefined,
-  absent = "\u2014"
-): string {
-  if (slot == null) return absent;
-  if (typeof slot === "string") return slot;
-  return slot.version ?? slot.volume ?? absent;
+function portText(port: SwitchPort | undefined, t: TFunction): string {
+  if (!port) return EMPTY_VALUE;
+  if (!port.present) return t("nodes.linkAbsent");
+  if (port.link) {
+    return isReading(port.speed_mbps)
+      ? `${t("nodes.linkUp")} · ${t("nodes.linkSpeed", { speed: port.speed_mbps })}`
+      : t("nodes.linkUp");
+  }
+  return t("nodes.linkDown");
 }
 
-/** What waits in the staging volume: its version, or failing that its file. */
-function stagedWord(
+/**
+ * A slot, named the way the firmware page names it.
+ *
+ * The daemon reports a slot as an object. An older daemon answers with a bare
+ * string. Both are handled, because the fleet talks to boards on different
+ * firmware by design and neither shape is wrong. A version is labelled with
+ * `versionLabel`, so it carries one "v" here and on the board.
+ *
+ * No version is the usual answer on the rollback slot: that volume is not
+ * mounted, so nothing can read it. The firmware page says the version is
+ * unreadable and keeps the volume name under that sentence. The volume is
+ * not the version, and printing it in the version's place would say it was.
+ */
+function slotText(
+  slot: FirmwareSlot | string | null | undefined,
+  t: TFunction
+): { value: string; detail?: string; muted?: boolean } {
+  if (slot == null) return { value: t("firmwareUpgrade.slotMissing") };
+  if (typeof slot === "string") return { value: slot || EMPTY_VALUE };
+  if (slot.version) return { value: versionLabel(slot.version) };
+  return {
+    value: t("firmwareUpgrade.slotVersionUnreadable"),
+    detail: slot.volume || undefined,
+    muted: true,
+  };
+}
+
+/** What the next boot will do. Three-valued, as on the firmware page: a
+ *  failed read is not "nothing staged". */
+function stagedText(
+  slots: FirmwareSlotsResponse | undefined,
+  t: TFunction
+): string {
+  if (!slots) return EMPTY_VALUE;
+  if (slots.update_staged === true) return stagedNote(slots.staged, t);
+  if (slots.update_staged === false) {
+    return t("firmwareUpgrade.slotNothingStaged");
+  }
+  return t("firmwareUpgrade.slotStagedUnknown");
+}
+
+function stagedNote(
   staged:
     | string
     | { version?: string | null; file?: string | null }
     | null
-    | undefined
+    | undefined,
+  t: TFunction
 ): string {
-  if (staged == null) return "yes";
-  if (typeof staged === "string") return staged;
-  return staged.version ?? staged.file ?? "yes";
+  if (typeof staged === "string") {
+    return staged || t("firmwareUpgrade.slotStagedUnnamed");
+  }
+  return (
+    staged?.version ?? staged?.file ?? t("firmwareUpgrade.slotStagedUnnamed")
+  );
 }
 
-/** The gate's last decision, dated. */
-function promotionWord(
-  promotion:
-    string | { message?: string; timestamp?: string } | null | undefined
-): string {
-  if (promotion == null) return "\u2014";
-  if (typeof promotion === "string") return promotion;
-  const when = promotion.timestamp
-    ? new Date(promotion.timestamp).toLocaleString()
-    : null;
-  return [promotion.message, when].filter(Boolean).join(" \u00b7 ") || "\u2014";
+/**
+ * The gate's last decision, dated the way the firmware page dates it.
+ *
+ * `parseBoardDate` reads the board's own `date` stamp. `new Date` on that
+ * string prints "Invalid Date" on engines that do not accept the shape, so
+ * a stamp it cannot read stays as the board wrote it.
+ */
+function promotionText(
+  promotion: FirmwarePromotion | string | null | undefined,
+  language: string,
+  t: TFunction
+): { value: string; title?: string } {
+  if (promotion == null) return { value: EMPTY_VALUE };
+  if (typeof promotion === "string") {
+    return { value: promotion || EMPTY_VALUE };
+  }
+  const date = promotion.timestamp ? parseBoardDate(promotion.timestamp) : null;
+  const when = date
+    ? date.toLocaleString(language, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : promotion.timestamp || null;
+  const outcome = promotionOutcome(promotion.message);
+  const verdict =
+    outcome === "passed"
+      ? t("firmwareUpgrade.promotionPassed")
+      : outcome === "rolledBack"
+        ? t("firmwareUpgrade.promotionRolledBack")
+        : t("firmwareUpgrade.promotionUnknown");
+  const value = [verdict, when].filter(Boolean).join(" · ");
+  return { value: value || EMPTY_VALUE, title: promotion.message || undefined };
 }
 
 /**
@@ -295,7 +419,8 @@ function promotionWord(
  * confirmation.
  *
  * The toast names the board. A fleet's toasts that say only "Node 3" are
- * worse than none.
+ * worse than none. The prefix is the toast scope; the sentence is the one
+ * the Nodes page already uses.
  */
 function Power({
   board,
@@ -306,6 +431,7 @@ function Power({
   nodeId: number;
   on: boolean;
 }) {
+  const { t } = useTranslation();
   const power = usePowerNodeMutation();
   const { toast } = useToast();
   const who = board.name ?? board.id;
@@ -315,14 +441,16 @@ function Power({
       <Switch
         checked={on}
         disabled={power.isPending}
-        aria-label={`Power node ${String(nodeId)} on ${who}`}
+        aria-label={t("fleet.ariaPowerNode", { nodeId, board: who })}
         onCheckedChange={(next) => {
           power.mutate(
             { nodeId, powerOn: next },
             {
               onSuccess: () => {
                 toast({
-                  title: `node ${String(nodeId)} ${next ? "on" : "off"}`,
+                  title: t(next ? "nodes.nodeOn" : "nodes.nodeOff", {
+                    nodeId,
+                  }),
                 });
               },
             }
