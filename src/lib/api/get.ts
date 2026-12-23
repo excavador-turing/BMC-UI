@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-query";
 import axios from "axios";
 
-import { useAxiosWithAuth } from "./_core";
+import { type APIResponse, useAxiosWithAuth } from "./_core";
 import { nodesOnReboot, type RebootNodes } from "./boardRevision";
 import { sdCardPresent } from "./firmwarePage";
 import {
@@ -28,12 +28,6 @@ import { parseStorage } from "./storageView";
  * which is how one failed `about` used to blank the interface.
  */
 type Schemas = components["schemas"];
-
-interface APIResponse<T> {
-  response: {
-    result: T;
-  }[];
-}
 
 interface USBTabResponse {
   bus_type: "Single bus" | "Usb hub";
@@ -957,10 +951,7 @@ export function useSerialStatusQuery() {
  * page that shows only one cannot explain why the board answers to a name the
  * settings do not show.
  */
-export interface HostnameResponse {
-  hostname: string | null;
-  on_next_boot: string | null;
-}
+export type HostnameResponse = Schemas["Hostname"];
 
 export function useHostnameQuery() {
   const api = useAxiosWithAuth();
@@ -980,13 +971,8 @@ export function useHostnameQuery() {
   });
 }
 
-/** The clock's state, as chrony reports it. */
-export interface NtpClock {
-  synchronised: boolean | null;
-  source: string | null;
-  stratum: number | null;
-  offset_seconds: number | null;
-}
+/** The clock's state, as the generated `Clock` schema describes it. */
+export type NtpClock = Schemas["Clock"];
 
 export interface NtpResponse {
   servers: string[];
@@ -1005,7 +991,13 @@ export interface NtpResponse {
   sources?: NtpSource[];
 }
 
-/** One time source as chrony sees it; every field is chrony's own column. */
+/**
+ * One time source as chrony sees it; every field is chrony's own column.
+ *
+ * Stays local until the next `api:refresh`. The pinned schema's `Source` is
+ * the firmware source (`id`, `kind`, `label`, `location`), not a chrony
+ * source, so this cannot alias `Schemas["Source"]`.
+ */
 export interface NtpSource {
   name: string;
   kind: string;
@@ -1048,33 +1040,22 @@ export function useNtpQuery() {
 /**
  * Who may reach this board (bmcd 2.36.0).
  *
+ * The generated schema already describes this object.
  * `identity_header.source` and `client_ca_pinned_in_config` are the two
  * fields that decide whether the interface may change anything: where
  * `config.yaml` spoke, the daemon refuses to overwrite it and the card has to
  * say so rather than offer a control that will be refused.
+ *
+ * `factory_password` stays on this local intersection until the next
+ * `api:refresh`, after the daemon that documents it is released. It is not in
+ * the pinned schema. Optional: a board on a daemon from before the gate
+ * existed sends no such key, and `undefined` reads as "not a factory board" —
+ * which is the right answer for it, because that daemon does not refuse
+ * anything either.
  */
-export interface AccessState {
-  actor: { name: string; scheme: string };
-  local_account: string;
-  client_ca: {
-    subject: string;
-    issuer: string;
-    not_after: string;
-    fingerprint: string;
-    count: number;
-  } | null;
-  identity_header: { name: string; source: "config" | "override" | "default" };
-  client_ca_pinned_in_config: boolean;
-  /**
-   * True while the board is still on the password it shipped with, in which
-   * case this endpoint and the password change are the only two that answer.
-   *
-   * Optional: a board on a daemon from before the gate existed sends no such
-   * key, and `undefined` reads as "not a factory board" — which is the right
-   * answer for it, because that daemon does not refuse anything either.
-   */
+export type AccessState = Schemas["AccessState"] & {
   factory_password?: boolean;
-}
+};
 
 /**
  * A 200 IS NOT ENOUGH HERE, and finding that out cost a broken Settings tab.
@@ -1111,18 +1092,10 @@ function isAccessState(value: unknown): value is AccessState {
  * means the board issued it and renews it 30 days before expiry, `installed`
  * means somebody put it there and renewal is now theirs. An expiry date means
  * something different for each.
+ *
+ * The generated schema leaves these fields optional, and so does this alias.
  */
-export interface TlsCertificate {
-  subject: string;
-  issuer: string;
-  not_before: string;
-  not_after: string;
-  fingerprint: string;
-  key: string | null;
-  source: "self-signed" | "installed";
-  names: string[];
-  chain_length: number;
-}
+export type TlsCertificate = Schemas["TlsCertificate"];
 
 /**
  * The shape, not the status, for the reason spelled out above

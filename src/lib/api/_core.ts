@@ -7,6 +7,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { limitFor, READ_TIMEOUT_MS } from "./requestTimeout.ts";
 
 /**
+ * The legacy envelope every `opt=` / `type=` call uses:
+ * `{ "response": [ { "result": ... } ] }`.
+ */
+export interface APIResponse<T> {
+  response: {
+    result: T;
+  }[];
+}
+
+/**
  * The one place a request learns where to go and what a 401 means.
  *
  * MEMOISED, and that is not a micro-optimisation. This used to build a fresh

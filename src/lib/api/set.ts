@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useAxiosWithAuth } from "./_core";
+import { type APIResponse, useAxiosWithAuth } from "./_core";
 import type { FirmwareSources, SwitchDocument } from "./get";
 import { SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
 import { sendStateChange } from "./stateChange.ts";
@@ -12,12 +12,6 @@ import { unstageRequest } from "./unstage.ts";
 // MutationCache (`reportMutationError`), with the board's own words.
 // `meta.errorTitle` names the toast's title (an i18n key); `meta.shownInPlace`
 // says which errors the page already shows where they happened.
-
-interface APIResponse<T> {
-  response: {
-    result: T;
-  }[];
-}
 
 interface LoginResponse {
   id: string;
