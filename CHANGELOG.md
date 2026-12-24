@@ -33,6 +33,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   formatting as the board pages. Uptime, promotion time, slots and ports use
   the shared formatters, and the tabs are taken from the sidebar navigation so
   their order and labels match.
+- **The legacy envelope, an upload, a reboot, a byte count and the query
+  client each exist once.** `legacyGet`, `legacySet` and `guardedGet` are the
+  `opt=` calls and the "this daemon has no …" check. Both uploads post the
+  file through one helper. A reboot still closes its dialog before the
+  request. Byte sizes use `bytesLabel`. Locale strings that were a copy of
+  English are left out, so a change to `en.ts` shows through. The fleet still
+  does not retry a failed read, and the board application still does. The
+  reboot dialog stays its own component, because its button is the loading
+  button.
 
 ## [v4.10.1] — 2026-12-24
 

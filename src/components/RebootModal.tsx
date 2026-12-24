@@ -20,7 +20,11 @@ interface RebootModalProps {
   isPending?: boolean;
 }
 
-/** The confirmation in front of a reboot: `ConfirmationModal`, with a spinner. */
+/**
+ * The confirmation in front of a reboot: `ConfirmationModal`, with the loading
+ * button. Callers close it before the request, so the spinner never shows.
+ * It stays its own component because folding it in would swap that button.
+ */
 export default function RebootModal({
   isOpen,
   onClose,

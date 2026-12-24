@@ -1,6 +1,6 @@
 import "@/i18n.ts";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,7 +10,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { FlashProvider } from "@/contexts/FlashContext";
 import InnerApp from "@/innerApp";
-import { mutationErrorCache } from "@/lib/mutationErrorToast";
+import { makeQueryClient } from "@/lib/queryClient";
 import { installStaleBundleRecovery } from "@/lib/staleBundle";
 import { type router } from "@/router";
 
@@ -19,10 +19,8 @@ import { type router } from "@/router";
 // is sent even when the browser reports itself offline: the default would
 // hold it and send it once the browser is back online, possibly minutes
 // later, when nobody asked for it any more. Sent at once, it fails at once.
-const queryClient = new QueryClient({
-  defaultOptions: { mutations: { networkMode: "always" } },
-  mutationCache: mutationErrorCache(),
-});
+// Retries a failed read. The fleet client passes retry: false instead.
+const queryClient = makeQueryClient({ retry: true });
 
 // Before anything is imported lazily, so the first failed chunk is caught.
 installStaleBundleRecovery();

@@ -3,20 +3,16 @@ import { type OptionalTranslations } from "@/locale/en";
 const translations = {
   navigation: {
     dashboard: "Panel",
-    firmware: "Firmware",
     network: "Red",
-    switch: "Switch",
     security: "Seguridad",
     nodes: "Nodos",
     powerControl: "Control de energía",
     console: "Consola",
-    usb: "USB",
     flashNode: "Instalar SO",
     // The sidebar's three headings.
     sectionSystem: "Sistema",
     sectionOther: "Otros",
     docs: "Documentación",
-    github: "GitHub",
     cooling: "Refrigeración",
     maintenance: "Mantenimiento",
   },
@@ -62,7 +58,6 @@ const translations = {
     ariaStorageUtilization: "Utilización de almacenamiento",
     backupButton: "Respaldar Datos de Usuario",
     fanControl: "Control de Ventilador",
-    bmc: "BMC",
     rebootButton: "Reiniciar",
     reloadDaemonButton: "Recargar Daemon",
     rebootModalTitle: "¿Desea reiniciar?",
@@ -72,7 +67,6 @@ const translations = {
     rebootFailed: "Error al reiniciar BMC",
     reloadDaemonSuccess: "El daemon BMC se está recargando...",
     reloadDaemonFailed: "Error al recargar el daemon BMC",
-    thermalCelsius: "{{value}} °C",
     thermalAbsent: "no detectado",
     thermalUnavailable:
       "Este daemon del BMC no informa la temperatura de la placa.",
@@ -87,7 +81,6 @@ const translations = {
       "El kernel regula este ventilador según la temperatura de la placa. Este daemon no puede pausarlo, así que un ajuste aquí se deshace en el siguiente sondeo del regulador, unos segundos después.",
     fanHeld: "regulador en pausa",
     fanModeAutomatic: "Automático",
-    fanModeManual: "Manual",
     fanNotApplied: "No se aplicó el ajuste del ventilador",
     fanTrips: "El ventilador sube a",
     tripCritical: "{{celsius}} °C crítico",
@@ -107,8 +100,6 @@ const translations = {
     healthLoad: "Carga",
     healthMemory: "Memoria",
     healthTemperatureTerm: "Temperatura",
-    healthTemperature: "{{celsius}} °C",
-    healthNand: "NAND",
     healthNandFree: "{{available}} de {{total}} bloques de borrado libres",
     healthNandFreeBytes: "{{size}} libres",
     healthNandBad: "{{blocks}} defectuosos",
@@ -136,7 +127,6 @@ const translations = {
     switchPortDown: "desconectado",
     switchPortAbsent: "no detectado",
     switchPortDuplexHalf: "semidúplex",
-    switchPortTraffic: "rx {{rx}} · tx {{tx}}",
     switchNotProbed: "Puertos del switch no detectados",
     switchNotProbedDescription:
       "El controlador del switch del BMC no detectó los puertos marcados abajo. Un módulo de cómputo detrás de un puerto de nodo no detectado no tiene red alguna, mientras que el BMC sigue siendo accesible, por lo que nada más en esta página parecerá incorrecto.",
@@ -186,7 +176,6 @@ const translations = {
     linkUp: "enlace activo",
     linkDown: "enlace caído",
     linkAbsent: "puerto del conmutador no detectado",
-    linkSpeed: "{{speed}} Mb/s",
     usbBootArmed: "preparado para arranque USB — no arrancará desde la eMMC",
     usbBootArmedNote:
       "El pin de arranque USB de este módulo está activado, por lo que seguirá en silencio en su próximo reinicio; cambia su ruta USB a Dispositivo para desactivarlo.",
@@ -250,7 +239,6 @@ const translations = {
   addressCard: {
     title: "Dirección IP",
     mode: "Modo de dirección",
-    dhcp: "DHCP",
     static: "Estática",
     addressLabel: "Dirección / prefijo",
     gatewayLabel: "Puerta de enlace",
@@ -258,12 +246,9 @@ const translations = {
     searchLabel: "Dominio de búsqueda",
     incomplete: "Escriba la dirección con su prefijo, como 192.168.1.20/24.",
     cannotCheck: "No se pudo consultar a la placa sobre esta dirección.",
-    refusedQuestion:
-      "The board refused the question rather than the address: {{reason}}",
     apply: "Aplicar",
     tryIt: "Probar",
     windowLabel: "Confirmar en",
-    windowRange: "s, {{min}}–{{max}}",
     discard: "descartar cambios",
     tryItNote:
       "Probar pone la dirección en la placa y la retira por sí sola salvo que confirme — desde esta página, recargada en la nueva dirección.",
@@ -302,7 +287,6 @@ const translations = {
     noAddress: "sin dirección",
   },
   switchConfig: {
-    title: "Switch",
     badgeFilteringOn: "Filtrado VLAN activado",
     badgeFilteringOff: "Filtrado VLAN desactivado",
     badgeStpOn: "STP activado",
@@ -316,7 +300,6 @@ const translations = {
     untaggedOn: "VLAN sin etiqueta en {{port}}",
     taggedOn: "VLAN etiquetadas en {{port}}",
     none: "ninguna",
-    never: "—",
     bmcUntaggedOnly:
       "Esta placa solo lee tramas sin etiqueta, así que una etiqueta aquí sería tráfico que no puede ver.",
     startFrom: "Partir de",
@@ -325,15 +308,11 @@ const translations = {
     spanningTree:
       "Spanning tree, para que dos enlaces ascendentes a la misma red no formen un bucle",
     names: "Nombres para estas VLAN",
-    vlanNumber: "VLAN {{vid}}",
     unnamed: "sin nombre",
     notNumbers: "Algo en la tabla no es un número de VLAN.",
     cannotCheck:
       "Esta placa no puede comprobar una configuración antes de aplicarla.",
-    refusedQuestion:
-      "The board refused the question rather than the layout: {{reason}}",
     windowLabel: "Confirmar en",
-    windowRange: "s, {{min}}–{{max}}",
     confirmFromHere:
       "Confirma desde el navegador o la máquina con la que llegas a esta placa: esa es la prueba. Una confirmación enviada desde un shell en la propia placa no prueba nada, y la placa la rechaza.",
     untagged: "Sin etiqueta",
@@ -373,7 +352,6 @@ const translations = {
       "Confirme o revierta el cambio pendiente antes de aplicar otro.",
     edit: "Editar",
     filteringShort: "Filtrado de VLAN",
-    stpShort: "Spanning tree (STP)",
     filteringOnNote: "Cada puerto solo alcanza las VLAN que tiene asignadas.",
     presetPlaceholder: "Empezar desde un preajuste…",
   },
@@ -444,7 +422,6 @@ const translations = {
     mode: {
       definitionsTitle: "Definiciones de modo USB",
       usageWord: "Uso",
-      host: "Host",
       hostDefinition: "Enciende la alimentación del puerto USB_OTG.",
       hostUsage:
         "Usa cuando quieras conectar dispositivos USB (como teclado, mouse, unidad USB, etc.) a través del puerto USB_OTG a los módulos compatibles.",
@@ -452,7 +429,6 @@ const translations = {
       deviceDefinition:
         "El modo predeterminado. Apaga la alimentación de USB_OTG.",
       deviceUsage: "Usa en cualquier otro caso.",
-      flash: "Flash",
       flashDefinition:
         "Convierte el módulo en modo de flasheo y establece el USB_OTG en modo dispositivo.",
       flashUsage: "Usa para flashear el módulo usando el puerto USB_OTG.",
@@ -490,18 +466,6 @@ const translations = {
     successStagedMessage:
       "Nada cambia hasta que reinicie; el botón de reinicio está en el panel de arriba.",
     rebootToApply: "Reiniciar para aplicar",
-    unstageButton: "Cancel staged update",
-    unstageModalTitle: "Cancel the staged update?",
-    unstageModalDescription:
-      "The next reboot will keep the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageModalDescriptionNamed:
-      "{{version}} will not be started by the next reboot: the board keeps the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageConfirm: "Cancel update",
-    unstageKeep: "Keep it staged",
-    unstageFailed: "The staged update was not cancelled",
-    unstageSuccess: "Staged update cancelled",
-    unstageSuccessMessage:
-      "The next reboot keeps the firmware that is running.",
     firmwareSlots: "Ranuras de firmware",
     promotionPassed: "Superado",
     promotionRolledBack: "Revertido",
@@ -517,7 +481,6 @@ const translations = {
     slotNothingStaged: "nada preparado",
     slotRunning: "En ejecución",
     slotRollback: "Reversión",
-    slotVolumeId: "id {{id}}",
     slotVersionUnreadable: "versión no legible",
     slotMissing: "no informado",
     slotNextboot: "Próximo arranque",
@@ -528,63 +491,13 @@ const translations = {
     slotStagedDescriptionNamed:
       "El próximo reinicio iniciará {{version}}. Hasta entonces, la placa sigue ejecutando el firmware indicado abajo.",
     slotStagedUnnamed: "registrada sin nombre",
-    availableTitle: "Available firmware",
-    checkNow: "Check now",
-    checkedAt: "checked {{at}}",
     checking: "consultando las fuentes ahora",
-    runningIs: "running {{version}}",
-    availableError: "The available firmware could not be read from this board.",
-    sourceUnreadable: "This source returned nothing usable: {{reason}}",
-    sourceEmpty: "This source offers nothing.",
-    install: "Install",
-    installFailed: "The install was refused. Nothing has been staged.",
-    installStaged:
-      "Staged. Reboot when you are ready; the board checks the image before keeping it.",
-    installing: "Installing\u2026",
-    installingNow:
-      "Installing {{version}}: the board downloads the image, checks its sum and writes it to the spare slot. About {{expected}} s; {{elapsed}} s so far. Nothing is armed until it says staged.",
-    installingOverdue:
-      "Still installing {{version}} after {{elapsed}} s. A slow link takes longer; the board says when it is done, and nothing is armed until then.",
     keepPageOpen:
       "Mantenga esta página abierta hasta que indique que está preparada. Recargar o cerrar la pestaña termina la solicitud que trae la respuesta.",
     uploadCanClose:
       "Puede cerrar esta ventana; el progreso sigue visible en la página. Mantenga la página abierta hasta que termine la subida.",
     installConfirm: "Instalar",
     installDismiss: "No instalar",
-    relationCurrent: "running now",
-    relationNewer: "newer",
-    relationOlder: "older",
-    prerelease: "pre-release",
-    trustVerified: "checksum verified",
-    trustTls: "no checksum published \u2014 TLS only",
-    trustUnverified: "unverified",
-    confirmTitle: "Install {{version}}?",
-    confirmUpgrade:
-      "It is written to the spare slot and taken on the next reboot. Nothing changes until you reboot.",
-    confirmDowngrade:
-      "This is OLDER than what is running. Installing it goes backwards.",
-    confirmUnknown:
-      "This cannot be compared with the running version, so it may be older.",
-    confirmUnverified:
-      "This image has no publisher checksum to verify it against.",
-    sourcesTitle: "Firmware sources",
-    sourcesSave: "Save sources",
-    sourcesDescription:
-      "Where this board looks for firmware. Stored on the overlay, so the list survives an upgrade.",
-    sourcesRejected:
-      "The sources were refused. Check the location format for each kind.",
-    sourceLabel: "Name",
-    sourceKind: "Kind",
-    sourceLocation: "Location",
-    sourceEnabled: "enabled",
-    sourceAdd: "Add a source",
-    sourceRemove: "Remove this source",
-    sourceHelpGithub:
-      "owner/repo. Releases are listed from GitHub and checked against the publisher's SHA256SUMS.",
-    sourceHelpHttp:
-      "The DIRECTORY holding version folders \u2014 <prefix>/<version>/<image>.tpu \u2014 not a link to an image. Checksums are used when the publisher ships them; some publish none.",
-    sourceHelpLocal:
-      "An absolute path scanned for .tpu files. Uploads land here. The filename supplies the version.",
     updateStable: "Canal estable",
     updateEdge: "Canal edge",
     updateUnavailable:
@@ -640,8 +553,6 @@ const translations = {
     buildrootRelease: "Versión de Buildroot",
     kernel: "Núcleo de Linux",
     apiVersion: "Versión de API",
-    bmcUI: "BMC UI",
-    software: "Software",
     ariaCopy: "Copiar {{value}}",
     copied: "Copiado",
   },
@@ -657,10 +568,7 @@ const translations = {
     backToHome: "Volver a la página de inicio",
     ariaPasswordVisibility: "Alternar visibilidad de contraseña",
     ariaUploadFile: "Subir archivo",
-    durationDays: "{{value}} d",
-    durationHours: "{{value}} h",
     durationMinutes: "{{value}} min",
-    durationSeconds: "{{value}} s",
     staleBundle:
       "La interfaz se ha actualizado. Recarga la página para usar la nueva versión.",
     reloadPage: "Recargar",

@@ -5,7 +5,25 @@ import { useAxiosWithAuth } from "./_core";
 import { isBackupArchive } from "./backupArchive.ts";
 import { handleParams } from "./flashParams.ts";
 import { NO_TIMEOUT, SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
-import { sendStateChange } from "./stateChange.ts";
+import { type Requester, sendStateChange } from "./stateChange.ts";
+
+/** Post the file to the handle both uploads already obtained. No time limit. */
+async function postUpload(
+  api: Requester,
+  handle: number,
+  file: File,
+  onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
+) {
+  const formData = new FormData();
+  formData.append("file", file);
+  await api.request({
+    url: `/bmc/upload/${handle}`,
+    method: "post",
+    data: formData,
+    timeout: NO_TIMEOUT,
+    onUploadProgress,
+  });
+}
 
 export function useBackupMutation() {
   const api = useAxiosWithAuth();
@@ -68,16 +86,7 @@ export function useFirmwareUpdateMutation(
 
       // Step 2: Upload the file data
       if (variables.file) {
-        const formData = new FormData();
-        if (variables.file) formData.append("file", variables.file);
-        // No limit: the upload lasts as long as the file does, and the
-        // browser reports a connection that breaks under it.
-        await api.post(`/bmc/upload/${handle}`, formData, {
-          timeout: NO_TIMEOUT,
-          onUploadProgress: (progressEvent) => {
-            if (progressCallBack) progressCallBack(progressEvent);
-          },
-        });
+        await postUpload(api, handle, variables.file, progressCallBack);
       }
     },
     onSuccess: () => {
@@ -125,16 +134,7 @@ export function useNodeUpdateMutation(
 
       // Step 2: Upload the file data
       if (variables.file) {
-        const formData = new FormData();
-        if (variables.file) formData.append("file", variables.file);
-        // No limit: the upload lasts as long as the file does, and the
-        // browser reports a connection that breaks under it.
-        await api.post(`/bmc/upload/${handle}`, formData, {
-          timeout: NO_TIMEOUT,
-          onUploadProgress: (progressEvent) => {
-            if (progressCallBack) progressCallBack(progressEvent);
-          },
-        });
+        await postUpload(api, handle, variables.file, progressCallBack);
       }
     },
     onSuccess: () => {

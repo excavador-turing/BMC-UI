@@ -2,28 +2,21 @@ import { type OptionalTranslations } from "@/locale/en";
 
 const translations = {
   navigation: {
-    dashboard: "Dashboard",
-    firmware: "Firmware",
     network: "Netzwerk",
-    switch: "Switch",
     security: "Sicherheit",
     nodes: "Knoten",
     powerControl: "Leistungssteuerung",
     console: "Konsole",
-    usb: "USB",
     flashNode: "Knoten flashen",
     // The sidebar's three headings.
-    sectionSystem: "System",
     sectionOther: "Andere",
     docs: "Dokumentation",
-    github: "GitHub",
     cooling: "Kühlung",
     maintenance: "Wartung",
   },
   userNav: {
     language: "Sprache",
     theme: "Thema",
-    themeSystem: "System",
     themeLight: "Hell",
     themeDark: "Dunkel",
     logout: "Abmelden",
@@ -63,7 +56,6 @@ const translations = {
     ariaStorageUtilization: "Speicherauslastung",
     backupButton: "Benutzerdaten sichern",
     fanControl: "Lüftersteuerung",
-    bmc: "BMC",
     rebootButton: "Neustarten",
     reloadDaemonButton: "Daemon neu laden",
     rebootModalTitle: "Möchten Sie neu starten?",
@@ -73,7 +65,6 @@ const translations = {
     rebootFailed: "Neustart des BMC fehlgeschlagen",
     reloadDaemonSuccess: "Der BMC-Daemon wird neu geladen...",
     reloadDaemonFailed: "Neuladen des BMC-Daemons fehlgeschlagen",
-    thermalCelsius: "{{value}} °C",
     thermalAbsent: "nicht erkannt",
     thermalUnavailable: "Dieser BMC-Daemon meldet keine Board-Temperatur.",
     thermalNoSensors:
@@ -107,8 +98,6 @@ const translations = {
     healthLoad: "Last",
     healthMemory: "Arbeitsspeicher",
     healthTemperatureTerm: "Temperatur",
-    healthTemperature: "{{celsius}} °C",
-    healthNand: "NAND",
     healthNandFree: "{{available}} von {{total}} Löschblöcken frei",
     healthNandFreeBytes: "{{size}} frei",
     healthNandBad: "{{blocks}} defekt",
@@ -136,7 +125,6 @@ const translations = {
     switchPortDown: "getrennt",
     switchPortAbsent: "nicht erkannt",
     switchPortDuplexHalf: "Halbduplex",
-    switchPortTraffic: "rx {{rx}} · tx {{tx}}",
     switchNotProbed: "Switch-Ports nicht erkannt",
     switchNotProbedDescription:
       "Der Switch-Treiber des BMC hat die unten markierten Ports nicht erkannt. Ein Compute-Modul hinter einem nicht erkannten Node-Port hat überhaupt kein Netzwerk, während das BMC selbst erreichbar bleibt, sodass nichts anderes auf dieser Seite falsch aussieht.",
@@ -186,7 +174,6 @@ const translations = {
     linkUp: "Verbindung aktiv",
     linkDown: "keine Verbindung",
     linkAbsent: "Switch-Port nicht erkannt",
-    linkSpeed: "{{speed}} Mb/s",
     usbBootArmed: "für USB-Boot scharf geschaltet — bootet nicht von der eMMC",
     usbBootArmedNote:
       "Der USB-Boot-Pin dieses Moduls ist aktiv, daher bleibt es beim nächsten Neustart stumm; setze seine USB-Route auf Gerät, um das aufzuheben.",
@@ -225,7 +212,6 @@ const translations = {
       "Der Einstellungsspeicher konnte nicht eingebunden werden. Das Board läuft mit Werkseinstellungen, und nichts, was Sie ändern – auch das Passwort nicht –, übersteht einen Neustart.",
     keyhold:
       "Beim Einschalten wurde der abgesicherte Modus angefordert (KEY1). Gespeicherte Einstellungen werden nicht geladen; starten Sie neu, ohne KEY1 zu halten, um sie zu verwenden.",
-    details: "Details",
     knownFaults: "Bekannte Fehler und was sie bedeuten",
     rebootFirst:
       "Ein einfacher Neustart kann genügen, wenn der Fehler nur vorübergehend war; versuchen Sie ihn zuerst. Wenn die Meldung wiederkommt, reparieren Sie den Speicher.",
@@ -249,20 +235,15 @@ const translations = {
   addressCard: {
     title: "IP-Adresse",
     mode: "Adressmodus",
-    dhcp: "DHCP",
     static: "Statisch",
     addressLabel: "Adresse / Präfix",
-    gatewayLabel: "Gateway",
     dnsLabel: "Resolver, durch Komma getrennt",
     searchLabel: "Suchdomäne",
     incomplete: "Adresse mit Präfix eingeben, z. B. 192.168.1.20/24.",
     cannotCheck: "Das Board konnte zu dieser Adresse nicht befragt werden.",
-    refusedQuestion:
-      "The board refused the question rather than the address: {{reason}}",
     apply: "Anwenden",
     tryIt: "Ausprobieren",
     windowLabel: "Bestätigen innerhalb von",
-    windowRange: "s, {{min}}–{{max}}",
     discard: "Änderungen verwerfen",
     tryItNote:
       "Ausprobieren setzt die Adresse auf dem Board und nimmt sie von selbst zurück, sofern Sie nicht bestätigen — von dieser Seite, neu geladen unter der neuen Adresse.",
@@ -303,7 +284,6 @@ const translations = {
     noAddress: "keine Adresse",
   },
   switchConfig: {
-    title: "Switch",
     badgeFilteringOn: "VLAN-Filter an",
     badgeFilteringOff: "VLAN-Filter aus",
     badgeStpOn: "STP an",
@@ -311,13 +291,11 @@ const translations = {
     badgeLagOn: "LACP an",
     oneNetwork:
       "Alle Ports teilen ein Netzwerk. Die VLAN-Spalten gelten erst mit aktivem Filter.",
-    port: "Port",
     link: "Verbindung",
     traffic: "Datenverkehr",
     untaggedOn: "Untagged-VLAN auf {{port}}",
     taggedOn: "Tagged-VLANs auf {{port}}",
     none: "keins",
-    never: "—",
     bmcUntaggedOnly:
       "Dieses Board liest nur untagged Frames; ein Tag hier wäre Verkehr, den es nicht sehen kann.",
     startFrom: "Ausgehen von",
@@ -326,18 +304,12 @@ const translations = {
     spanningTree:
       "Spanning Tree, damit zwei Uplinks in dasselbe Netz keine Schleife bilden können",
     names: "Namen für diese VLANs",
-    vlanNumber: "VLAN {{vid}}",
     unnamed: "unbenannt",
     notNumbers: "Etwas in der Tabelle ist keine VLAN-Nummer.",
     cannotCheck: "Dieses Board kann eine Konfiguration nicht vorab prüfen.",
-    refusedQuestion:
-      "The board refused the question rather than the layout: {{reason}}",
     windowLabel: "Bestätigen in",
-    windowRange: "s, {{min}}–{{max}}",
     confirmFromHere:
       "Bestätigen Sie von dem Browser oder Rechner aus, über den Sie dieses Board erreichen — das ist der Beweis. Eine Bestätigung aus einer Shell auf dem Board selbst beweist nichts, und das Board weist sie ab.",
-    untagged: "Untagged",
-    tagged: "Tagged",
     thisBoard: "dieses Board",
     lacpUplink: "LACP-Uplink",
     bondSlave: "Bond-Slave",
@@ -446,7 +418,6 @@ const translations = {
     mode: {
       definitionsTitle: "Definitionen des USB-Modus",
       usageWord: "Verwendung",
-      host: "Host",
       hostDefinition: "Schaltet die Stromversorgung des USB_OTG-Ports ein.",
       hostUsage:
         "Verwenden Sie diese Option, wenn Sie USB-Geräte (wie Tastatur, Maus, USB-Laufwerk usw.) über den USB_OTG-Port mit unterstützten Modulen verbinden möchten.",
@@ -454,7 +425,6 @@ const translations = {
       deviceDefinition:
         "Der Standardmodus. Schaltet die USB_OTG-Stromversorgung aus.",
       deviceUsage: "In allen anderen Fällen verwenden.",
-      flash: "Flash",
       flashDefinition:
         "Versetzt das Modul in den Flash-Modus und setzt den USB_OTG in den Gerätemodus.",
       flashUsage:
@@ -493,18 +463,6 @@ const translations = {
     successStagedMessage:
       "Bis zum Neustart ändert sich nichts; die Schaltfläche zum Neustarten ist im Bereich oben.",
     rebootToApply: "Zum Anwenden neu starten",
-    unstageButton: "Cancel staged update",
-    unstageModalTitle: "Cancel the staged update?",
-    unstageModalDescription:
-      "The next reboot will keep the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageModalDescriptionNamed:
-      "{{version}} will not be started by the next reboot: the board keeps the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageConfirm: "Cancel update",
-    unstageKeep: "Keep it staged",
-    unstageFailed: "The staged update was not cancelled",
-    unstageSuccess: "Staged update cancelled",
-    unstageSuccessMessage:
-      "The next reboot keeps the firmware that is running.",
     firmwareSlots: "Firmware-Slots",
     promotionPassed: "Bestanden",
     promotionRolledBack: "Zurückgesetzt",
@@ -513,14 +471,11 @@ const translations = {
     statusUpdate: "Update verfügbar · {{version}}",
     uploadButton: ".tpu hochladen",
     sourcesButton: "Quellen",
-    colVersion: "Version",
     colSource: "Quelle",
     colChecksum: "Prüfsumme",
     showAllVersions: "Alle {{count}} Versionen anzeigen",
     slotNothingStaged: "nichts vorgemerkt",
     slotRunning: "Laufend",
-    slotRollback: "Rollback",
-    slotVolumeId: "id {{id}}",
     slotVersionUnreadable: "Version nicht lesbar",
     slotMissing: "nicht gemeldet",
     slotNextboot: "Nächster Start",
@@ -531,63 +486,13 @@ const translations = {
     slotStagedDescriptionNamed:
       "Der nächste Neustart startet {{version}}. Bis dahin läuft auf dem Board die unten aufgeführte Firmware.",
     slotStagedUnnamed: "ohne Namen aufgezeichnet",
-    availableTitle: "Available firmware",
-    checkNow: "Check now",
-    checkedAt: "checked {{at}}",
     checking: "Quellen werden jetzt geprüft",
-    runningIs: "running {{version}}",
-    availableError: "The available firmware could not be read from this board.",
-    sourceUnreadable: "This source returned nothing usable: {{reason}}",
-    sourceEmpty: "This source offers nothing.",
-    install: "Install",
-    installFailed: "The install was refused. Nothing has been staged.",
-    installStaged:
-      "Staged. Reboot when you are ready; the board checks the image before keeping it.",
-    installing: "Installing\u2026",
-    installingNow:
-      "Installing {{version}}: the board downloads the image, checks its sum and writes it to the spare slot. About {{expected}} s; {{elapsed}} s so far. Nothing is armed until it says staged.",
-    installingOverdue:
-      "Still installing {{version}} after {{elapsed}} s. A slow link takes longer; the board says when it is done, and nothing is armed until then.",
     keepPageOpen:
       "Lassen Sie diese Seite offen, bis \u201egestaged\u201c erscheint. Neu laden oder den Tab schließen beendet die Anfrage, die die Antwort liefert.",
     uploadCanClose:
       "Sie können dieses Fenster schließen; der Fortschritt bleibt auf der Seite sichtbar. Lassen Sie die Seite offen, bis der Upload abgeschlossen ist.",
     installConfirm: "Installieren",
     installDismiss: "Nicht installieren",
-    relationCurrent: "running now",
-    relationNewer: "newer",
-    relationOlder: "older",
-    prerelease: "pre-release",
-    trustVerified: "checksum verified",
-    trustTls: "no checksum published \u2014 TLS only",
-    trustUnverified: "unverified",
-    confirmTitle: "Install {{version}}?",
-    confirmUpgrade:
-      "It is written to the spare slot and taken on the next reboot. Nothing changes until you reboot.",
-    confirmDowngrade:
-      "This is OLDER than what is running. Installing it goes backwards.",
-    confirmUnknown:
-      "This cannot be compared with the running version, so it may be older.",
-    confirmUnverified:
-      "This image has no publisher checksum to verify it against.",
-    sourcesTitle: "Firmware sources",
-    sourcesSave: "Save sources",
-    sourcesDescription:
-      "Where this board looks for firmware. Stored on the overlay, so the list survives an upgrade.",
-    sourcesRejected:
-      "The sources were refused. Check the location format for each kind.",
-    sourceLabel: "Name",
-    sourceKind: "Kind",
-    sourceLocation: "Location",
-    sourceEnabled: "enabled",
-    sourceAdd: "Add a source",
-    sourceRemove: "Remove this source",
-    sourceHelpGithub:
-      "owner/repo. Releases are listed from GitHub and checked against the publisher's SHA256SUMS.",
-    sourceHelpHttp:
-      "The DIRECTORY holding version folders \u2014 <prefix>/<version>/<image>.tpu \u2014 not a link to an image. Checksums are used when the publisher ships them; some publish none.",
-    sourceHelpLocal:
-      "An absolute path scanned for .tpu files. Uploads land here. The filename supplies the version.",
     updateStable: "Stabiler Kanal",
     updateEdge: "Edge-Kanal",
     updateUnavailable:
@@ -601,7 +506,6 @@ const translations = {
     slotPromotionNote:
       "Die Übernahme ist das Urteil der bordeigenen Startprüfung beim letzten Start. Ein Board, das seine Prüfungen nicht bestanden hat und auf die vorherige Firmware zurückgekehrt ist, sagt das hier und sonst nirgends.",
     fileInput: ".tpu-Datei (Remote oder lokal):",
-    shaInput: "SHA-256 (optional):",
     ariaProgress: "Fortschritt der Firmware-Aktualisierung",
     uploading: "BMC-Firmware wird hochgeladen...",
     writing: "Firmware wird auf das BMC geschrieben...",
@@ -616,7 +520,6 @@ const translations = {
     header: "Knoten flashen",
     nodeSelect: "Knoten",
     fileInput: "Datei (Remote oder lokal)",
-    shaInput: "SHA-256 (optional)",
     skipCrc: "CRC überspringen",
     submitButton: "Betriebssystem installieren",
     ariaProgress: "Fortschritt beim Flashen",
@@ -635,7 +538,6 @@ const translations = {
   about: {
     boardModel: "Board-Modell",
     boardSerial: "Board-Seriennummer",
-    hostname: "Hostname",
     firmwareVersion: "Firmware-Version",
     daemonVersion: "Daemon-Version",
     unavailable: "Version nicht verfügbar",
@@ -644,8 +546,6 @@ const translations = {
     buildrootRelease: "Buildroot-Release",
     kernel: "Linux-Kernel",
     apiVersion: "API-Version",
-    bmcUI: "BMC UI",
-    software: "Software",
     ariaCopy: "{{value}} kopieren",
     copied: "Kopiert",
   },
