@@ -31,6 +31,19 @@ jobs:
       - name: Check
         run: ./scripts/capture-fixtures.sh --check
 
+  # The script that decides what a release is (cut-release.yaml runs it with a
+  # token that can push). Its tests make small repositories and need nothing
+  # but git and python.
+  release-script:
+    name: The release script decides correctly
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run its tests
+        run: python3 scripts/test_release.py
+
   lint:
     name: Linting rules
     runs-on: ubuntu-latest
