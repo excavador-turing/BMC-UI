@@ -37,15 +37,12 @@ import asyncio
 import http.server
 import json
 import pathlib
-import shutil
-import socket
-import subprocess
 import sys
-import tempfile
 import threading
-import time
 
 import websockets
+
+from chrome import free_port, start_chrome, stop_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -107,12 +104,6 @@ STEPS: dict[str, list[tuple[str, list[tuple[str, str]]]]] = {
         ("sources sheet", [("click", "firmware-sources")]),
     ],
 }
-
-
-def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 class Server(threading.Thread):
@@ -322,37 +313,7 @@ async def main_async(args) -> int:
     server.start()
     base = f"http://127.0.0.1:{port}"
 
-    debug = free_port()
-    profile = pathlib.Path(tempfile.mkdtemp(prefix="typetest-chrome-"))
-    chrome = subprocess.Popen(
-        [
-            shutil.which("google-chrome") or shutil.which("chromium"),
-            "--headless=new",
-            "--disable-gpu",
-            "--no-sandbox",
-            "--hide-scrollbars",
-            f"--remote-debugging-port={debug}",
-            f"--user-data-dir={profile}",
-            "about:blank",
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-
-    ws_url = None
-    for _ in range(50):
-        try:
-            import urllib.request
-
-            with urllib.request.urlopen(f"http://127.0.0.1:{debug}/json/version") as r:
-                ws_url = json.load(r)["webSocketDebuggerUrl"]
-            break
-        except Exception:
-            time.sleep(0.2)
-    if not ws_url:
-        chrome.kill()
-        server.stop()
-        sys.exit("chrome never opened its debugging port")
+    chrome, profile, ws_url = start_chrome("typetest")
 
     faults: list[str] = []
     checked = 0
@@ -449,13 +410,8 @@ async def main_async(args) -> int:
                     for sig, n in now.items():
                         have[sig] = max(have.get(sig, 0), n)
     finally:
-        chrome.terminate()
-        try:
-            chrome.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            chrome.kill()
+        stop_chrome(chrome, profile)
         server.stop()
-        shutil.rmtree(profile, ignore_errors=True)
 
     print()
     for route in ROUTES:

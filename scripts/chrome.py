@@ -1,13 +1,14 @@
 """Start a headless Chrome for the browser tests, and say why when it fails.
 
-Three tests each started their own Chrome, waited ten seconds for its debugging
-port and threw its output away, so a slow start on a loaded runner failed the
+Each test used to start its own Chrome, wait ten seconds for its debugging port
+and throw its output away, so a slow start on a loaded runner failed the
 test with nothing to go on. This waits up to a minute, tries once more with a
 fresh profile, and prints what Chrome wrote when it still does not answer.
 """
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import shutil
 import socket
@@ -17,6 +18,7 @@ import tempfile
 import time
 import urllib.request
 
+BINARIES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
 START_TIMEOUT_S = 60
 ATTEMPTS = 2
 
@@ -48,12 +50,16 @@ def stop_chrome(chrome: subprocess.Popen, profile: pathlib.Path) -> None:
 
 def start_chrome(name: str) -> tuple[subprocess.Popen, pathlib.Path, str]:
     """Return the process, its profile directory and its debugger's URL."""
-    binary = shutil.which("google-chrome") or shutil.which("chromium")
+    binary = next(filter(None, map(shutil.which, BINARIES)), None)
     if not binary:
-        sys.exit("neither google-chrome nor chromium is installed")
+        sys.exit(f"no Chrome found; looked for {', '.join(BINARIES)}")
     for attempt in range(1, ATTEMPTS + 1):
         port = free_port()
-        profile = pathlib.Path(tempfile.mkdtemp(prefix=f"{name}-chrome-"))
+        # A profile of this run's own: a second Chrome pointed at a directory
+        # that another one holds hands its window over and exits at once.
+        profile = pathlib.Path(
+            tempfile.mkdtemp(prefix=f"{name}-chrome-", dir=os.environ.get("RUNNER_TEMP"))
+        )
         log = profile / "chrome.log"
         with log.open("wb") as out:
             chrome = subprocess.Popen(

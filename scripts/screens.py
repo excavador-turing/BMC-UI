@@ -32,19 +32,14 @@ import argparse
 import asyncio
 import http.server
 import json
-import os
 import pathlib
-import shutil
-import socket
 import socketserver
-import subprocess
 import sys
-import tempfile
 import threading
-import time
-import urllib.request
 
 import websockets
+
+from chrome import free_port, start_chrome, stop_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -98,12 +93,6 @@ MEASURE = """
   };
 })()
 """
-
-
-def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
 
 
 class Server(threading.Thread):
@@ -235,14 +224,6 @@ class Browser:
                 if "navigated or closed" not in str(e) or attempt == 2:
                     raise
                 await asyncio.sleep(1.0)
-
-
-def chrome_binary() -> str:
-    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
-        found = shutil.which(name)
-        if found:
-            return found
-    sys.exit("screens: no Chrome on PATH. Install one, or skip this check.")
 
 
 # The SD-card picker, opened on the flash page. A long path once pushed the
@@ -415,54 +396,15 @@ def main() -> int:
     server.start()
     base = f"http://127.0.0.1:{port}"
 
-    debug_port = free_port()
-    # A profile directory of this run's own. Chrome enforces a singleton per
-    # user-data-dir: a second instance pointed at a directory somebody else
-    # holds exits at once and hands its window to the first, so the debugging
-    # port never opens and the run waits for a Chrome that is not there.
-    profile = pathlib.Path(
-        tempfile.mkdtemp(prefix="screens-chrome-", dir=os.environ.get("RUNNER_TEMP"))
-    )
-    chrome = subprocess.Popen(
-        [
-            chrome_binary(),
-            "--headless=new",
-            "--disable-gpu",
-            "--no-sandbox",
-            "--hide-scrollbars",
-            f"--remote-debugging-port={debug_port}",
-            f"--user-data-dir={profile}",
-            "about:blank",
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    chrome, profile, ws_url = start_chrome("screens")
 
     try:
-        ws_url = None
-        for _ in range(60):
-            try:
-                with urllib.request.urlopen(
-                    f"http://127.0.0.1:{debug_port}/json/version", timeout=1
-                ) as r:
-                    ws_url = json.load(r)["webSocketDebuggerUrl"]
-                    break
-            except Exception:
-                time.sleep(0.5)
-        if ws_url is None:
-            sys.exit("screens: Chrome never answered on its debugging port")
-
         results = asyncio.run(measure(base, ws_url))
     finally:
         # In the same block that started it, always. The habit is one habit:
         # a browser left running is what wedged a 116 MB board once.
-        chrome.terminate()
-        try:
-            chrome.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            chrome.kill()
+        stop_chrome(chrome, profile)
         server.stop()
-        shutil.rmtree(profile, ignore_errors=True)
 
     for m in results:
         m["viewport_height"] = next(
