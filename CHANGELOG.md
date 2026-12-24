@@ -10,6 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **API types the generated schema already describes are aliases of it.**
+  Hostname, the NTP clock, the TLS certificate and access state follow
+  `schema.d.ts`. `APIResponse` is declared once. `factory_password` and the
+  chrony source stay local until the next `api:refresh`, because the pinned
+  document does not name them yet. Nothing on the page changes.
+
 ## [v4.10.1] — 2026-12-24
 
 Five fixes. Daniel Steinhauf ([@danste22](https://github.com/danste22)) wrote

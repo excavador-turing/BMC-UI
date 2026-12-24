@@ -138,7 +138,7 @@ export default function CertificateCard() {
           )}
           {/* The names are the reason a browser accepts or refuses the
             certificate, so they are shown rather than summarised. */}
-          {state.names.length > 0 && (
+          {state.names && state.names.length > 0 && (
             <div className="text-muted-foreground">
               {t("certificate.names", { names: state.names.join(", ") })}
             </div>

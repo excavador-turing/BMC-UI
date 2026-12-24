@@ -88,14 +88,14 @@ export default function TrustedProxy() {
             className="transition-transform group-data-panel-open:rotate-90"
           />
           {t("access.trustedProxy")}
-          {state.client_ca !== null && (
+          {state.client_ca != null && (
             <Badge variant="secondary" className="ml-1">
               {t("access.trustedProxyActive")}
             </Badge>
           )}
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-3">
-          {state.client_ca === null ? (
+          {state.client_ca == null ? (
             <div className="mb-3 text-sm">{t("access.noTrustAnchor")}</div>
           ) : (
             <div className="mb-3 text-sm">
@@ -110,7 +110,7 @@ export default function TrustedProxy() {
               <div className="font-mono text-xs break-all text-muted-foreground">
                 {state.client_ca.fingerprint}
               </div>
-              {state.client_ca.count > 1 && (
+              {(state.client_ca.count ?? 0) > 1 && (
                 <div className="text-muted-foreground">
                   {t("access.caBundle", { count: state.client_ca.count })}
                 </div>
@@ -161,7 +161,7 @@ export default function TrustedProxy() {
                 >
                   {t("access.storeCa")}
                 </Button>
-                {state.client_ca !== null && (
+                {state.client_ca != null && (
                   <Button
                     type="button"
                     variant="destructive"
@@ -176,7 +176,7 @@ export default function TrustedProxy() {
                   </Button>
                 )}
               </div>
-              {viaGateway && state.client_ca !== null && (
+              {viaGateway && state.client_ca != null && (
                 <div className="text-sm text-muted-foreground">
                   {t("access.cannotRemoveFromHere")}
                 </div>
