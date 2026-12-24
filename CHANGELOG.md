@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v4.11.0] — 2026-12-24
+
 ### Changed
 
 - **API types the generated schema already describes are aliases of it.**
@@ -63,6 +65,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the page's requests. The one that matters in a browser: a request path that
   starts with a backslash or a tab could go to another host. The pages build
   their paths from fixed text, so no way to use this is known here.
+
+### Dependencies
+
+- `axios` 1.20.0 to 1.22.0
+- `proxy-from-env` 2.1.0, removed
 
 ## [v4.10.1] — 2026-12-24
 
