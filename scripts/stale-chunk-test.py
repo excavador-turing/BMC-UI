@@ -45,15 +45,13 @@ import mimetypes
 import pathlib
 import re
 import shutil
-import socket
-import subprocess
 import sys
 import tempfile
 import threading
-import time
-import urllib.request
 
 import websockets
+
+from chrome import free_port, start_chrome, stop_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -64,12 +62,6 @@ TARGET = "cooling"
 TARGET_TEXT = "Fan Control"
 HASHED = re.compile(r"^(.+)-([A-Za-z0-9_-]{8})\.([A-Za-z0-9]+)$")
 TEXT_SUFFIXES = {".js", ".css", ".html"}
-
-
-def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 def rehash(src: pathlib.Path, dst: pathlib.Path) -> dict[str, str]:
@@ -272,32 +264,13 @@ async def scenario(b, base, board, old, new, *, break_target) -> dict:
 
 
 async def run(args, old, new, new_missing) -> int:
-    port, debug = free_port(), free_port()
+    port = free_port()
     board = Board(old, port)
     board.start()
     base = f"http://127.0.0.1:{port}"
-    profile = pathlib.Path(tempfile.mkdtemp(prefix="stalechunk-chrome-"))
-    chrome = subprocess.Popen(
-        [
-            shutil.which("google-chrome") or shutil.which("chromium"),
-            "--headless=new", "--disable-gpu", "--no-sandbox",
-            f"--remote-debugging-port={debug}", f"--user-data-dir={profile}",
-            "about:blank",
-        ],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
+    chrome, profile, ws_url = start_chrome("stalechunk")
     faults: list[str] = []
     try:
-        ws_url = None
-        for _ in range(50):
-            try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{debug}/json/version") as r:
-                    ws_url = json.load(r)["webSocketDebuggerUrl"]
-                break
-            except Exception:
-                time.sleep(0.2)
-        if not ws_url:
-            sys.exit("chrome never opened its debugging port")
         async with websockets.connect(ws_url, max_size=40 * 1024 * 1024) as ws:
             b = Browser(ws)
 
@@ -330,13 +303,8 @@ async def run(args, old, new, new_missing) -> int:
                 if r["navigations"] != 1:
                     faults.append(f"expected exactly 1 reload before giving up, saw {r['navigations']}")
     finally:
-        chrome.terminate()
-        try:
-            chrome.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            chrome.kill()
+        stop_chrome(chrome, profile)
         board.stop()
-        shutil.rmtree(profile, ignore_errors=True)
 
     print()
     if faults:
