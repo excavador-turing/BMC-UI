@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useAxiosWithAuth } from "./_core";
 import type { FirmwareSources, SwitchDocument } from "./get";
+import { completePasswordChange } from "./passwordChange.ts";
 import { SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
 import { sendStateChange } from "./stateChange.ts";
 import { REPAIR_HEADERS, repairBody } from "./storageView";
@@ -501,9 +502,16 @@ export function useImportConfigMutation() {
  *
  * Nothing here is cached or logged. `mutationKey` carries no payload and the
  * component keeps the fields in local state that it clears on success.
+ *
+ * Success waits for `/bmc/access` to come back without `factory_password`.
+ * The gate reads that cache and shows the rest of the interface when the
+ * flag is not true, so this does not navigate and does not drop the session.
+ * A reread that fails, or a document that still has the flag, rejects: the
+ * form stays filled, and the error toast says the password was saved.
  */
 export function useSetPasswordMutation() {
   const api = useAxiosWithAuth();
+  const queryClient = useQueryClient();
 
   return useMutation({
     meta: { errorTitle: "access.passwordFailed" },
@@ -513,7 +521,18 @@ export function useSetPasswordMutation() {
       current_password: string;
       new_password: string;
     }) => {
-      await api.post("/bmc/access/password", body);
+      await completePasswordChange({
+        post: () => api.post("/bmc/access/password", body),
+        refetchAccess: async (queryKey) => {
+          await queryClient.refetchQueries(
+            { queryKey },
+            { throwOnError: true }
+          );
+          return queryClient.getQueryData<{ factory_password?: boolean }>(
+            queryKey
+          );
+        },
+      });
     },
   });
 }

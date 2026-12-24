@@ -93,6 +93,8 @@ const translations = {
     changePassword: "Change password",
     passwordChanged: "Password changed.",
     passwordFailed: "The password was not changed",
+    passwordSavedNotReloaded:
+      "The password was saved, but the page could not be reloaded.",
     sessionsNote:
       "The current password is required even when a gateway vouched for you. Sessions already open keep working \u2014 sign them out separately if that matters.",
     trustedProxy: "Trusted proxy",
