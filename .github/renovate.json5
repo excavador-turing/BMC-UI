@@ -23,9 +23,9 @@
       enabled: false,
     },
     {
-      description: "The Node major goes with .nvmrc and devbox.json",
-      matchManagers: ["dockerfile"],
-      matchPackageNames: ["node"],
+      description: "The major of Node, of npm and of the Node types goes with .nvmrc and devbox.json",
+      matchManagers: ["dockerfile", "npm"],
+      matchPackageNames: ["node", "npm", "@types/node"],
       matchUpdateTypes: ["major"],
       enabled: false,
     },
