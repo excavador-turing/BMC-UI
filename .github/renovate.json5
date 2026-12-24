@@ -1,0 +1,33 @@
+// Renovate for BMC-UI. The rules are in BMC-Firmware/.github/renovate-shared.json5:
+// security fixes at once, everything else on Monday, a person merges.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>excavador-turing/BMC-Firmware//.github/renovate-shared.json5"],
+
+  // Left out on purpose: devbox.json and .nvmrc. They name the Node that builds
+  // the release archive the firmware pins by sum, and they move together, by
+  // hand. bmcd-release.txt is not a dependency either: it names the bmcd whose
+  // API the types were generated from.
+  enabledManagers: ["github-actions", "npm", "dockerfile"],
+
+  // A package that comes in through another one is only in the lock file, and a
+  // security fix for it arrives here, with the weekly refresh of that file. The
+  // waiting time is handed to npm, which then ignores younger versions.
+  lockFileMaintenance: { enabled: true, schedule: ["before 7am on monday"] },
+  minimumReleaseAgePackageManagerSync: true,
+
+  packageRules: [
+    {
+      description: "Upstream's own workflow. It never runs here and stays as upstream wrote it",
+      matchFileNames: [".github/workflows/tag-and-build.yml"],
+      enabled: false,
+    },
+    {
+      description: "The Node major goes with .nvmrc and devbox.json",
+      matchManagers: ["dockerfile"],
+      matchPackageNames: ["node"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+  ],
+}
