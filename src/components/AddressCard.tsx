@@ -34,6 +34,7 @@ import {
   useAddressLimitsQuery,
   useAddressQuery,
   useAddressValidationQuery,
+  ValidationRefused,
 } from "@/lib/api/get";
 import {
   useApplyAddressMutation,
@@ -470,7 +471,12 @@ export default function AddressCard() {
           ))}
         {verdict.isError && (
           <div className="text-sm text-muted-foreground">
-            {t("addressCard.cannotCheck")}
+            {verdict.error instanceof ValidationRefused &&
+            verdict.error.reason !== null
+              ? t("addressCard.refusedQuestion", {
+                  reason: verdict.error.reason,
+                })
+              : t("addressCard.cannotCheck")}
           </div>
         )}
 

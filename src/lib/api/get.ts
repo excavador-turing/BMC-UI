@@ -6,6 +6,7 @@ import {
 import axios from "axios";
 
 import { type APIResponse, useAxiosWithAuth } from "./_core";
+import { daemonReason } from "./bmcdMessage.ts";
 import { nodesOnReboot, type RebootNodes } from "./boardRevision";
 import { sdCardPresent } from "./firmwarePage";
 import {
@@ -1384,26 +1385,7 @@ function reasonFrom(error: unknown): string | null {
   // No such endpoint is an older daemon, which is "cannot check", whatever
   // the 404 page says.
   if (error.response.status === 404) return null;
-  const body: unknown = error.response.data;
-  if (typeof body === "string" && body.trim() !== "") return body.trim();
-  // The path-style endpoints answer with RFC 7807 problem details, and the
-  // sentence is in `detail`.
-  if (body && typeof body === "object" && "detail" in body) {
-    const detail = (body as { detail?: unknown }).detail;
-    if (typeof detail === "string" && detail.trim() !== "") {
-      return detail.trim();
-    }
-  }
-  if (body && typeof body === "object" && "response" in body) {
-    // The legacy envelope: { response: [{ result: "..." }] }
-    const inner = (body as { response?: unknown }).response;
-    if (Array.isArray(inner) && inner[0] && typeof inner[0] === "object") {
-      const result = (inner[0] as { result?: unknown }).result;
-      if (typeof result === "string" && result.trim() !== "")
-        return result.trim();
-    }
-  }
-  return null;
+  return daemonReason(error.response.data);
 }
 
 /* ---- the board's own address (daemon 2.38.0 and later) ------------------ */
@@ -1553,10 +1535,17 @@ export function useAddressValidationQuery(document: AddressDocument | null) {
     queryKey: ["addressValidate", key],
     enabled: document !== null,
     queryFn: async () => {
-      const { data } = await api.post<unknown>(
-        "/bmc/network/address/validate",
-        document
-      );
+      let data: unknown;
+      try {
+        ({ data } = await api.post<unknown>(
+          "/bmc/network/address/validate",
+          document
+        ));
+      } catch (error) {
+        // Same as the switch: a missing endpoint and a refused question are
+        // not the same failure, and the body says which.
+        throw new ValidationRefused(reasonFrom(error));
+      }
       if (!isAddressVerdict(data)) {
         throw new Error("this daemon cannot check an address");
       }

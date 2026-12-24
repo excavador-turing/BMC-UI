@@ -329,6 +329,8 @@ const translations = {
     searchLabel: "Search domain",
     incomplete: "Type the address with its prefix, like 192.168.1.20/24.",
     cannotCheck: "The board could not be asked about this address.",
+    refusedQuestion:
+      "The board refused the question rather than the address: {{reason}}",
     apply: "Apply",
     tryIt: "Try it",
     windowLabel: "Confirm within",

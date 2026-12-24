@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `schema.d.ts`. `APIResponse` is declared once. `factory_password` and the
   chrony source stay local until the next `api:refresh`, because the pinned
   document does not name them yet. Nothing on the page changes.
+- **A refusal is read in one place.** Toasts and the switch's validate prompt
+  both use `daemonReason`: problem+json `detail`, then the legacy
+  `response[0].result`, then a string body. The address check now catches a
+  refusal the same way the switch does, and shows that sentence. A legacy
+  envelope still shows the same words.
 
 ## [v4.10.1] — 2026-12-24
 

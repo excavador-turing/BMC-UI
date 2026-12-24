@@ -255,6 +255,8 @@ const translations = {
     searchLabel: "Domena wyszukiwania",
     incomplete: "Wpisz adres z prefiksem, np. 192.168.1.20/24.",
     cannotCheck: "Nie udało się zapytać płyty o ten adres.",
+    refusedQuestion:
+      "The board refused the question rather than the address: {{reason}}",
     apply: "Zastosuj",
     tryIt: "Wypróbuj",
     windowLabel: "Potwierdź w ciągu",
