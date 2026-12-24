@@ -22,6 +22,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `response[0].result`, then a string body. The address check now catches a
   refusal the same way the switch does, and shows that sentence. A legacy
   envelope still shows the same words.
+- **The switch and the address share one pending change.** One apply body,
+  one debounce, one countdown, and one parser for unix seconds and the
+  daemon's time object. The countdown uses `counting_from` when the payload
+  has it, and otherwise `applied_at`, and it ticks once a second while a
+  change is pending. An out-of-range window disables Apply on the switch, as
+  it already did on the address. The switch no longer pulls that window into
+  range.
 
 ## [v4.10.1] — 2026-12-24
 

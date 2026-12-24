@@ -43,6 +43,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
+import { useDebounced } from "@/hooks/useDebounced";
 import { ValidationRefused } from "@/lib/api/get";
 import {
   epochMillis,
@@ -55,11 +56,16 @@ import {
   useSwitchValidationQuery,
 } from "@/lib/api/get";
 import {
+  applyBodyToSend,
+  remainingSeconds,
+  windowInRange,
+} from "@/lib/api/pendingChange";
+import {
   useApplySwitchMutation,
   useConfirmSwitchMutation,
   useRevertSwitchMutation,
 } from "@/lib/api/set";
-import { classifyApply, switchApplyBody } from "@/lib/api/switchApply";
+import { classifyApply } from "@/lib/api/switchApply";
 import {
   BMC_PORT,
   BOND_PORT,
@@ -80,16 +86,6 @@ import { nodeOwnName } from "@/lib/nodeNames";
 import { cn } from "@/lib/utils";
 
 const human = (bytes: number) => filesize(bytes, { standard: "jedec" });
-
-/** A value that follows another one, late. */
-function useDebounced<T>(value: T, ms: number): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const id = window.setTimeout(() => setSettled(value), ms);
-    return () => window.clearTimeout(id);
-  }, [value, ms]);
-  return settled;
-}
 
 /**
  * What a port's cable is doing, in one short phrase.
@@ -525,10 +521,10 @@ export default function SwitchConfig() {
 
   const pending = state.data?.pending ?? null;
   useEffect(() => {
-    if (!pending?.counting_from) return;
+    if (pending === null) return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, [pending?.counting_from]);
+  }, [pending]);
 
   // Until somebody edits something, the table follows the board. Derived
   // rather than copied into state on arrival, so a card nobody has touched
@@ -569,15 +565,9 @@ export default function SwitchConfig() {
     .filter((w) => w.port === null)
     .map((w) => w.reason);
 
-  // The board's rule, read from the board: an out-of-range window is pulled
-  // into range rather than sent to be refused.
-  const windowToSend =
-    window_s === null || limits === undefined
-      ? window_s
-      : Math.min(
-          Math.max(Math.round(window_s), limits.window_min_s),
-          limits.window_max_s
-        );
+  // An out-of-range window is not sent. Apply stays disabled until the
+  // value is inside the range the board published.
+  const windowOk = windowInRange(window_s, limits);
 
   // Asked and not yet answered: the board said it would replace a file written
   // by hand, and nothing is sent until the box is ticked.
@@ -593,6 +583,7 @@ export default function SwitchConfig() {
     verdict.isSuccess &&
     pending === null &&
     !awaitingConsent &&
+    windowOk &&
     !apply.isPending;
 
   const stopEditing = () => {
@@ -601,6 +592,10 @@ export default function SwitchConfig() {
     setPreset(null);
     setRefused(null);
     setReplaceHandWritten(false);
+    // The window is edited only inside the confirm dialog. Leaving an
+    // out-of-range value here would disable Apply after that dialog closes,
+    // with no field left on the card to correct it.
+    setWindow(null);
   };
 
   // LACP is offered only on a board that has shown it can do it; see
@@ -608,17 +603,20 @@ export default function SwitchConfig() {
   // that it can be turned off.
   const lagAvailable = supportsLag(running, presets.data?.presets);
 
-  const send = () => {
-    if (!proposed) return;
+  const send = (): boolean => {
+    if (!proposed) return false;
     // The daemon flattens the proposal, so `window_s` rides alongside the
     // document's own fields -- proved against bmc-2 before this was written.
     // The consent travels only with LACP: it is the one change that needs the
-    // board's network file rewritten.
-    const body = switchApplyBody(
+    // board's network file rewritten. An out-of-range window is skipped, the
+    // same rule as Apply, and the typed value is not clamped into range.
+    const body = applyBodyToSend(
       proposed,
-      windowToSend,
-      replaceHandWritten && proposed.second_uplink === "lag"
+      window_s,
+      replaceHandWritten && proposed.second_uplink === "lag",
+      limits
     );
+    if (body === null) return false;
     setRefused(null);
     apply.mutate(body, {
       onSuccess: () => {
@@ -636,15 +634,10 @@ export default function SwitchConfig() {
         if (answer.kind !== "other") setRefused(answer.kind);
       },
     });
+    return true;
   };
 
-  const remaining = (() => {
-    if (!pending?.counting_from) return null;
-    const from = epochMillis(pending.counting_from);
-    if (from === null) return null;
-    const deadline = from + pending.window_s * 1000;
-    return Math.max(0, Math.round((deadline - now) / 1000));
-  })();
+  const remaining = remainingSeconds(pending, now);
 
   const vlans = proposed ? vlansOf(proposed) : [];
 
@@ -998,10 +991,16 @@ export default function SwitchConfig() {
 
       <ConfirmationModal
         isOpen={confirming}
-        onClose={() => setConfirming(false)}
-        onConfirm={() => {
+        onClose={() => {
           setConfirming(false);
-          send();
+          // Dismissing is not Cancel on the card, so this is the clear
+          // stopEditing does: an out-of-range window must not stick and
+          // leave Apply disabled.
+          setWindow(null);
+        }}
+        onConfirm={() => {
+          if (!send()) return;
+          setConfirming(false);
         }}
         title={t("switchConfig.apply")}
         message={

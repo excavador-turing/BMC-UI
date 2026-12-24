@@ -21,6 +21,7 @@
 import type { AxiosError } from "axios";
 
 import { bmcdMessage } from "./bmcdMessage.ts";
+import { applyRequestBody } from "./pendingChange.ts";
 
 export type ApplyRefusal =
   | { kind: "hand_written"; message: string }
@@ -56,8 +57,5 @@ export function switchApplyBody(
   windowSeconds: number | null,
   replaceHandWritten: boolean
 ): Record<string, unknown> {
-  const body: Record<string, unknown> = { ...proposed };
-  if (windowSeconds !== null) body.window_s = windowSeconds;
-  if (replaceHandWritten) body.replace_hand_written = true;
-  return body;
+  return applyRequestBody(proposed, windowSeconds, replaceHandWritten);
 }
