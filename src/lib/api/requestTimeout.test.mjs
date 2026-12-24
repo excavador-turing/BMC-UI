@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  LOGIN_TIMEOUT_MS,
   NO_TIMEOUT,
   POLL_TIMEOUT_MS,
   READ_TIMEOUT_MS,
@@ -21,6 +22,11 @@ test("the limits are ordered so each class outlasts the one it contains", () => 
   assert.ok(STATE_CHANGE_TIMEOUT_MS < SLOW_READ_TIMEOUT_MS);
   assert.ok(SLOW_READ_TIMEOUT_MS < SLOW_CHANGE_TIMEOUT_MS);
   assert.equal(NO_TIMEOUT, 0);
+});
+
+test("signing in outlasts the minute bmcd may make it wait", () => {
+  assert.ok(LOGIN_TIMEOUT_MS > 60_000);
+  assert.equal(limitFor("post", LOGIN_TIMEOUT_MS), LOGIN_TIMEOUT_MS);
 });
 
 test("a poll plus its limit is about ten seconds, the banner's budget", () => {

@@ -46,6 +46,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Signing in waits as long as the board may make it wait.** While someone is
+  guessing passwords, bmcd lets a login from a new address wait its turn, for
+  up to a minute. The page gave up after 15 seconds and lost its place in the
+  line. It now waits 75 seconds. Any other login answers as fast as before.
 - **The Temperature card no longer speaks of a fan the board does not have.**
   On a board with no fan it can control, the marks under the temperature were
   headed "Fan steps up at", beside a card saying there is no such fan. They are

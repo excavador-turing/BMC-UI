@@ -9,7 +9,7 @@ import {
   completePasswordChange,
   passwordChangedNote,
 } from "./passwordChange.ts";
-import { SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
+import { LOGIN_TIMEOUT_MS, SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
 import { sendStateChange } from "./stateChange.ts";
 import { REPAIR_HEADERS, repairBody } from "./storageView";
 import { classifyApply } from "./switchApply.ts";
@@ -37,7 +37,8 @@ export function useLoginMutation() {
     mutationFn: async (variables: { username: string; password: string }) => {
       const response = await api.post<LoginResponse>(
         `/bmc/authenticate`,
-        variables
+        variables,
+        { timeout: LOGIN_TIMEOUT_MS }
       );
       return response.data;
     },
