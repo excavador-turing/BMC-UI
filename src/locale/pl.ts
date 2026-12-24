@@ -660,6 +660,9 @@ const translations = {
     changeMayHaveApplied:
       "Zmiana mogła zostać zastosowana lub nie. Sprawdź aktualny stan, zanim spróbujesz ponownie.",
   },
+  settings: {
+    timeOffset: "odchylenie {{value}} {{unit}}",
+  },
 } satisfies OptionalTranslations;
 
 export default translations;

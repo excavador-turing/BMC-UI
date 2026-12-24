@@ -634,6 +634,9 @@ const translations = {
     changeMayHaveApplied:
       "更改可能已应用，也可能没有。请先检查当前状态，再重试。",
   },
+  settings: {
+    timeOffset: "偏移 {{value}} {{unit}}",
+  },
 } satisfies OptionalTranslations;
 
 export default translations;

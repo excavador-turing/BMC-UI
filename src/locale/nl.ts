@@ -662,6 +662,9 @@ const translations = {
     changeMayHaveApplied:
       "De wijziging is mogelijk wel of niet toegepast. Controleer de huidige status voordat je het opnieuw probeert.",
   },
+  settings: {
+    timeOffset: "afwijking {{value}} {{unit}}",
+  },
 } satisfies OptionalTranslations;
 
 export default translations;

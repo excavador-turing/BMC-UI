@@ -667,6 +667,9 @@ const translations = {
     changeMayHaveApplied:
       "Die Änderung wurde möglicherweise übernommen, möglicherweise nicht. Prüfe den aktuellen Zustand, bevor du es erneut versuchst.",
   },
+  settings: {
+    timeOffset: "Versatz {{value}} {{unit}}",
+  },
 } satisfies OptionalTranslations;
 
 export default translations;
