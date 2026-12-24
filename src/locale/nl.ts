@@ -66,7 +66,9 @@ const translations = {
     thermalAbsent: "niet gedetecteerd",
     thermalUnavailable: "Deze BMC-daemon rapporteert geen boardtemperatuur.",
     thermalNoSensors:
-      "Dit board rapporteert geen temperatuursensor, dus er is geen temperatuur te lezen. De ventilator draait op de laatst ingestelde waarde, zonder dat er iets geregeld wordt.",
+      "Dit board rapporteert geen temperatuursensor, dus er is geen temperatuur te lezen.",
+    thermalNoSensorsFan:
+      "De ventilator draait op de laatst ingestelde waarde, zonder dat er iets geregeld wordt.",
     fanNone:
       "Dit board rapporteert geen ventilator die het kan regelen. Een ventilator op een 2-pins aansluiting krijgt constant 12 V: hij draait op volle snelheid en de BMC kan hem niet zien.",
     fanAutomatic: "automatisch",
@@ -79,6 +81,7 @@ const translations = {
     fanModeManual: "Handmatig",
     fanNotApplied: "De ventilatorinstelling is niet toegepast",
     fanTrips: "Ventilator schakelt op bij",
+    thermalTrips: "Temperatuurdrempels",
     tripCritical: "{{celsius}} °C kritiek",
     fanOverrideOff:
       "Houd de ventilator op een zelfgekozen stand in plaats van hem door het board te laten regelen.",

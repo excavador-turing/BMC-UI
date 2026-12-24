@@ -32,7 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The fleet's board cards and tabs follow the active language and the same
   formatting as the board pages. Uptime, promotion time, slots and ports use
   the shared formatters, and the tabs are taken from the sidebar navigation so
-  their order and labels match.
+  their order and labels match. A board opened from the fleet now starts on
+  Dashboard, the first page of the sidebar, not on Power Control.
 - **The legacy envelope, an upload, a reboot, a byte count and the query
   client each exist once.** `legacyGet`, `legacySet` and `guardedGet` are the
   `opt=` calls and the "this daemon has no …" check. Both uploads post the
@@ -42,6 +43,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   does not retry a failed read, and the board application still does. The
   reboot dialog stays its own component, because its button is the loading
   button.
+
+### Fixed
+
+- **The Temperature card no longer speaks of a fan the board does not have.**
+  On a board with no fan it can control, the marks under the temperature were
+  headed "Fan steps up at", beside a card saying there is no such fan. They are
+  headed "Temperature thresholds" there. A board with no thermal sensor is told
+  that its fan runs at the last setting only when it reports a fan. Translated
+  in every locale.
 
 ## [v4.10.1] — 2026-12-24
 

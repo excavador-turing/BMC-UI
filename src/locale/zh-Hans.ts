@@ -69,8 +69,8 @@ const translations = {
     reloadDaemonFailed: "重新加载 BMC 守护进程失败",
     thermalAbsent: "未检测到",
     thermalUnavailable: "此 BMC 守护进程不报告主板温度。",
-    thermalNoSensors:
-      "此主板未报告任何温度传感器，因此无温度可读。风扇以上次设定的转速运行，没有任何依据可供调节。",
+    thermalNoSensors: "此主板未报告任何温度传感器，因此无温度可读。",
+    thermalNoSensorsFan: "风扇以上次设定的转速运行，没有任何依据可供调节。",
     fanNone:
       "此主板未报告可控制的风扇。接在 2 针接口上的风扇始终由 12 V 供电：它全速运行，BMC 无法检测到它。",
     fanAutomatic: "自动",
@@ -83,6 +83,7 @@ const translations = {
     fanModeManual: "手动",
     fanNotApplied: "风扇设置未生效",
     fanTrips: "风扇升档温度",
+    thermalTrips: "温度阈值",
     tripCritical: "{{celsius}} °C 危险",
     fanOverrideOff: "将风扇保持在所选档位，而不是由主板自动调节。",
     fanOverrideOn:

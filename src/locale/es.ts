@@ -71,7 +71,9 @@ const translations = {
     thermalUnavailable:
       "Este daemon del BMC no informa la temperatura de la placa.",
     thermalNoSensors:
-      "Esta placa no informa ningún sensor térmico, así que no hay temperatura que leer. El ventilador funciona al último valor establecido, sin nada que regular.",
+      "Esta placa no informa ningún sensor térmico, así que no hay temperatura que leer.",
+    thermalNoSensorsFan:
+      "El ventilador funciona al último valor establecido, sin nada que regular.",
     fanNone:
       "Esta placa no informa ningún ventilador que pueda controlar. Un ventilador en un conector de 2 pines recibe 12 V constantes: funciona a velocidad máxima y el BMC no puede verlo.",
     fanAutomatic: "automático",
@@ -83,6 +85,7 @@ const translations = {
     fanModeAutomatic: "Automático",
     fanNotApplied: "No se aplicó el ajuste del ventilador",
     fanTrips: "El ventilador sube a",
+    thermalTrips: "Umbrales de temperatura",
     tripCritical: "{{celsius}} °C crítico",
     fanOverrideOff:
       "Mantener el ventilador en el nivel que elijas en lugar de que la placa lo regule.",

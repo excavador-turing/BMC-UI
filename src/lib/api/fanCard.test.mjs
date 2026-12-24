@@ -34,12 +34,20 @@ test("a fan either endpoint reports is drawn, whatever the other says", () => {
 
 // Read as text: a locale file imports its type through the `@/` alias, which
 // node does not resolve.
-test("every language has the sentence", () => {
+test("every language has the words for a board with no fan", () => {
   for (const locale of ["en", "de", "es", "nl", "pl", "zh-Hans"]) {
     const source = readFileSync(
       new URL(`../../locale/${locale}.ts`, import.meta.url),
       "utf8"
     );
     assert.match(source, /\bfanNone:\s+".*12 V.*"/, locale);
+    // What is said with no fan, and what is added when there is one.
+    for (const key of [
+      "thermalTrips",
+      "thermalNoSensors",
+      "thermalNoSensorsFan",
+    ]) {
+      assert.match(source, new RegExp(`\\b${key}:\\s+".+"`), locale);
+    }
   }
 });
