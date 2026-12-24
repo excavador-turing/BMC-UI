@@ -57,6 +57,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   that its fan runs at the last setting only when it reports a fan. Translated
   in every locale.
 
+### Security
+
+- **axios 1.22.0.** It fixes two security notices of the library that carries
+  the page's requests. The one that matters in a browser: a request path that
+  starts with a backslash or a tab could go to another host. The pages build
+  their paths from fixed text, so no way to use this is known here.
+
 ## [v4.10.1] — 2026-12-24
 
 Five fixes. Daniel Steinhauf ([@danste22](https://github.com/danste22)) wrote
