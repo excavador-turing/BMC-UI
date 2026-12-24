@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useAxiosWithAuth } from "@/lib/api/_core";
 import { useBackupMutation } from "@/lib/api/file";
+import { legacyGet } from "@/lib/api/legacy";
 import { type ImportReport, useImportConfigMutation } from "@/lib/api/set";
 
 /**
@@ -61,20 +62,7 @@ export default function ConfigBackup() {
   const doExport = async () => {
     setExporting(true);
     try {
-      const response = await api.get<{ response: { result: unknown }[] }>(
-        "/bmc",
-        {
-          params: {
-            opt: "get",
-            type: "config",
-          },
-        }
-      );
-      const document = JSON.stringify(
-        response.data.response[0].result,
-        null,
-        2
-      );
+      const document = JSON.stringify(await legacyGet(api, "config"), null, 2);
       const blob = new Blob([document + "\n"], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = window.document.createElement("a");

@@ -2,21 +2,14 @@ import { type OptionalTranslations } from "@/locale/en";
 
 const translations = {
   navigation: {
-    dashboard: "Dashboard",
-    firmware: "Firmware",
     network: "Netwerk",
-    switch: "Switch",
     security: "Beveiliging",
-    nodes: "Nodes",
     powerControl: "Stroomregeling",
-    console: "Console",
-    usb: "USB",
     flashNode: "Flash-node",
     // The sidebar's three headings.
     sectionSystem: "Systeem",
     sectionOther: "Overig",
     docs: "Documentatie",
-    github: "GitHub",
     cooling: "Koeling",
     maintenance: "Onderhoud",
   },
@@ -61,7 +54,6 @@ const translations = {
     ariaStorageUtilization: "Opslaggebruik",
     backupButton: "Back-up gebruikersgegevens",
     fanControl: "Ventilatorregeling",
-    bmc: "BMC",
     rebootButton: "Herstarten",
     reloadDaemonButton: "Daemon herladen",
     rebootModalTitle: "Wilt u opnieuw opstarten?",
@@ -71,11 +63,12 @@ const translations = {
     rebootFailed: "BMC opnieuw opstarten mislukt",
     reloadDaemonSuccess: "De BMC-daemon wordt opnieuw geladen...",
     reloadDaemonFailed: "BMC-daemon herladen mislukt",
-    thermalCelsius: "{{value}} °C",
     thermalAbsent: "niet gedetecteerd",
     thermalUnavailable: "Deze BMC-daemon rapporteert geen boardtemperatuur.",
     thermalNoSensors:
-      "Dit board rapporteert geen temperatuursensor, dus er is geen temperatuur te lezen. De ventilator draait op de laatst ingestelde waarde, zonder dat er iets geregeld wordt.",
+      "Dit board rapporteert geen temperatuursensor, dus er is geen temperatuur te lezen.",
+    thermalNoSensorsFan:
+      "De ventilator draait op de laatst ingestelde waarde, zonder dat er iets geregeld wordt.",
     fanNone:
       "Dit board rapporteert geen ventilator die het kan regelen. Een ventilator op een 2-pins aansluiting krijgt constant 12 V: hij draait op volle snelheid en de BMC kan hem niet zien.",
     fanAutomatic: "automatisch",
@@ -88,6 +81,7 @@ const translations = {
     fanModeManual: "Handmatig",
     fanNotApplied: "De ventilatorinstelling is niet toegepast",
     fanTrips: "Ventilator schakelt op bij",
+    thermalTrips: "Temperatuurdrempels",
     tripCritical: "{{celsius}} °C kritiek",
     fanOverrideOff:
       "Houd de ventilator op een zelfgekozen stand in plaats van hem door het board te laten regelen.",
@@ -105,8 +99,6 @@ const translations = {
     healthLoad: "Belasting",
     healthMemory: "Geheugen",
     healthTemperatureTerm: "Temperatuur",
-    healthTemperature: "{{celsius}} °C",
-    healthNand: "NAND",
     healthNandFree: "{{available}} van {{total}} wisblokken vrij",
     healthNandFreeBytes: "{{size}} vrij",
     healthNandBad: "{{blocks}} defect",
@@ -117,13 +109,11 @@ const translations = {
     healthAbsent: "niet gedetecteerd",
     healthUnavailable: "Deze BMC-daemon meldt geen boardconditie.",
     ariaMemoryUtilization: "Geheugengebruik",
-    fanDuty: "{{value}} % duty",
     fanDutyNote:
       "De duty is het vermogen van de ventilator, volgens de eigen standentabel van het board. Een board zonder tabel toont in plaats daarvan de stand.",
   },
   network: {
     networkInterfaces: "Netwerkinterfaces",
-    interface: "Interface",
     ipAddress: "IP-adres",
     macAddress: "MAC-adres",
     resetSwitchButton: "Switch-chip resetten",
@@ -133,8 +123,6 @@ const translations = {
     switchPortUp: "verbonden",
     switchPortDown: "niet verbonden",
     switchPortAbsent: "niet gedetecteerd",
-    switchPortDuplexHalf: "half duplex",
-    switchPortTraffic: "rx {{rx}} · tx {{tx}}",
     switchNotProbed: "Switchpoorten niet gedetecteerd",
     switchNotProbedDescription:
       "De switchdriver van de BMC heeft de hieronder gemarkeerde poorten niet gedetecteerd. Een computemodule achter een niet-gedetecteerde nodepoort heeft helemaal geen netwerk, terwijl de BMC zelf bereikbaar blijft, zodat niets anders op deze pagina verkeerd lijkt.",
@@ -152,12 +140,9 @@ const translations = {
     editButton: "Bewerken",
     saveButton: "Opslaan",
     ariaNodePowerToggle: "Stroomtoevoer van node {{nodeId}} in-/uitschakelen",
-    node: "Node {{nodeId}}",
-    module: "Module {{moduleId}}",
     nodeName: "Nodenaam",
     moduleName: "Modulenaam",
     consoleSpeed: "Consolesnelheid",
-    baudValue: "{{baud}} baud",
     baudDefault: "standaard",
     consoleSpeedHint:
       "De snelheid van de seriële poort van deze node. Ze moet overeenkomen met wat het systeem van de module gebruikt.",
@@ -184,7 +169,6 @@ const translations = {
     linkUp: "verbinding actief",
     linkDown: "geen verbinding",
     linkAbsent: "switchpoort niet gedetecteerd",
-    linkSpeed: "{{speed}} Mb/s",
     usbBootArmed: "gereed voor USB-boot — start niet op vanaf eMMC",
     usbBootArmedNote:
       "De USB-bootpin van deze module staat hoog, dus blijft hij bij de volgende herstart stil; zet de USB-route op Apparaat om dit op te heffen.",
@@ -223,7 +207,6 @@ const translations = {
       "De opslag voor instellingen kon niet worden gekoppeld. Het board draait op fabrieksinstellingen en niets wat u wijzigt – wachtwoord inbegrepen – blijft na een herstart bewaard.",
     keyhold:
       "Bij het inschakelen is de veilige modus gevraagd (KEY1). Opgeslagen instellingen worden niet geladen; herstart zonder KEY1 ingedrukt te houden om ze te gebruiken.",
-    details: "Details",
     knownFaults: "Bekende fouten en wat ze betekenen",
     rebootFirst:
       "Een gewone herstart kan genoeg zijn als de fout tijdelijk was; probeer die eerst. Als de melding terugkomt, herstel dan de opslag.",
@@ -247,10 +230,8 @@ const translations = {
   addressCard: {
     title: "IP-adres",
     mode: "Adresmodus",
-    dhcp: "DHCP",
     static: "Statisch",
     addressLabel: "Adres / prefix",
-    gatewayLabel: "Gateway",
     dnsLabel: "Resolvers, door komma's gescheiden",
     searchLabel: "Zoekdomein",
     incomplete: "Typ het adres met prefix, zoals 192.168.1.20/24.",
@@ -258,7 +239,6 @@ const translations = {
     apply: "Toepassen",
     tryIt: "Uitproberen",
     windowLabel: "Bevestig binnen",
-    windowRange: "s, {{min}}–{{max}}",
     discard: "wijzigingen verwerpen",
     tryItNote:
       "Uitproberen zet het adres op het board en neemt het vanzelf terug tenzij u bevestigt — vanaf deze pagina, herladen op het nieuwe adres.",
@@ -298,7 +278,6 @@ const translations = {
     noAddress: "geen adres",
   },
   switchConfig: {
-    title: "Switch",
     badgeFilteringOn: "VLAN-filter aan",
     badgeFilteringOff: "VLAN-filter uit",
     badgeStpOn: "STP aan",
@@ -312,7 +291,6 @@ const translations = {
     untaggedOn: "Untagged VLAN op {{port}}",
     taggedOn: "Tagged VLAN's op {{port}}",
     none: "geen",
-    never: "—",
     bmcUntaggedOnly:
       "Dit board leest alleen untagged frames, dus een tag hier zou verkeer zijn dat het niet kan zien.",
     startFrom: "Begin met",
@@ -321,18 +299,12 @@ const translations = {
     spanningTree:
       "Spanning tree, zodat twee uplinks in hetzelfde netwerk geen lus kunnen vormen",
     names: "Namen voor deze VLAN's",
-    vlanNumber: "VLAN {{vid}}",
     unnamed: "naamloos",
     notNumbers: "Iets in de tabel is geen VLAN-nummer.",
     cannotCheck: "Dit board kan een configuratie niet vooraf controleren.",
-    refusedQuestion:
-      "The board refused the question rather than the layout: {{reason}}",
     windowLabel: "Bevestig binnen",
-    windowRange: "s, {{min}}–{{max}}",
     confirmFromHere:
       "Bevestig vanaf de browser of machine waarmee je dit board bereikt — dat is het bewijs. Een bevestiging vanuit een shell op het board zelf bewijst niets, en het board weigert hem.",
-    untagged: "Untagged",
-    tagged: "Tagged",
     thisBoard: "dit bord",
     lacpUplink: "LACP-uplink",
     bondSlave: "bond-slave",
@@ -369,14 +341,12 @@ const translations = {
       "Bevestig of draai de wachtende wijziging terug voordat u een volgende toepast.",
     edit: "Bewerken",
     filteringShort: "VLAN-filtering",
-    stpShort: "Spanning tree (STP)",
     filteringOnNote: "Elke poort bereikt alleen de VLAN's die erbij staan.",
     presetPlaceholder: "Begin met een voorinstelling…",
   },
   console: {
     inputTerm: "Hier typen",
     header: "Seriële console",
-    nodeSelect: "Node",
     readerTask: "Leestaak",
     readerRunning: "actief",
     readerInitialized: "niet gestart",
@@ -441,14 +411,12 @@ const translations = {
     mode: {
       definitionsTitle: "Definities van USB-modi",
       usageWord: "Gebruik",
-      host: "Host",
       hostDefinition: "Schakelt de voeding van de USB_OTG-poort in.",
       hostUsage:
         "Gebruik wanneer u USB-apparaten (zoals toetsenbord, muis, USB-station, enz.) via de USB_OTG-poort op ondersteunde modules wilt aansluiten.",
       device: "Apparaat",
       deviceDefinition: "De standaardmodus. Schakelt de USB_OTG-voeding uit.",
       deviceUsage: "Gebruik in alle andere gevallen.",
-      flash: "Flash",
       flashDefinition:
         "Zet de module in flashmodus en stelt de USB_OTG in op apparaatmodus.",
       flashUsage: "Gebruik om de module te flashen via de USB_OTG-poort.",
@@ -486,18 +454,6 @@ const translations = {
     successStagedMessage:
       "Er verandert niets totdat u herstart; de knop om te herstarten staat in het paneel hierboven.",
     rebootToApply: "Herstarten om toe te passen",
-    unstageButton: "Cancel staged update",
-    unstageModalTitle: "Cancel the staged update?",
-    unstageModalDescription:
-      "The next reboot will keep the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageModalDescriptionNamed:
-      "{{version}} will not be started by the next reboot: the board keeps the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageConfirm: "Cancel update",
-    unstageKeep: "Keep it staged",
-    unstageFailed: "The staged update was not cancelled",
-    unstageSuccess: "Staged update cancelled",
-    unstageSuccessMessage:
-      "The next reboot keeps the firmware that is running.",
     firmwareSlots: "Firmwareslots",
     promotionPassed: "Geslaagd",
     promotionRolledBack: "Teruggezet",
@@ -508,12 +464,10 @@ const translations = {
     sourcesButton: "Bronnen",
     colVersion: "Versie",
     colSource: "Bron",
-    colChecksum: "Checksum",
     showAllVersions: "Alle {{count}} versies tonen",
     slotNothingStaged: "niets klaargezet",
     slotRunning: "Actief",
     slotRollback: "Terugval",
-    slotVolumeId: "id {{id}}",
     slotVersionUnreadable: "versie niet leesbaar",
     slotMissing: "niet gemeld",
     slotNextboot: "Volgende start",
@@ -524,63 +478,13 @@ const translations = {
     slotStagedDescriptionNamed:
       "De volgende herstart start {{version}}. Tot dan blijft het board de hieronder vermelde firmware draaien.",
     slotStagedUnnamed: "vastgelegd zonder naam",
-    availableTitle: "Available firmware",
-    checkNow: "Check now",
-    checkedAt: "checked {{at}}",
     checking: "bronnen worden nu gecontroleerd",
-    runningIs: "running {{version}}",
-    availableError: "The available firmware could not be read from this board.",
-    sourceUnreadable: "This source returned nothing usable: {{reason}}",
-    sourceEmpty: "This source offers nothing.",
-    install: "Install",
-    installFailed: "The install was refused. Nothing has been staged.",
-    installStaged:
-      "Staged. Reboot when you are ready; the board checks the image before keeping it.",
-    installing: "Installing\u2026",
-    installingNow:
-      "Installing {{version}}: the board downloads the image, checks its sum and writes it to the spare slot. About {{expected}} s; {{elapsed}} s so far. Nothing is armed until it says staged.",
-    installingOverdue:
-      "Still installing {{version}} after {{elapsed}} s. A slow link takes longer; the board says when it is done, and nothing is armed until then.",
     keepPageOpen:
       "Laat deze pagina open staan tot er staat dat de update klaarstaat. Opnieuw laden of het tabblad sluiten beëindigt het verzoek dat het antwoord brengt.",
     uploadCanClose:
       "U kunt dit venster sluiten; de voortgang blijft op de pagina zichtbaar. Laat de pagina open staan tot de upload klaar is.",
     installConfirm: "Installeren",
     installDismiss: "Niet installeren",
-    relationCurrent: "running now",
-    relationNewer: "newer",
-    relationOlder: "older",
-    prerelease: "pre-release",
-    trustVerified: "checksum verified",
-    trustTls: "no checksum published \u2014 TLS only",
-    trustUnverified: "unverified",
-    confirmTitle: "Install {{version}}?",
-    confirmUpgrade:
-      "It is written to the spare slot and taken on the next reboot. Nothing changes until you reboot.",
-    confirmDowngrade:
-      "This is OLDER than what is running. Installing it goes backwards.",
-    confirmUnknown:
-      "This cannot be compared with the running version, so it may be older.",
-    confirmUnverified:
-      "This image has no publisher checksum to verify it against.",
-    sourcesTitle: "Firmware sources",
-    sourcesSave: "Save sources",
-    sourcesDescription:
-      "Where this board looks for firmware. Stored on the overlay, so the list survives an upgrade.",
-    sourcesRejected:
-      "The sources were refused. Check the location format for each kind.",
-    sourceLabel: "Name",
-    sourceKind: "Kind",
-    sourceLocation: "Location",
-    sourceEnabled: "enabled",
-    sourceAdd: "Add a source",
-    sourceRemove: "Remove this source",
-    sourceHelpGithub:
-      "owner/repo. Releases are listed from GitHub and checked against the publisher's SHA256SUMS.",
-    sourceHelpHttp:
-      "The DIRECTORY holding version folders \u2014 <prefix>/<version>/<image>.tpu \u2014 not a link to an image. Checksums are used when the publisher ships them; some publish none.",
-    sourceHelpLocal:
-      "An absolute path scanned for .tpu files. Uploads land here. The filename supplies the version.",
     updateStable: "Stabiel kanaal",
     updateEdge: "Edge-kanaal",
     updateUnavailable:
@@ -607,7 +511,6 @@ const translations = {
   },
   flashNode: {
     header: "Node flashen",
-    nodeSelect: "Node",
     fileInput: "Bestand (extern of lokaal)",
     shaInput: "SHA-256 (optioneel)",
     skipCrc: "CRC overslaan",
@@ -636,8 +539,6 @@ const translations = {
     buildrootRelease: "Buildroot-release",
     kernel: "Linux-kernel",
     apiVersion: "API-versie",
-    bmcUI: "BMC UI",
-    software: "Software",
     ariaCopy: "{{value}} kopiëren",
     copied: "Gekopieerd",
   },
@@ -653,10 +554,8 @@ const translations = {
     backToHome: "Terug naar startpagina",
     ariaPasswordVisibility: "Wachtwoordzichtbaarheid wisselen",
     ariaUploadFile: "Bestand uploaden",
-    durationDays: "{{value}} d",
     durationHours: "{{value}} u",
     durationMinutes: "{{value}} min",
-    durationSeconds: "{{value}} s",
     staleBundle:
       "De interface is bijgewerkt. Laad de pagina opnieuw om de nieuwe versie te gebruiken.",
     reloadPage: "Opnieuw laden",

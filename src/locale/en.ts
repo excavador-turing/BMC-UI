@@ -149,7 +149,9 @@ const translations = {
     thermalAbsent: "not detected",
     thermalUnavailable: "This BMC daemon does not report board temperature.",
     thermalNoSensors:
-      "This board reports no thermal sensor, so there is no temperature to read. The fan runs at whatever it was last set to, with nothing to regulate against.",
+      "This board reports no thermal sensor, so there is no temperature to read.",
+    thermalNoSensorsFan:
+      "The fan runs at whatever it was last set to, with nothing to regulate against.",
     fanNone:
       "This board reports no fan it can control. A fan on a 2-pin header gets a constant 12 V: it runs at full speed and the BMC cannot see it.",
     fanAutomatic: "automatic",
@@ -162,6 +164,7 @@ const translations = {
     fanModeManual: "Manual",
     fanNotApplied: "The fan setting was not applied",
     fanTrips: "Fan steps up at",
+    thermalTrips: "Temperature thresholds",
     tripCritical: "{{celsius}} °C critical",
     fanOverrideOff:
       "Hold the fan at a step you choose instead of letting the board regulate it.",
@@ -329,6 +332,8 @@ const translations = {
     searchLabel: "Search domain",
     incomplete: "Type the address with its prefix, like 192.168.1.20/24.",
     cannotCheck: "The board could not be asked about this address.",
+    refusedQuestion:
+      "The board refused the question rather than the address: {{reason}}",
     apply: "Apply",
     tryIt: "Try it",
     windowLabel: "Confirm within",
@@ -799,6 +804,25 @@ const translations = {
     boardDidNotAnswer: "The board did not answer",
     changeMayHaveApplied:
       "The change may or may not have been applied. Check the current state before you try again.",
+  },
+  // Strings that exist only on the fleet. A board page that already says the
+  // same thing is used instead, and the other locales fall back to these.
+  fleet: {
+    reaching: "reaching it…",
+    reachingNamed: "Reaching {{name}}…",
+    unreachable:
+      "did not answer. It may be rebooting, or off the management network.",
+    tabFailed:
+      "This tab could not be shown for {{name}}. The board may be rebooting, or off the management network.",
+    tryAgain: "Try again",
+    open: "Open",
+    bmcdOlder:
+      "bmcd {{version}} is older than the {{bound}} this build was tested against.",
+    bmcdNewer:
+      "bmcd {{version}} is newer than the {{bound}} this build was tested against.",
+    readingsIncomplete:
+      "Readings may be incomplete; nothing here is a lie, but some of it may be absent.",
+    ariaPowerNode: "Power node {{nodeId}} on {{board}}",
   },
 };
 

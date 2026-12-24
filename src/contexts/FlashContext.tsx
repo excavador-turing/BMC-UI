@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type AxiosProgressEvent } from "axios";
-import { filesize } from "filesize";
 import React, {
   createContext,
   type ReactNode,
@@ -21,6 +20,7 @@ import {
   useFirmwareStatusQuery,
   useFlashStatusQuery,
 } from "@/lib/api/get";
+import { bytesLabel } from "@/lib/format";
 
 type FlashType = "firmware" | "node" | null;
 
@@ -86,10 +86,8 @@ export const FlashProvider: React.FC<FlashProviderProps> = ({ children }) => {
   const uploadProgressCallback = useCallback(
     (progressEvent: AxiosProgressEvent) => {
       setUploadProgress({
-        transferred: filesize(progressEvent.loaded ?? 0, { standard: "jedec" }),
-        total: progressEvent.total
-          ? filesize(progressEvent.total, { standard: "jedec" })
-          : null,
+        transferred: bytesLabel(progressEvent.loaded ?? 0),
+        total: progressEvent.total ? bytesLabel(progressEvent.total) : null,
         pct: progressEvent.total
           ? Math.round((progressEvent.loaded / progressEvent.total) * 100)
           : 100,
@@ -199,9 +197,9 @@ export const FlashProvider: React.FC<FlashProviderProps> = ({ children }) => {
       const known = size > 0;
       setUploadProgress({
         transferred: t("firmwareUpgrade.writtenData", {
-          written: filesize(bytesWritten, { standard: "jedec" }),
+          written: bytesLabel(bytesWritten),
         }),
-        total: known ? filesize(size, { standard: "jedec" }) : null,
+        total: known ? bytesLabel(size) : null,
         pct: known
           ? Math.min(100, Math.round((bytesWritten / size) * 100))
           : 100,

@@ -16,10 +16,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { useConnection } from "@/hooks/useConnection";
+import { useRebootBmc } from "@/hooks/useRebootBmc";
 import { useRebootCopy } from "@/hooks/useRebootCopy";
 import { useFirmwareSlotsQuery } from "@/lib/api/get";
-import { useRebootBMCMutation, useReloadBMCMutation } from "@/lib/api/set";
+import { useReloadBMCMutation } from "@/lib/api/set";
 
 export const Route = createLazyFileRoute("/_tabLayout/settings")({
   component: Settings,
@@ -52,11 +52,11 @@ export const Route = createLazyFileRoute("/_tabLayout/settings")({
 export function Settings() {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { expectReboot } = useConnection();
   const copy = useRebootCopy();
   const [rebootModalOpened, setRebootModalOpened] = useState(false);
-  const { mutate: mutateRebootBMC, isPending: rebootPending } =
-    useRebootBMCMutation();
+  const { reboot, isPending: rebootPending } = useRebootBmc(() =>
+    setRebootModalOpened(false)
+  );
 
   // A reboot from here applies a staged firmware just as surely as the button
   // on the Firmware tab does, and until now this page said nothing about it:
@@ -71,19 +71,10 @@ export function Settings() {
     useReloadBMCMutation();
 
   const handleRebootBMC = () => {
-    setRebootModalOpened(false);
-    mutateRebootBMC(undefined, {
-      // Named before the queries start failing, so the banner says "the board
-      // is rebooting, about 48 seconds" rather than "the connection was
-      // lost". The difference is whether the page can offer a number.
-      onSuccess: () => {
-        expectReboot();
-        toast({
-          title: t("info.rebootButton"),
-          description: t("info.rebootSuccess"),
-        });
-      },
-    });
+    // Named before the queries start failing, so the banner says "the board
+    // is rebooting, about 48 seconds" rather than "the connection was
+    // lost". The difference is whether the page can offer a number.
+    reboot();
   };
 
   const handleReloadBMC = () => {

@@ -7,9 +7,10 @@ import LoadingButton from "@/components/LoadingButton";
 import RebootModal from "@/components/RebootModal";
 import { useToast } from "@/hooks/use-toast";
 import { useConnection } from "@/hooks/useConnection";
+import { useRebootBmc } from "@/hooks/useRebootBmc";
 import { useRebootCopy } from "@/hooks/useRebootCopy";
 import { useStorageQuery } from "@/lib/api/get";
-import { useRebootBMCMutation, useRepairStorageMutation } from "@/lib/api/set";
+import { useRepairStorageMutation } from "@/lib/api/set";
 import {
   bannerKind,
   KNOWN_FAULTS_URL,
@@ -48,10 +49,12 @@ export default function StorageBanner() {
   const copy = useRebootCopy();
   const storage = useStorageQuery();
   const { mutate: repair, isPending } = useRepairStorageMutation();
-  const { mutate: reboot, isPending: rebootPending } = useRebootBMCMutation();
   const [confirming, setConfirming] = useState(false);
   const [confirmingReboot, setConfirmingReboot] = useState(false);
   const [rebooting, setRebooting] = useState(false);
+  const { reboot, isPending: rebootPending } = useRebootBmc(() =>
+    setConfirmingReboot(false)
+  );
 
   const view = storage.data;
   const kind = bannerKind(view);
@@ -60,17 +63,7 @@ export default function StorageBanner() {
   const blocker = repairBlocker(view);
 
   const handleReboot = () => {
-    setConfirmingReboot(false);
-    reboot(undefined, {
-      onSuccess: () => {
-        setRebooting(true);
-        expectReboot();
-        toast({
-          title: t("info.rebootButton"),
-          description: t("info.rebootSuccess"),
-        });
-      },
-    });
+    reboot(() => setRebooting(true));
   };
 
   const handleRepair = () => {

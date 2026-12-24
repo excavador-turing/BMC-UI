@@ -1,11 +1,11 @@
 import { useIsMutating } from "@tanstack/react-query";
-import { filesize } from "filesize";
 import { CircleCheck, Download, TriangleAlert, Undo2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import ConfirmationModal from "@/components/ConfirmationModal";
 import type { InstallRequest } from "@/components/FirmwareCandidates";
+import InfoNote from "@/components/InfoNote";
 import LoadingButton from "@/components/LoadingButton";
 import RebootModal from "@/components/RebootModal";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -20,7 +20,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFlash } from "@/hooks/use-flash";
 import { useToast } from "@/hooks/use-toast";
-import { useConnection } from "@/hooks/useConnection";
+import { useRebootBmc } from "@/hooks/useRebootBmc";
 import { useRebootCopy } from "@/hooks/useRebootCopy";
 import { findRepoSource } from "@/lib/api/firmwarePage";
 import {
@@ -30,19 +30,14 @@ import {
   useFirmwareSourcesQuery,
   useUpdateCheckQuery,
 } from "@/lib/api/get";
+import { useUnstageFirmwareMutation } from "@/lib/api/set";
 import {
-  useRebootBMCMutation,
-  useUnstageFirmwareMutation,
-} from "@/lib/api/set";
-import {
+  bytesLabel,
   isReading,
   parseBoardDate,
   promotionOutcome,
   versionLabel,
 } from "@/lib/format";
-
-const human = (bytes: number) => filesize(bytes, { standard: "jedec" });
-import InfoNote from "@/components/InfoNote";
 
 /**
  * One slot's cell: the version if it can be read, and the volume behind it.
@@ -74,7 +69,7 @@ function SlotBody({ slot }: { slot: FirmwareSlot | null }) {
     isReading(slot.volume_id)
       ? t("firmwareUpgrade.slotVolumeId", { id: slot.volume_id })
       : null,
-    isReading(slot.size_bytes) ? human(slot.size_bytes) : null,
+    isReading(slot.size_bytes) ? bytesLabel(slot.size_bytes) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -288,11 +283,11 @@ export default function FirmwareSlots({
     .filter(Boolean)
     .join(" · ");
   const { toast } = useToast();
-  const { expectReboot } = useConnection();
   const copy = useRebootCopy();
   const [rebootModalOpened, setRebootModalOpened] = useState(false);
-  const { mutate: mutateRebootBMC, isPending: rebootPending } =
-    useRebootBMCMutation();
+  const { reboot, isPending: rebootPending } = useRebootBmc(() =>
+    setRebootModalOpened(false)
+  );
   const [unstageModalOpened, setUnstageModalOpened] = useState(false);
   const { mutate: mutateUnstage, isPending: unstagePending } =
     useUnstageFirmwareMutation();
@@ -316,17 +311,8 @@ export default function FirmwareSlots({
   };
 
   const handleRebootBMC = () => {
-    setRebootModalOpened(false);
-    mutateRebootBMC(undefined, {
-      // See the Settings button: this names the wait so the banner can too.
-      onSuccess: () => {
-        expectReboot();
-        toast({
-          title: t("info.rebootButton"),
-          description: t("info.rebootSuccess"),
-        });
-      },
-    });
+    // See the Settings button: this names the wait so the banner can too.
+    reboot();
   };
 
   return (

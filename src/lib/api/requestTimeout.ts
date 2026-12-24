@@ -16,6 +16,9 @@
  *   "board stopped answering" banner has to appear;
  * - a state change gets `STATE_CHANGE_TIMEOUT_MS`: bmcd answers a power
  *   change in well under a second, but it shares one small CPU with a flash;
+ * - signing in gets `LOGIN_TIMEOUT_MS`: while someone is guessing passwords,
+ *   bmcd makes a login from a new address wait its turn, for up to a minute,
+ *   and a page that gives up loses its place in the line;
  * - a request that makes the board go and fetch something, or write a lot,
  *   gets the longer limits below;
  * - an upload, and the transfer that follows it, have none: they last as long
@@ -30,6 +33,9 @@ export const POLL_TIMEOUT_MS = 5_000;
 
 /** A state change: power, USB, a setting. */
 export const STATE_CHANGE_TIMEOUT_MS = 15_000;
+
+/** Signing in: up to a minute in bmcd's line, and the check itself. */
+export const LOGIN_TIMEOUT_MS = 75_000;
 
 /** The progress of a flash or a firmware transfer, read while the board is busy with it. */
 export const TRANSFER_POLL_TIMEOUT_MS = 15_000;

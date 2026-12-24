@@ -1,3 +1,5 @@
+import { filesize } from "filesize";
+
 /**
  * Formatting helpers for values that arrive from bmcd and are rendered as-is.
  *
@@ -9,6 +11,14 @@
 
 /** What an absent value renders as, so a missing field looks missing. */
 export const EMPTY_VALUE = "—";
+
+/**
+ * A byte count as the pages already showed it: 1024-based, so 1536 is "1.5 KB".
+ * One call, so a later change of unit does not have to be made six times.
+ */
+export function bytesLabel(bytes: number): string {
+  return filesize(bytes, { standard: "jedec" });
+}
 
 /**
  * `Number.isFinite`, in a form TypeScript narrows through.

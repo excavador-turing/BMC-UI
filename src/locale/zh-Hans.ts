@@ -5,18 +5,15 @@ const translations = {
     dashboard: "仪表板",
     firmware: "固件",
     network: "网络",
-    switch: "Switch",
     security: "安全",
     nodes: "节点",
     powerControl: "电源控制",
     console: "控制台",
-    usb: "USB",
     flashNode: "刷写节点",
     // The sidebar's three headings.
     sectionSystem: "系统",
     sectionOther: "其他",
     docs: "文档",
-    github: "GitHub",
     cooling: "散热",
     maintenance: "维护",
   },
@@ -61,7 +58,6 @@ const translations = {
     ariaStorageUtilization: "存储使用率",
     backupButton: "备份用户数据",
     fanControl: "风扇控制",
-    bmc: "BMC",
     rebootButton: "重启",
     reloadDaemonButton: "重新加载守护进程",
     rebootModalTitle: "是否要重启？",
@@ -71,11 +67,10 @@ const translations = {
     rebootFailed: "重启 BMC 失败",
     reloadDaemonSuccess: "BMC 守护进程正在重新加载...",
     reloadDaemonFailed: "重新加载 BMC 守护进程失败",
-    thermalCelsius: "{{value}} °C",
     thermalAbsent: "未检测到",
     thermalUnavailable: "此 BMC 守护进程不报告主板温度。",
-    thermalNoSensors:
-      "此主板未报告任何温度传感器，因此无温度可读。风扇以上次设定的转速运行，没有任何依据可供调节。",
+    thermalNoSensors: "此主板未报告任何温度传感器，因此无温度可读。",
+    thermalNoSensorsFan: "风扇以上次设定的转速运行，没有任何依据可供调节。",
     fanNone:
       "此主板未报告可控制的风扇。接在 2 针接口上的风扇始终由 12 V 供电：它全速运行，BMC 无法检测到它。",
     fanAutomatic: "自动",
@@ -88,6 +83,7 @@ const translations = {
     fanModeManual: "手动",
     fanNotApplied: "风扇设置未生效",
     fanTrips: "风扇升档温度",
+    thermalTrips: "温度阈值",
     tripCritical: "{{celsius}} °C 危险",
     fanOverrideOff: "将风扇保持在所选档位，而不是由主板自动调节。",
     fanOverrideOn:
@@ -104,8 +100,6 @@ const translations = {
     healthLoad: "负载",
     healthMemory: "内存",
     healthTemperatureTerm: "温度",
-    healthTemperature: "{{celsius}} °C",
-    healthNand: "NAND",
     healthNandFree: "{{total}} 个擦除块中有 {{available}} 个空闲",
     healthNandFreeBytes: "剩余 {{size}}",
     healthNandBad: "{{blocks}} 个坏块",
@@ -133,7 +127,6 @@ const translations = {
     switchPortDown: "未连接",
     switchPortAbsent: "未检测到",
     switchPortDuplexHalf: "半双工",
-    switchPortTraffic: "rx {{rx}} · tx {{tx}}",
     switchNotProbed: "未检测到交换机端口",
     switchNotProbedDescription:
       "BMC 的交换机驱动未探测到下方标记的端口。位于未探测节点端口之后的计算模块完全没有网络，而 BMC 本身仍可访问，因此此页面上的其他内容都不会显示异常。",
@@ -181,7 +174,6 @@ const translations = {
     linkUp: "链路已连接",
     linkDown: "链路断开",
     linkAbsent: "未检测到交换机端口",
-    linkSpeed: "{{speed}} Mb/s",
     usbBootArmed: "已置为 USB 启动 — 不会从 eMMC 启动",
     usbBootArmedNote:
       "该模块的 USB 启动引脚处于高电平，下次重启时将毫无输出；将其 USB 模式设为“设备”即可解除。",
@@ -243,7 +235,6 @@ const translations = {
   addressCard: {
     title: "IP 地址",
     mode: "地址模式",
-    dhcp: "DHCP",
     static: "静态",
     addressLabel: "地址 / 前缀",
     gatewayLabel: "网关",
@@ -304,18 +295,14 @@ const translations = {
     untaggedOn: "{{port}} 的无标签 VLAN",
     taggedOn: "{{port}} 的带标签 VLAN",
     none: "无",
-    never: "—",
     bmcUntaggedOnly: "本板卡只读取无标签帧，这里加标签就是它看不到的流量。",
     startFrom: "从此开始",
     filtering: "识别 VLAN（关闭则为一个扁平网络，无论表格如何）",
     spanningTree: "生成树，使接入同一网络的两个上行口不会形成环路",
     names: "这些 VLAN 的名称",
-    vlanNumber: "VLAN {{vid}}",
     unnamed: "未命名",
     notNumbers: "表格中有内容不是 VLAN 号。",
     cannotCheck: "本板卡无法在应用前检查配置。",
-    refusedQuestion:
-      "The board refused the question rather than the layout: {{reason}}",
     windowLabel: "确认时限",
     windowRange: "秒，{{min}}–{{max}}",
     confirmFromHere:
@@ -462,18 +449,6 @@ const translations = {
     successStaged: "镜像已暂存到下次启动",
     successStagedMessage: "重启之前不会有任何变化；重启按钮在上方面板中。",
     rebootToApply: "重启以应用",
-    unstageButton: "Cancel staged update",
-    unstageModalTitle: "Cancel the staged update?",
-    unstageModalDescription:
-      "The next reboot will keep the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageModalDescriptionNamed:
-      "{{version}} will not be started by the next reboot: the board keeps the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageConfirm: "Cancel update",
-    unstageKeep: "Keep it staged",
-    unstageFailed: "The staged update was not cancelled",
-    unstageSuccess: "Staged update cancelled",
-    unstageSuccessMessage:
-      "The next reboot keeps the firmware that is running.",
     firmwareSlots: "固件槽位",
     promotionPassed: "已通过",
     promotionRolledBack: "已回滚",
@@ -489,7 +464,6 @@ const translations = {
     slotNothingStaged: "未暂存任何更新",
     slotRunning: "运行中",
     slotRollback: "回滚",
-    slotVolumeId: "id {{id}}",
     slotVersionUnreadable: "版本无法读取",
     slotMissing: "未报告",
     slotNextboot: "下次启动",
@@ -500,63 +474,13 @@ const translations = {
     slotStagedDescriptionNamed:
       "下次重启将启动 {{version}}。在此之前，主板继续运行下方列出的固件。",
     slotStagedUnnamed: "记录时未附名称",
-    availableTitle: "Available firmware",
-    checkNow: "Check now",
-    checkedAt: "checked {{at}}",
     checking: "正在检查来源",
-    runningIs: "running {{version}}",
-    availableError: "The available firmware could not be read from this board.",
-    sourceUnreadable: "This source returned nothing usable: {{reason}}",
-    sourceEmpty: "This source offers nothing.",
-    install: "Install",
-    installFailed: "The install was refused. Nothing has been staged.",
-    installStaged:
-      "Staged. Reboot when you are ready; the board checks the image before keeping it.",
-    installing: "Installing\u2026",
-    installingNow:
-      "Installing {{version}}: the board downloads the image, checks its sum and writes it to the spare slot. About {{expected}} s; {{elapsed}} s so far. Nothing is armed until it says staged.",
-    installingOverdue:
-      "Still installing {{version}} after {{elapsed}} s. A slow link takes longer; the board says when it is done, and nothing is armed until then.",
     keepPageOpen:
       "在显示“已暂存”之前请保持此页面打开。刷新或关闭标签页会中断携带结果的请求。",
     uploadCanClose:
       "您可以关闭此窗口，进度会保留在页面上。上传完成前请保持页面打开。",
     installConfirm: "安装",
     installDismiss: "不安装",
-    relationCurrent: "running now",
-    relationNewer: "newer",
-    relationOlder: "older",
-    prerelease: "pre-release",
-    trustVerified: "checksum verified",
-    trustTls: "no checksum published \u2014 TLS only",
-    trustUnverified: "unverified",
-    confirmTitle: "Install {{version}}?",
-    confirmUpgrade:
-      "It is written to the spare slot and taken on the next reboot. Nothing changes until you reboot.",
-    confirmDowngrade:
-      "This is OLDER than what is running. Installing it goes backwards.",
-    confirmUnknown:
-      "This cannot be compared with the running version, so it may be older.",
-    confirmUnverified:
-      "This image has no publisher checksum to verify it against.",
-    sourcesTitle: "Firmware sources",
-    sourcesSave: "Save sources",
-    sourcesDescription:
-      "Where this board looks for firmware. Stored on the overlay, so the list survives an upgrade.",
-    sourcesRejected:
-      "The sources were refused. Check the location format for each kind.",
-    sourceLabel: "Name",
-    sourceKind: "Kind",
-    sourceLocation: "Location",
-    sourceEnabled: "enabled",
-    sourceAdd: "Add a source",
-    sourceRemove: "Remove this source",
-    sourceHelpGithub:
-      "owner/repo. Releases are listed from GitHub and checked against the publisher's SHA256SUMS.",
-    sourceHelpHttp:
-      "The DIRECTORY holding version folders \u2014 <prefix>/<version>/<image>.tpu \u2014 not a link to an image. Checksums are used when the publisher ships them; some publish none.",
-    sourceHelpLocal:
-      "An absolute path scanned for .tpu files. Uploads land here. The filename supplies the version.",
     updateStable: "稳定通道",
     updateEdge: "Edge 通道",
     updateUnavailable: "无法检查 — 主板可能没有通往 GitHub 的路由",
@@ -609,7 +533,6 @@ const translations = {
     buildrootRelease: "Buildroot 发行版",
     kernel: "Linux 内核",
     apiVersion: "API 版本",
-    bmcUI: "BMC UI",
     software: "软件",
     ariaCopy: "复制 {{value}}",
     copied: "已复制",

@@ -150,8 +150,17 @@ function SensorReading({ sensor }: { sensor: ThermalSensor }) {
  * `active` trips are where the fan steps up; `hot` and `critical` trips are
  * the board's alarm lines, not fan steps, and the stretch from the first of
  * them is shaded red.
+ *
+ * The trips come from the device tree, which declares them on a board with no
+ * fan too. There nothing steps up at them, so `hasFan` picks the heading.
  */
-function ThermalScale({ sensor }: { sensor: ThermalSensor }) {
+function ThermalScale({
+  sensor,
+  hasFan,
+}: {
+  sensor: ThermalSensor;
+  hasFan: boolean;
+}) {
   const { t } = useTranslation();
 
   const trips = (sensor.trips ?? [])
@@ -181,7 +190,7 @@ function ThermalScale({ sensor }: { sensor: ThermalSensor }) {
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm text-muted-foreground">
-        {t("info.fanTrips")}
+        {t(hasFan ? "info.fanTrips" : "info.thermalTrips")}
         <span className="sm:hidden"> (°C)</span>
       </span>
       <div className="relative h-2 rounded-full bg-muted" aria-hidden>
@@ -475,6 +484,7 @@ export default function FanControl() {
           {thermal && sensors.length === 0 && (
             <p className="text-sm text-muted-foreground">
               {t("info.thermalNoSensors")}
+              {fanCard === "fans" && ` ${t("info.thermalNoSensorsFan")}`}
             </p>
           )}
 
@@ -488,7 +498,7 @@ export default function FanControl() {
                   <SensorReading sensor={sensor} />
                 </span>
               </div>
-              <ThermalScale sensor={sensor} />
+              <ThermalScale sensor={sensor} hasFan={fanCard === "fans"} />
             </div>
           ))}
         </CardContent>

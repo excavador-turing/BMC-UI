@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,7 +12,7 @@ import {
 import { ToastScopeContext } from "@/contexts/ToastScopeContext";
 import { apiBaseFor, boardLabel, type FleetBoard } from "@/fleet/config";
 import { toHash } from "@/fleet/route";
-import { mutationErrorCache } from "@/lib/mutationErrorToast";
+import { makeQueryClient } from "@/lib/queryClient";
 
 /**
  * A cache of its own per board. See `BoardScope` for why. `boardName` is put
@@ -21,13 +21,8 @@ import { mutationErrorCache } from "@/lib/mutationErrorToast";
  * `app.tsx`, so none is held and sent later.
  */
 export function makeClient(boardName: string) {
-  return new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { networkMode: "always" },
-    },
-    mutationCache: mutationErrorCache(boardName),
-  });
+  // A down board is not asked three more times on every card.
+  return makeQueryClient({ retry: false, boardName });
 }
 
 /**

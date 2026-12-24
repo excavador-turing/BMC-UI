@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useDebounced } from "@/hooks/useDebounced";
 import {
   applyBody,
   applyFailedShown,
@@ -30,11 +31,12 @@ import {
 import {
   type AddressDocument,
   type AddressInterface,
-  epochMillis,
   useAddressLimitsQuery,
   useAddressQuery,
   useAddressValidationQuery,
+  ValidationRefused,
 } from "@/lib/api/get";
+import { remainingSeconds, windowInRange } from "@/lib/api/pendingChange";
 import {
   useApplyAddressMutation,
   useConfirmAddressMutation,
@@ -92,15 +94,6 @@ function documentFrom(draft: Draft): AddressDocument | null {
 /** What was typed, or -- if nothing was -- what the bridge has. */
 function typedOr(typed: string, live: string | null): string {
   return typed !== "" ? typed : (live ?? "");
-}
-
-function useDebounced<T>(value: T, ms: number): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const id = window.setTimeout(() => setSettled(value), ms);
-    return () => window.clearTimeout(id);
-  }, [value, ms]);
-  return settled;
 }
 
 /**
@@ -204,26 +197,14 @@ export default function AddressCard() {
   if (!state.data || !draft) return null;
 
   const live = state.data.live;
-  const applied = epochMillis(pending?.applied_at);
-  const remaining =
-    pending && applied !== null
-      ? Math.max(
-          0,
-          Math.round((applied + pending.window_s * 1000 - now) / 1000)
-        )
-      : null;
+  const remaining = remainingSeconds(pending, now);
 
   const present = managedPresent(state.data);
   const interfaces = orderInterfaces(state.data.interfaces);
   const consent = needsReplaceConsent(state.data);
   const lastRevert = state.data.last_revert;
 
-  const windowOk =
-    window_s === null ||
-    limits === undefined ||
-    (Number.isInteger(window_s) &&
-      window_s >= limits.window_min_s &&
-      window_s <= limits.window_max_s);
+  const windowOk = windowInRange(window_s, limits);
   const canApply =
     edits &&
     proposed !== null &&
@@ -470,7 +451,12 @@ export default function AddressCard() {
           ))}
         {verdict.isError && (
           <div className="text-sm text-muted-foreground">
-            {t("addressCard.cannotCheck")}
+            {verdict.error instanceof ValidationRefused &&
+            verdict.error.reason !== null
+              ? t("addressCard.refusedQuestion", {
+                  reason: verdict.error.reason,
+                })
+              : t("addressCard.cannotCheck")}
           </div>
         )}
 

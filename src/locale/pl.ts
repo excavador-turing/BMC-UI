@@ -4,20 +4,15 @@ import { type OptionalTranslations } from "@/locale/en";
 const translations = {
   navigation: {
     dashboard: "Pulpit",
-    firmware: "Firmware",
     network: "Sieć",
-    switch: "Switch",
     security: "Bezpieczeństwo",
     nodes: "Węzły",
     powerControl: "Sterowanie zasilaniem",
     console: "Konsola",
-    usb: "USB",
     flashNode: "Flashowanie węzła",
     // The sidebar's three headings.
-    sectionSystem: "System",
     sectionOther: "Inne",
     docs: "Dokumentacja",
-    github: "GitHub",
     cooling: "Chłodzenie",
     maintenance: "Konserwacja",
   },
@@ -62,7 +57,6 @@ const translations = {
     ariaStorageUtilization: "Wykorzystanie pamięci",
     backupButton: "Utwórz kopię zapasową",
     fanControl: "Sterowanie wentylatorami",
-    bmc: "BMC",
     rebootButton: "Uruchom ponownie",
     reloadDaemonButton: "Przeładuj demona",
     rebootModalTitle: "Czy chcesz ponownie uruchomić?",
@@ -72,11 +66,12 @@ const translations = {
     rebootFailed: "Nie udało się ponownie uruchomić BMC",
     reloadDaemonSuccess: "Demon BMC jest przeładowywany...",
     reloadDaemonFailed: "Nie udało się przeładować demona BMC",
-    thermalCelsius: "{{value}} °C",
     thermalAbsent: "nie wykryto",
     thermalUnavailable: "Ten demon BMC nie zgłasza temperatury płyty.",
     thermalNoSensors:
-      "Ta płyta nie zgłasza żadnego czujnika temperatury, więc nie ma czego odczytać. Wentylator pracuje z ostatnio ustawioną wartością, nie mając czego regulować.",
+      "Ta płyta nie zgłasza żadnego czujnika temperatury, więc nie ma czego odczytać.",
+    thermalNoSensorsFan:
+      "Wentylator pracuje z ostatnio ustawioną wartością, nie mając czego regulować.",
     fanNone:
       "Ta płyta nie zgłasza wentylatora, którym może sterować. Wentylator podłączony do złącza 2-pinowego dostaje stałe 12 V: pracuje z pełną prędkością, a BMC go nie widzi.",
     fanAutomatic: "automatycznie",
@@ -89,6 +84,7 @@ const translations = {
     fanModeManual: "Ręczny",
     fanNotApplied: "Ustawienie wentylatora nie zostało zastosowane",
     fanTrips: "Wentylator przyspiesza przy",
+    thermalTrips: "Progi temperatury",
     tripCritical: "{{celsius}} °C krytycznie",
     fanOverrideOff:
       "Utrzymuj wentylator na wybranym poziomie zamiast regulacji przez płytę.",
@@ -106,8 +102,6 @@ const translations = {
     healthLoad: "Obciążenie",
     healthMemory: "Pamięć",
     healthTemperatureTerm: "Temperatura",
-    healthTemperature: "{{celsius}} °C",
-    healthNand: "NAND",
     healthNandFree: "{{available}} z {{total}} bloków kasowania wolnych",
     healthNandFreeBytes: "{{size}} wolne",
     healthNandBad: "{{blocks}} uszkodzonych",
@@ -135,7 +129,6 @@ const translations = {
     switchPortDown: "rozłączony",
     switchPortAbsent: "nie wykryto",
     switchPortDuplexHalf: "półdupleks",
-    switchPortTraffic: "rx {{rx}} · tx {{tx}}",
     switchNotProbed: "Nie wykryto portów przełącznika",
     switchNotProbedDescription:
       "Sterownik przełącznika BMC nie wykrył portów oznaczonych poniżej. Moduł obliczeniowy za niewykrytym portem węzła nie ma żadnej sieci, podczas gdy sam BMC pozostaje osiągalny, więc nic innego na tej stronie nie będzie wyglądać źle.",
@@ -158,7 +151,6 @@ const translations = {
     nodeName: "Nazwa węzła",
     moduleName: "Nazwa modułu",
     consoleSpeed: "Szybkość konsoli",
-    baudValue: "{{baud}} baud",
     baudDefault: "domyślna",
     consoleSpeedHint:
       "Szybkość portu szeregowego tego węzła. Musi zgadzać się z tą, której używa system modułu.",
@@ -185,7 +177,6 @@ const translations = {
     linkUp: "łącze aktywne",
     linkDown: "brak łącza",
     linkAbsent: "port przełącznika nie wykryty",
-    linkSpeed: "{{speed}} Mb/s",
     usbBootArmed: "uzbrojony do rozruchu z USB — nie uruchomi się z eMMC",
     usbBootArmedNote:
       "Pin rozruchu USB tego modułu jest aktywny, więc przy następnym restarcie moduł pozostanie cichy; ustaw jego tryb USB na Urządzenie, aby to wyłączyć.",
@@ -247,7 +238,6 @@ const translations = {
   addressCard: {
     title: "Adres IP",
     mode: "Tryb adresu",
-    dhcp: "DHCP",
     static: "Statyczny",
     addressLabel: "Adres / prefiks",
     gatewayLabel: "Brama",
@@ -258,7 +248,6 @@ const translations = {
     apply: "Zastosuj",
     tryIt: "Wypróbuj",
     windowLabel: "Potwierdź w ciągu",
-    windowRange: "s, {{min}}–{{max}}",
     discard: "odrzuć zmiany",
     tryItNote:
       "Wypróbuj ustawia adres na płycie i samo go cofa, chyba że potwierdzisz — z tej strony, otwartej ponownie pod nowym adresem.",
@@ -306,13 +295,11 @@ const translations = {
     badgeLagOn: "LACP wł.",
     oneNetwork:
       "Wszystkie porty dzielą jedną sieć. Kolumny VLAN działają po włączeniu filtrowania.",
-    port: "Port",
     link: "Łącze",
     traffic: "Ruch",
     untaggedOn: "VLAN bez tagu na {{port}}",
     taggedOn: "VLAN-y z tagiem na {{port}}",
     none: "brak",
-    never: "—",
     bmcUntaggedOnly:
       "Ta płyta czyta tylko ramki bez tagu, więc tag tutaj byłby ruchem, którego nie widzi.",
     startFrom: "Zacznij od",
@@ -321,15 +308,11 @@ const translations = {
     spanningTree:
       "Spanning tree, aby dwa łącza nadrzędne do tej samej sieci nie utworzyły pętli",
     names: "Nazwy tych VLAN-ów",
-    vlanNumber: "VLAN {{vid}}",
     unnamed: "bez nazwy",
     notNumbers: "Coś w tabeli nie jest numerem VLAN.",
     cannotCheck:
       "Ta płyta nie potrafi sprawdzić konfiguracji przed zastosowaniem.",
-    refusedQuestion:
-      "The board refused the question rather than the layout: {{reason}}",
     windowLabel: "Potwierdź w ciągu",
-    windowRange: "s, {{min}}–{{max}}",
     confirmFromHere:
       "Potwierdź z przeglądarki lub maszyny, którą docierasz do tej płyty — to jest dowód. Potwierdzenie wysłane z powłoki na samej płycie niczego nie dowodzi i płyta je odrzuci.",
     untagged: "Bez znacznika",
@@ -369,7 +352,6 @@ const translations = {
       "Potwierdź lub cofnij oczekującą zmianę przed zastosowaniem kolejnej.",
     edit: "Edytuj",
     filteringShort: "Filtrowanie VLAN",
-    stpShort: "Spanning tree (STP)",
     filteringOnNote: "Każdy port widzi tylko VLAN-y przypisane do niego.",
     presetPlaceholder: "Zacznij od szablonu…",
   },
@@ -440,14 +422,12 @@ const translations = {
     mode: {
       definitionsTitle: "Definicje trybu USB",
       usageWord: "Zastosowanie",
-      host: "Host",
       hostDefinition: "Włącza zasilanie portu USB_OTG.",
       hostUsage:
         "Użyj, gdy chcesz podłączyć urządzenia USB (np. klawiaturę, mysz, dysk USB itp.) przez port USB_OTG do obsługiwanych modułów.",
       device: "Urządzenie",
       deviceDefinition: "Tryb domyślny. Wyłącza zasilanie USB_OTG.",
       deviceUsage: "Użyj w każdym innym przypadku.",
-      flash: "Flash",
       flashDefinition:
         "Przełącza moduł w tryb flashowania i ustawia USB_OTG w tryb urządzenia.",
       flashUsage: "Użyj do flashowania modułu przez port USB_OTG.",
@@ -485,18 +465,6 @@ const translations = {
     successStagedMessage:
       "Nic się nie zmieni do czasu restartu; przycisk restartu jest w panelu powyżej.",
     rebootToApply: "Uruchom ponownie, aby zastosować",
-    unstageButton: "Cancel staged update",
-    unstageModalTitle: "Cancel the staged update?",
-    unstageModalDescription:
-      "The next reboot will keep the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageModalDescriptionNamed:
-      "{{version}} will not be started by the next reboot: the board keeps the firmware that is running now. The image already written to the spare slot stays there until the next install replaces it.",
-    unstageConfirm: "Cancel update",
-    unstageKeep: "Keep it staged",
-    unstageFailed: "The staged update was not cancelled",
-    unstageSuccess: "Staged update cancelled",
-    unstageSuccessMessage:
-      "The next reboot keeps the firmware that is running.",
     firmwareSlots: "Sloty firmware",
     promotionPassed: "Zaliczono",
     promotionRolledBack: "Przywrócono",
@@ -512,7 +480,6 @@ const translations = {
     slotNothingStaged: "nic nie przygotowano",
     slotRunning: "Uruchomiony",
     slotRollback: "Wycofanie",
-    slotVolumeId: "id {{id}}",
     slotVersionUnreadable: "wersja nieczytelna",
     slotMissing: "nie zgłoszono",
     slotNextboot: "Następny rozruch",
@@ -523,63 +490,13 @@ const translations = {
     slotStagedDescriptionNamed:
       "Następny restart uruchomi {{version}}. Do tego czasu płyta działa na oprogramowaniu wymienionym poniżej.",
     slotStagedUnnamed: "zapisana bez nazwy",
-    availableTitle: "Available firmware",
-    checkNow: "Check now",
-    checkedAt: "checked {{at}}",
     checking: "sprawdzanie źródeł",
-    runningIs: "running {{version}}",
-    availableError: "The available firmware could not be read from this board.",
-    sourceUnreadable: "This source returned nothing usable: {{reason}}",
-    sourceEmpty: "This source offers nothing.",
-    install: "Install",
-    installFailed: "The install was refused. Nothing has been staged.",
-    installStaged:
-      "Staged. Reboot when you are ready; the board checks the image before keeping it.",
-    installing: "Installing\u2026",
-    installingNow:
-      "Installing {{version}}: the board downloads the image, checks its sum and writes it to the spare slot. About {{expected}} s; {{elapsed}} s so far. Nothing is armed until it says staged.",
-    installingOverdue:
-      "Still installing {{version}} after {{elapsed}} s. A slow link takes longer; the board says when it is done, and nothing is armed until then.",
     keepPageOpen:
       "Zostaw tę stronę otwartą, dopóki nie pojawi się informacja, że aktualizacja jest przygotowana. Przeładowanie lub zamknięcie karty kończy żądanie, które niesie odpowiedź.",
     uploadCanClose:
       "Możesz zamknąć to okno; postęp pozostaje widoczny na stronie. Zostaw stronę otwartą do końca przesyłania.",
     installConfirm: "Zainstaluj",
     installDismiss: "Nie instaluj",
-    relationCurrent: "running now",
-    relationNewer: "newer",
-    relationOlder: "older",
-    prerelease: "pre-release",
-    trustVerified: "checksum verified",
-    trustTls: "no checksum published \u2014 TLS only",
-    trustUnverified: "unverified",
-    confirmTitle: "Install {{version}}?",
-    confirmUpgrade:
-      "It is written to the spare slot and taken on the next reboot. Nothing changes until you reboot.",
-    confirmDowngrade:
-      "This is OLDER than what is running. Installing it goes backwards.",
-    confirmUnknown:
-      "This cannot be compared with the running version, so it may be older.",
-    confirmUnverified:
-      "This image has no publisher checksum to verify it against.",
-    sourcesTitle: "Firmware sources",
-    sourcesSave: "Save sources",
-    sourcesDescription:
-      "Where this board looks for firmware. Stored on the overlay, so the list survives an upgrade.",
-    sourcesRejected:
-      "The sources were refused. Check the location format for each kind.",
-    sourceLabel: "Name",
-    sourceKind: "Kind",
-    sourceLocation: "Location",
-    sourceEnabled: "enabled",
-    sourceAdd: "Add a source",
-    sourceRemove: "Remove this source",
-    sourceHelpGithub:
-      "owner/repo. Releases are listed from GitHub and checked against the publisher's SHA256SUMS.",
-    sourceHelpHttp:
-      "The DIRECTORY holding version folders \u2014 <prefix>/<version>/<image>.tpu \u2014 not a link to an image. Checksums are used when the publisher ships them; some publish none.",
-    sourceHelpLocal:
-      "An absolute path scanned for .tpu files. Uploads land here. The filename supplies the version.",
     updateStable: "Kanał stabilny",
     updateEdge: "Kanał edge",
     updateUnavailable:
@@ -634,7 +551,6 @@ const translations = {
     buildrootRelease: "Wydanie Buildroot",
     kernel: "Jądro Linux",
     apiVersion: "Wersja API",
-    bmcUI: "BMC UI",
     software: "Oprogramowanie",
     ariaCopy: "Kopiuj {{value}}",
     copied: "Skopiowano",
@@ -651,10 +567,8 @@ const translations = {
     backToHome: "Powrót do strony głównej",
     ariaPasswordVisibility: "Przełącz widoczność hasła",
     ariaUploadFile: "Prześlij plik",
-    durationDays: "{{value}} d",
     durationHours: "{{value}} godz",
     durationMinutes: "{{value}} min",
-    durationSeconds: "{{value}} s",
     staleBundle:
       "Interfejs został zaktualizowany. Odśwież stronę, aby użyć nowej wersji.",
     reloadPage: "Odśwież",
