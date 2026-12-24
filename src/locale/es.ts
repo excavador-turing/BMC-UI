@@ -34,6 +34,8 @@ const translations = {
     password: "Contraseña",
     remember: "Recuérdame",
     submit: "Iniciar Sesión",
+    passwordChanged:
+      "Contraseña cambiada. Inicia sesión con la nueva contraseña.",
     errorCredentials: "Nombre de usuario o contraseña inválidos",
     errorUnknown: "Ha ocurrido un error. Intenta nuevamente más tarde.",
   },

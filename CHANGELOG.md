@@ -22,6 +22,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the form stays filled and the page says the password was saved but could
   not be reloaded. Login already selected the Info page, and that page
   appears once the gate is gone.
+- **After a password change the login page says why it is there.** The board
+  drops every session when the password changes, this browser's included, so a
+  page that signed in with a password is sent to log in again. That page now
+  says "Password changed. Sign in with the new password." in every language,
+  and the board refusing the old session is not reported as an error. Behind a
+  gateway, where the operator stays signed in, nothing changes. The note under
+  the password form no longer says that open sessions keep working.
 - **A clock offset of a few microseconds no longer reads as "-0.0 ms".** The
   Time card multiplied `offset_seconds` by 1000 and rounded to one decimal, so
   `-3.077e-6` seconds became "-0.0 ms". It now uses `offsetReading`, and the

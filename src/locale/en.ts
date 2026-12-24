@@ -34,6 +34,7 @@ const translations = {
     password: "Password",
     remember: "Remember me",
     submit: "Login",
+    passwordChanged: "Password changed. Sign in with the new password.",
     errorCredentials: "Invalid username or password",
     errorUnknown: "An error has occurred. Please try again later.",
   },
@@ -96,7 +97,7 @@ const translations = {
     passwordSavedNotReloaded:
       "The password was saved, but the page could not be reloaded.",
     sessionsNote:
-      "The current password is required even when a gateway vouched for you. Sessions already open keep working \u2014 sign them out separately if that matters.",
+      "The current password is required even when a gateway vouched for you. The change signs out every session on this board; sign in again with the new password.",
     trustedProxy: "Trusted proxy",
     trustedProxyActive: "active",
     noTrustAnchor:

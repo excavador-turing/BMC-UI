@@ -7,6 +7,7 @@ import {
   ACCESS_QUERY_KEY,
   completePasswordChange,
   PASSWORD_SAVED_NOT_RELOADED,
+  passwordChangedNote,
   PasswordSavedNotReloaded,
 } from "./passwordChange.ts";
 
@@ -125,4 +126,91 @@ test("a failed POST is still reported as the password not having been changed", 
   );
   assert.equal(shown[0].title, "t(access.passwordFailed)");
   assert.equal(shown[0].description, "current password is wrong");
+});
+
+/** What axios rejects with when the board answers 401. */
+const refused = () =>
+  Object.assign(new Error("Request failed with status code 401"), {
+    response: { status: 401, data: "" },
+  });
+
+/** A page with a session of its own, and the storage its note goes into. */
+const ownSession = () => {
+  const kept = new Map();
+  const storage = {
+    getItem: (key) => kept.get(key) ?? null,
+    setItem: (key, value) => kept.set(key, value),
+    removeItem: (key) => kept.delete(key),
+  };
+  return {
+    noted: () => passwordChangedNote.isLeft(storage),
+    session: {
+      leaveNote: () => passwordChangedNote.leave(storage),
+      clearNote: () => passwordChangedNote.clear(storage),
+    },
+  };
+};
+
+test("the board dropped this page's session: a 401 reread is success, and the login page is told", async () => {
+  const { session, noted } = ownSession();
+  await completePasswordChange({
+    post: async () => {},
+    refetchAccess: async () => {
+      // Left before the reread: another poll's 401 may load the login page.
+      assert.equal(noted(), true);
+      throw refused();
+    },
+    ownSession: session,
+  });
+  assert.equal(noted(), true);
+});
+
+test("behind a gateway a 401 reread is still a reload that failed", async () => {
+  await assert.rejects(
+    completePasswordChange({
+      post: async () => {},
+      refetchAccess: async () => {
+        throw refused();
+      },
+    }),
+    (error) => error instanceof PasswordSavedNotReloaded
+  );
+});
+
+test("a session that survived the change leaves no note for the login page", async () => {
+  const { session, noted } = ownSession();
+  await completePasswordChange({
+    post: async () => {},
+    refetchAccess: async () => ({ factory_password: false }),
+    ownSession: session,
+  });
+  assert.equal(noted(), false);
+});
+
+test("a reread that got no answer is not taken for a dropped session", async () => {
+  const { session } = ownSession();
+  await assert.rejects(
+    completePasswordChange({
+      post: async () => {},
+      refetchAccess: async () => {
+        throw new Error("Network Error");
+      },
+      ownSession: session,
+    }),
+    (error) => error instanceof PasswordSavedNotReloaded
+  );
+});
+
+test("a refused change leaves no note", async () => {
+  const { session, noted } = ownSession();
+  await assert.rejects(
+    completePasswordChange({
+      post: async () => {
+        throw refused();
+      },
+      refetchAccess: async () => ({ factory_password: false }),
+      ownSession: session,
+    })
+  );
+  assert.equal(noted(), false);
 });

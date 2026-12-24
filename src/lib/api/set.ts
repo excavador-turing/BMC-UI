@@ -1,8 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { useApiBase } from "@/hooks/useApiBase";
+
 import { useAxiosWithAuth } from "./_core";
 import type { FirmwareSources, SwitchDocument } from "./get";
-import { completePasswordChange } from "./passwordChange.ts";
+import {
+  completePasswordChange,
+  passwordChangedNote,
+} from "./passwordChange.ts";
 import { SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
 import { sendStateChange } from "./stateChange.ts";
 import { REPAIR_HEADERS, repairBody } from "./storageView";
@@ -505,12 +510,15 @@ export function useImportConfigMutation() {
  *
  * Success waits for `/bmc/access` to come back without `factory_password`.
  * The gate reads that cache and shows the rest of the interface when the
- * flag is not true, so this does not navigate and does not drop the session.
- * A reread that fails, or a document that still has the flag, rejects: the
- * form stays filled, and the error toast says the password was saved.
+ * flag is not true. On a page with a session of its own the board has just
+ * dropped that session, so the reread is a 401: also success, and the login
+ * page asks for the new password. Any other reread that fails, or a document
+ * that still has the flag, rejects: the form stays filled, and the error
+ * toast says the password was saved.
  */
 export function useSetPasswordMutation() {
   const api = useAxiosWithAuth();
+  const { unauthorized } = useApiBase();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -532,6 +540,14 @@ export function useSetPasswordMutation() {
             queryKey
           );
         },
+        // The same test `useAxiosWithAuth` uses to clear the session.
+        ownSession:
+          unauthorized === "logout"
+            ? {
+                leaveNote: () => passwordChangedNote.leave(),
+                clearNote: () => passwordChangedNote.clear(),
+              }
+            : undefined,
       });
     },
   });

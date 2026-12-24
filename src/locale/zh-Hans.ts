@@ -34,6 +34,7 @@ const translations = {
     password: "密码",
     remember: "记住我",
     submit: "登录",
+    passwordChanged: "密码已更改。请使用新密码登录。",
     errorCredentials: "无效的用户名或密码",
     errorUnknown: "发生错误。请稍后再试。",
   },

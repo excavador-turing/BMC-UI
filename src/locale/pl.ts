@@ -35,6 +35,7 @@ const translations = {
     password: "Hasło",
     remember: "Zapamiętaj mnie",
     submit: "Zaloguj",
+    passwordChanged: "Hasło zostało zmienione. Zaloguj się nowym hasłem.",
     errorCredentials: "Nieprawidłowa nazwa użytkownika lub hasło",
     errorUnknown: "Wystąpił błąd. Spróbuj ponownie później.",
   },

@@ -34,6 +34,7 @@ const translations = {
     password: "Wachtwoord",
     remember: "Onthoud mij",
     submit: "Inloggen",
+    passwordChanged: "Wachtwoord gewijzigd. Log in met het nieuwe wachtwoord.",
     errorCredentials: "Ongeldige gebruikersnaam of wachtwoord",
     errorUnknown: "Er is een fout opgetreden. Probeer het later opnieuw.",
   },
