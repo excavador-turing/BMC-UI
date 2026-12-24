@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { useTranslation } from "react-i18next";
 
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,6 +25,7 @@ export function BoardTabs({
   route: FleetRoute;
   go: (next: FleetRoute) => void;
 }) {
+  const { t } = useTranslation();
   const active = route.tab || DEFAULT_TAB;
   const tab = findTab(active);
 
@@ -43,7 +45,7 @@ export function BoardTabs({
         <TabsList variant="line">
           {FLEET_TABS.map((entry) => (
             <TabsTrigger key={entry.id} value={entry.id}>
-              {entry.label}
+              {t(entry.label)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -56,15 +58,14 @@ export function BoardTabs({
         label={`fleet:${board.id}:${active}`}
         fallback={
           <p className="text-sm text-destructive">
-            This tab could not be shown for {board.name ?? board.id}. The board
-            may be rebooting, or off the management network.
+            {t("fleet.tabFailed", { name: board.name ?? board.id })}
           </p>
         }
       >
         <Suspense
           fallback={
             <p className="text-sm text-muted-foreground">
-              Reaching {board.name ?? board.id}…
+              {t("fleet.reachingNamed", { name: board.name ?? board.id })}
             </p>
           }
         >

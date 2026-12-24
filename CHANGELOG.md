@@ -29,6 +29,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   change is pending. An out-of-range window disables Apply on the switch, as
   it already did on the address. The switch no longer pulls that window into
   range.
+- The fleet's board cards and tabs follow the active language and the same
+  formatting as the board pages. Uptime, promotion time, slots and ports use
+  the shared formatters, and the tabs are taken from the sidebar navigation so
+  their order and labels match.
 
 ## [v4.10.1] — 2026-12-24
 
