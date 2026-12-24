@@ -744,9 +744,6 @@ const translations = {
     configTitle: "Backup and restore",
     configExport: "Back up",
     configImport: "Restore…",
-    configWithSecrets: "include the metrics token",
-    configSecretsWarning:
-      "The backup will contain the metrics token. Anything holding it can scrape any board the file is applied to.",
     configNote: "hostname, time servers, firmware sources and node names",
     configUnreadable: "that file could not be read",
     configImportConfirmTitle: "Apply these settings?",

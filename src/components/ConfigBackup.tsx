@@ -4,8 +4,6 @@ import { useTranslation } from "react-i18next";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import LoadingButton from "@/components/LoadingButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useAxiosWithAuth } from "@/lib/api/_core";
@@ -16,15 +14,13 @@ import { type ImportReport, useImportConfigMutation } from "@/lib/api/set";
  * Move a board's settings to a file, and back onto a board.
  *
  * Board B is a named milestone and the first thing anyone will want is "make
- * it like board A". Today that is five settings re-entered by hand plus a
- * metrics token re-pasted into a scrape config.
+ * it like board A". Today that is the settings on this card, re-entered by
+ * hand. The metrics token is not in the file: the daemon does not export it,
+ * and an older file's secrets are ignored on import.
  *
- * Two things this deliberately does not hide. Including the metrics token
- * makes the file a credential — it can scrape any board it is applied to — so
- * that is an explicit choice with the consequence written next to it, not a
- * default. And an import is not transactional: a hostname and a set of
- * firmware sources cannot be rolled back together, so the result is reported
- * per field rather than as one verdict that would hide a half-applied board.
+ * An import is not transactional: a hostname and a set of firmware sources
+ * cannot be rolled back together, so the result is reported per field rather
+ * than as one verdict that would hide a half-applied board.
  */
 export default function ConfigBackup() {
   const { t } = useTranslation();
@@ -32,7 +28,6 @@ export default function ConfigBackup() {
   const api = useAxiosWithAuth();
   const importConfig = useImportConfigMutation();
 
-  const [withSecrets, setWithSecrets] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [report, setReport] = useState<ImportReport | null>(null);
   const [pending, setPending] = useState<string | null>(null);
@@ -72,7 +67,6 @@ export default function ConfigBackup() {
           params: {
             opt: "get",
             type: "config",
-            ...(withSecrets ? { secrets: 1 } : {}),
           },
         }
       );
@@ -143,25 +137,7 @@ export default function ConfigBackup() {
           >
             {t("settings.configExport")}
           </LoadingButton>
-
-          <Field orientation="horizontal" className="w-auto">
-            <Checkbox
-              id="config-with-secrets"
-              checked={withSecrets}
-              onCheckedChange={(v) => setWithSecrets(v)}
-            />
-            <FieldLabel htmlFor="config-with-secrets" className="font-normal">
-              {t("settings.configWithSecrets")}
-            </FieldLabel>
-          </Field>
         </div>
-
-        {/* Next to the control that causes it, not in the documentation. */}
-        {withSecrets && (
-          <p className="text-sm font-medium text-destructive">
-            {t("settings.configSecretsWarning")}
-          </p>
-        )}
 
         <div className="flex flex-wrap items-center gap-3">
           <input
