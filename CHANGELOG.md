@@ -10,6 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v4.10.1] — 2026-12-24
+
+Five fixes. Daniel Steinhauf ([@danste22](https://github.com/danste22)) wrote
+three of them: the factory password page, the clock offset, and the config
+export. A fourth finishes the password change at the login page, and the fifth
+answers a question from "Tea, Earl Grey, Hot" (Discord) about the case fan.
+Thank you both.
+
 ### Fixed
 
 - **Changing the factory password leaves the gate and shows the board.** The
