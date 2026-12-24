@@ -34,6 +34,7 @@ const translations = {
     password: "Wachtwoord",
     remember: "Onthoud mij",
     submit: "Inloggen",
+    passwordChanged: "Wachtwoord gewijzigd. Log in met het nieuwe wachtwoord.",
     errorCredentials: "Ongeldige gebruikersnaam of wachtwoord",
     errorUnknown: "Er is een fout opgetreden. Probeer het later opnieuw.",
   },
@@ -75,6 +76,8 @@ const translations = {
     thermalUnavailable: "Deze BMC-daemon rapporteert geen boardtemperatuur.",
     thermalNoSensors:
       "Dit board rapporteert geen temperatuursensor, dus er is geen temperatuur te lezen. De ventilator draait op de laatst ingestelde waarde, zonder dat er iets geregeld wordt.",
+    fanNone:
+      "Dit board rapporteert geen ventilator die het kan regelen. Een ventilator op een 2-pins aansluiting krijgt constant 12 V: hij draait op volle snelheid en de BMC kan hem niet zien.",
     fanAutomatic: "automatisch",
     fanStep: "{{cur}} van {{max}}",
     fanStepLabel: "Stand {{cur}} van {{max}}",
@@ -661,6 +664,9 @@ const translations = {
     boardDidNotAnswer: "Het bord antwoordde niet",
     changeMayHaveApplied:
       "De wijziging is mogelijk wel of niet toegepast. Controleer de huidige status voordat je het opnieuw probeert.",
+  },
+  settings: {
+    timeOffset: "afwijking {{value}} {{unit}}",
   },
 } satisfies OptionalTranslations;
 

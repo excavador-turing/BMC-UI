@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import LoadingButton from "@/components/LoadingButton";
 import SiteFooter from "@/components/SiteFooter";
 import TextField from "@/components/TextField";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -15,6 +16,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { useAuth } from "@/hooks/useAuth";
+import { passwordChangedNote } from "@/lib/api/passwordChange";
 import { useLoginMutation } from "@/lib/api/set";
 
 export const Route = createFileRoute("/login")({
@@ -32,6 +34,9 @@ export function Login() {
   const { mutate: mutateLogin, isPending } = useLoginMutation();
   const [message, setMessage] = useState("");
   const { login } = useAuth();
+  // Changing the password signs this browser out; say so, or the login page
+  // looks like something went wrong.
+  const [passwordChanged] = useState(() => passwordChangedNote.isLeft());
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +54,7 @@ export function Login() {
       {
         onSuccess: (data) => {
           setMessage("");
+          passwordChangedNote.clear();
           login(username, data.id, rememberMe);
 
           // force refresh the same page, natively
@@ -72,7 +78,14 @@ export function Login() {
           <CardHeader>
             <CardTitle className="text-xl">{t("login.header")}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-6">
+            {passwordChanged && (
+              <Alert>
+                <AlertDescription>
+                  {t("login.passwordChanged")}
+                </AlertDescription>
+              </Alert>
+            )}
             <form onSubmit={handleSubmit}>
               <FieldGroup>
                 <TextField

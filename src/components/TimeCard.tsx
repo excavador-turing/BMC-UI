@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import ClockState from "@/components/ClockState";
 import LoadingButton from "@/components/LoadingButton";
 import TextField from "@/components/TextField";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardAction,
@@ -14,6 +14,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useNtpQuery } from "@/lib/api/get";
 import { useSetNtpMutation } from "@/lib/api/set";
+import { offsetReading, offsetUnitSymbol } from "@/lib/format";
 
 /**
  * The board's own time, ticking: this browser's clock plus the offset the
@@ -103,16 +104,20 @@ export default function TimeCard() {
   };
 
   const clock = ntp.data?.clock;
-  // What the clock is on, as one quiet line under the time: the source it
-  // follows and how far off it is. The yes/no is the badge in the header.
+  // `offsetReading` rescales a few microseconds, which `(n * 1000).toFixed(1)`
+  // prints as "-0.0 ms". A non-finite offset is omitted rather than shown as
+  // NaN. The yes/no is the badge in the header.
+  const reading =
+    clock?.offset_seconds != null ? offsetReading(clock.offset_seconds) : null;
   const detail = [
     clock?.source ?? null,
     clock?.stratum != null
       ? t("settings.timeStratum", { stratum: clock.stratum })
       : null,
-    clock?.offset_seconds != null
+    reading
       ? t("settings.timeOffset", {
-          ms: (clock.offset_seconds * 1000).toFixed(1),
+          value: reading.value,
+          unit: offsetUnitSymbol(reading.unit),
         })
       : null,
   ]
@@ -125,17 +130,7 @@ export default function TimeCard() {
         <CardTitle>{t("settings.timeTitle")}</CardTitle>
         {clock && (
           <CardAction>
-            {clock.synchronised === true ? (
-              <Badge variant="success">{t("settings.timeBadgeSynced")}</Badge>
-            ) : clock.synchronised === false ? (
-              <Badge variant="warning">
-                {t("settings.timeBadgeNotSynced")}
-              </Badge>
-            ) : (
-              <Badge variant="outline" title={t("settings.timeUnknown")}>
-                {t("settings.timeBadgeUnknown")}
-              </Badge>
-            )}
+            <ClockState synchronised={clock.synchronised} variant="badge" />
           </CardAction>
         )}
       </CardHeader>

@@ -1,7 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { useApiBase } from "@/hooks/useApiBase";
+
 import { useAxiosWithAuth } from "./_core";
 import type { FirmwareSources, SwitchDocument } from "./get";
+import {
+  completePasswordChange,
+  passwordChangedNote,
+} from "./passwordChange.ts";
 import { SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
 import { sendStateChange } from "./stateChange.ts";
 import { REPAIR_HEADERS, repairBody } from "./storageView";
@@ -501,9 +507,19 @@ export function useImportConfigMutation() {
  *
  * Nothing here is cached or logged. `mutationKey` carries no payload and the
  * component keeps the fields in local state that it clears on success.
+ *
+ * Success waits for `/bmc/access` to come back without `factory_password`.
+ * The gate reads that cache and shows the rest of the interface when the
+ * flag is not true. On a page with a session of its own the board has just
+ * dropped that session, so the reread is a 401: also success, and the login
+ * page asks for the new password. Any other reread that fails, or a document
+ * that still has the flag, rejects: the form stays filled, and the error
+ * toast says the password was saved.
  */
 export function useSetPasswordMutation() {
   const api = useAxiosWithAuth();
+  const { unauthorized } = useApiBase();
+  const queryClient = useQueryClient();
 
   return useMutation({
     meta: { errorTitle: "access.passwordFailed" },
@@ -513,7 +529,26 @@ export function useSetPasswordMutation() {
       current_password: string;
       new_password: string;
     }) => {
-      await api.post("/bmc/access/password", body);
+      await completePasswordChange({
+        post: () => api.post("/bmc/access/password", body),
+        refetchAccess: async (queryKey) => {
+          await queryClient.refetchQueries(
+            { queryKey },
+            { throwOnError: true }
+          );
+          return queryClient.getQueryData<{ factory_password?: boolean }>(
+            queryKey
+          );
+        },
+        // The same test `useAxiosWithAuth` uses to clear the session.
+        ownSession:
+          unauthorized === "logout"
+            ? {
+                leaveNote: () => passwordChangedNote.leave(),
+                clearNote: () => passwordChangedNote.clear(),
+              }
+            : undefined,
+      });
     },
   });
 }

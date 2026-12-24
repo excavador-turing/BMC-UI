@@ -34,6 +34,7 @@ const translations = {
     password: "密码",
     remember: "记住我",
     submit: "登录",
+    passwordChanged: "密码已更改。请使用新密码登录。",
     errorCredentials: "无效的用户名或密码",
     errorUnknown: "发生错误。请稍后再试。",
   },
@@ -75,6 +76,8 @@ const translations = {
     thermalUnavailable: "此 BMC 守护进程不报告主板温度。",
     thermalNoSensors:
       "此主板未报告任何温度传感器，因此无温度可读。风扇以上次设定的转速运行，没有任何依据可供调节。",
+    fanNone:
+      "此主板未报告可控制的风扇。接在 2 针接口上的风扇始终由 12 V 供电：它全速运行，BMC 无法检测到它。",
     fanAutomatic: "自动",
     fanStep: "{{cur}} / {{max}}",
     fanStepLabel: "档位 {{cur}} / {{max}}",
@@ -633,6 +636,9 @@ const translations = {
     boardDidNotAnswer: "主板没有响应",
     changeMayHaveApplied:
       "更改可能已应用，也可能没有。请先检查当前状态，再重试。",
+  },
+  settings: {
+    timeOffset: "偏移 {{value}} {{unit}}",
   },
 } satisfies OptionalTranslations;
 

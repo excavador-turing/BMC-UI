@@ -34,6 +34,8 @@ const translations = {
     password: "Contraseña",
     remember: "Recuérdame",
     submit: "Iniciar Sesión",
+    passwordChanged:
+      "Contraseña cambiada. Inicia sesión con la nueva contraseña.",
     errorCredentials: "Nombre de usuario o contraseña inválidos",
     errorUnknown: "Ha ocurrido un error. Intenta nuevamente más tarde.",
   },
@@ -76,6 +78,8 @@ const translations = {
       "Este daemon del BMC no informa la temperatura de la placa.",
     thermalNoSensors:
       "Esta placa no informa ningún sensor térmico, así que no hay temperatura que leer. El ventilador funciona al último valor establecido, sin nada que regular.",
+    fanNone:
+      "Esta placa no informa ningún ventilador que pueda controlar. Un ventilador en un conector de 2 pines recibe 12 V constantes: funciona a velocidad máxima y el BMC no puede verlo.",
     fanAutomatic: "automático",
     fanStep: "{{cur}} de {{max}}",
     fanStepLabel: "Paso {{cur}} de {{max}}",
@@ -662,6 +666,9 @@ const translations = {
     boardDidNotAnswer: "La placa no respondió",
     changeMayHaveApplied:
       "Es posible que el cambio se haya aplicado o no. Comprueba el estado actual antes de volver a intentarlo.",
+  },
+  settings: {
+    timeOffset: "desfase {{value}} {{unit}}",
   },
 } satisfies OptionalTranslations;
 

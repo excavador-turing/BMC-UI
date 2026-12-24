@@ -141,6 +141,13 @@ export interface OffsetReading {
  * rescaled to whichever of seconds, milliseconds or microseconds keeps a
  * digit in front of the decimal point.
  *
+ * The unit is chosen again after rounding. A value just under a threshold
+ * otherwise prints as a thousand of the smaller unit: `9.999996e-4` seconds
+ * is one millisecond, not `1000.000` microseconds. And `toFixed` keeps a
+ * minus on a negative that rounds to zero, so anything under half a
+ * nanosecond would read `-0.000`. Zero has no direction. The sign stays
+ * when the rounded value is not zero.
+ *
  * Null for anything that is not a finite number, so a daemon that could not
  * measure produces the words for that rather than `NaN us`.
  */
@@ -148,10 +155,45 @@ export function offsetReading(seconds: number): OffsetReading | null {
   if (!Number.isFinite(seconds)) return null;
 
   const magnitude = Math.abs(seconds);
-  if (magnitude >= 1) return { unit: "s", value: seconds.toFixed(3) };
-  if (magnitude >= 1e-3)
-    return { unit: "ms", value: (seconds * 1e3).toFixed(3) };
-  return { unit: "us", value: (seconds * 1e6).toFixed(3) };
+  let unit: OffsetUnit = "us";
+  let scale = 1e6;
+  if (magnitude >= 1) {
+    unit = "s";
+    scale = 1;
+  } else if (magnitude >= 1e-3) {
+    unit = "ms";
+    scale = 1e3;
+  }
+
+  let value = (seconds * scale).toFixed(3);
+  // Rounding can land on 1000 of this unit. That is one of the next unit.
+  // Seconds are the largest unit this reading has, so they stay put.
+  while (unit !== "s" && Math.abs(Number(value)) >= 1000) {
+    if (unit === "us") {
+      unit = "ms";
+      scale = 1e3;
+    } else {
+      unit = "s";
+      scale = 1;
+    }
+    value = (seconds * scale).toFixed(3);
+  }
+
+  // "-0.000" is how toFixed spells a negative that rounded to zero.
+  if (Number(value) === 0) value = (0).toFixed(3);
+
+  return { unit, value };
+}
+
+/**
+ * The symbol a card prints for an {@link OffsetUnit}.
+ *
+ * `us` is the ASCII code `offsetReading` returns, so a caller can switch on
+ * it. The card shows µs: the same unit, and the one a person reads as
+ * microseconds. Seconds and milliseconds already match their symbols.
+ */
+export function offsetUnitSymbol(unit: OffsetUnit): string {
+  return unit === "us" ? "µs" : unit;
 }
 
 /**

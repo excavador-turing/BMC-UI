@@ -34,6 +34,7 @@ const translations = {
     password: "Password",
     remember: "Remember me",
     submit: "Login",
+    passwordChanged: "Password changed. Sign in with the new password.",
     errorCredentials: "Invalid username or password",
     errorUnknown: "An error has occurred. Please try again later.",
   },
@@ -93,8 +94,10 @@ const translations = {
     changePassword: "Change password",
     passwordChanged: "Password changed.",
     passwordFailed: "The password was not changed",
+    passwordSavedNotReloaded:
+      "The password was saved, but the page could not be reloaded.",
     sessionsNote:
-      "The current password is required even when a gateway vouched for you. Sessions already open keep working \u2014 sign them out separately if that matters.",
+      "The current password is required even when a gateway vouched for you. The change signs out every session on this board; sign in again with the new password.",
     trustedProxy: "Trusted proxy",
     trustedProxyActive: "active",
     noTrustAnchor:
@@ -147,6 +150,8 @@ const translations = {
     thermalUnavailable: "This BMC daemon does not report board temperature.",
     thermalNoSensors:
       "This board reports no thermal sensor, so there is no temperature to read. The fan runs at whatever it was last set to, with nothing to regulate against.",
+    fanNone:
+      "This board reports no fan it can control. A fan on a 2-pin header gets a constant 12 V: it runs at full speed and the BMC cannot see it.",
     fanAutomatic: "automatic",
     fanStep: "{{cur}} of {{max}}",
     fanStepLabel: "Step {{cur}} of {{max}}",
@@ -736,15 +741,12 @@ const translations = {
       "This firmware cannot take a server list: its chrony configuration has no sourcedir. Upgrade the firmware first.",
     timeUnknown: "the clock's state could not be read",
     timeStratum: "stratum {{stratum}}",
-    timeOffset: "offset {{ms}} ms",
+    timeOffset: "offset {{value}} {{unit}}",
     timeSaved: "time servers saved",
     timeCleared: "cleared; back to the pool this firmware ships with",
     configTitle: "Backup and restore",
     configExport: "Back up",
     configImport: "Restore…",
-    configWithSecrets: "include the metrics token",
-    configSecretsWarning:
-      "The backup will contain the metrics token. Anything holding it can scrape any board the file is applied to.",
     configNote: "hostname, time servers, firmware sources and node names",
     configUnreadable: "that file could not be read",
     configImportConfirmTitle: "Apply these settings?",
@@ -805,9 +807,11 @@ export default translations;
 export type Translations = typeof translations;
 
 /**
- * This type is used to define optional translations for a component.
- * If a key is not present, the default English translation will be used.
+ * A missing key, at any depth, falls back to English. A present section does
+ * not have to repeat every English string.
  */
-export type OptionalTranslations = {
-  [Key in keyof Translations]?: Translations[Key];
-};
+type DeepPartial<T> = T extends object
+  ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T;
+
+export type OptionalTranslations = DeepPartial<Translations>;

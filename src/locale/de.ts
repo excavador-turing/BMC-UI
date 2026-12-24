@@ -34,6 +34,8 @@ const translations = {
     password: "Passwort",
     remember: "Angemeldet bleiben",
     submit: "Einloggen",
+    passwordChanged:
+      "Passwort geändert. Bitte mit dem neuen Passwort einloggen.",
     errorCredentials: "Ungültiger Benutzername oder Passwort",
     errorUnknown:
       "Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
@@ -76,6 +78,8 @@ const translations = {
     thermalUnavailable: "Dieser BMC-Daemon meldet keine Board-Temperatur.",
     thermalNoSensors:
       "Dieses Board meldet keinen Temperatursensor, es gibt also keine Temperatur zu lesen. Der Lüfter läuft mit dem zuletzt gesetzten Wert, ohne dass etwas geregelt wird.",
+    fanNone:
+      "Dieses Board meldet keinen Lüfter, den es steuern kann. Ein Lüfter an einem 2-poligen Anschluss bekommt konstant 12 V: Er läuft mit voller Drehzahl, und der BMC kann ihn nicht sehen.",
     fanAutomatic: "automatisch",
     fanStep: "{{cur}} von {{max}}",
     fanStepLabel: "Stufe {{cur}} von {{max}}",
@@ -666,6 +670,9 @@ const translations = {
     boardDidNotAnswer: "Das Board hat nicht geantwortet",
     changeMayHaveApplied:
       "Die Änderung wurde möglicherweise übernommen, möglicherweise nicht. Prüfe den aktuellen Zustand, bevor du es erneut versuchst.",
+  },
+  settings: {
+    timeOffset: "Versatz {{value}} {{unit}}",
   },
 } satisfies OptionalTranslations;
 
