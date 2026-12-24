@@ -76,6 +76,8 @@ const translations = {
     thermalUnavailable: "Dieser BMC-Daemon meldet keine Board-Temperatur.",
     thermalNoSensors:
       "Dieses Board meldet keinen Temperatursensor, es gibt also keine Temperatur zu lesen. Der Lüfter läuft mit dem zuletzt gesetzten Wert, ohne dass etwas geregelt wird.",
+    fanNone:
+      "Dieses Board meldet keinen Lüfter, den es steuern kann. Ein Lüfter an einem 2-poligen Anschluss bekommt konstant 12 V: Er läuft mit voller Drehzahl, und der BMC kann ihn nicht sehen.",
     fanAutomatic: "automatisch",
     fanStep: "{{cur}} von {{max}}",
     fanStepLabel: "Stufe {{cur}} von {{max}}",

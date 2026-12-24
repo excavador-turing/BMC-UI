@@ -149,6 +149,8 @@ const translations = {
     thermalUnavailable: "This BMC daemon does not report board temperature.",
     thermalNoSensors:
       "This board reports no thermal sensor, so there is no temperature to read. The fan runs at whatever it was last set to, with nothing to regulate against.",
+    fanNone:
+      "This board reports no fan it can control. A fan on a 2-pin header gets a constant 12 V: it runs at full speed and the BMC cannot see it.",
     fanAutomatic: "automatic",
     fanStep: "{{cur}} of {{max}}",
     fanStepLabel: "Step {{cur}} of {{max}}",

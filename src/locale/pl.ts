@@ -76,6 +76,8 @@ const translations = {
     thermalUnavailable: "Ten demon BMC nie zgłasza temperatury płyty.",
     thermalNoSensors:
       "Ta płyta nie zgłasza żadnego czujnika temperatury, więc nie ma czego odczytać. Wentylator pracuje z ostatnio ustawioną wartością, nie mając czego regulować.",
+    fanNone:
+      "Ta płyta nie zgłasza wentylatora, którym może sterować. Wentylator podłączony do złącza 2-pinowego dostaje stałe 12 V: pracuje z pełną prędkością, a BMC go nie widzi.",
     fanAutomatic: "automatycznie",
     fanStep: "{{cur}} z {{max}}",
     fanStepLabel: "Bieg {{cur}} z {{max}}",

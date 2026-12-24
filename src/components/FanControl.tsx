@@ -21,6 +21,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useToast } from "@/hooks/use-toast";
+import { fanCardView } from "@/lib/api/fanCard";
 import {
   type ThermalSensor,
   useCoolingDevicesQuery,
@@ -450,6 +451,11 @@ export default function FanControl() {
   });
 
   const reason = governorReason(sensors);
+  const fanCard = fanCardView({
+    controllable: coolingDevices.length,
+    thermalFans: thermal?.cooling.length,
+    failed: isError,
+  });
 
   return (
     <>
@@ -488,7 +494,9 @@ export default function FanControl() {
         </CardContent>
       </Card>
 
-      <Card>
+      {/* "unknown": no fan to draw and no proof there is none. The card above
+          already says the daemon does not report the thermal side. */}
+      <Card hidden={fanCard === "unknown"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {t("info.fanControl")}
@@ -512,6 +520,12 @@ export default function FanControl() {
           )}
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
+          {fanCard === "loading" && <ThermalSkeleton />}
+
+          {fanCard === "none" && (
+            <p className="text-sm text-muted-foreground">{t("info.fanNone")}</p>
+          )}
+
           {rows.map((row) => {
             // The step being drawn, and the duty of that same step -- not of
             // the setpoint and not of anything else, so the numbers beside

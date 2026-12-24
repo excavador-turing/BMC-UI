@@ -22,18 +22,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the form stays filled and the page says the password was saved but could
   not be reloaded. Login already selected the Info page, and that page
   appears once the gate is gone.
-
 - **A clock offset of a few microseconds no longer reads as "-0.0 ms".** The
   Time card multiplied `offset_seconds` by 1000 and rounded to one decimal, so
   `-3.077e-6` seconds became "-0.0 ms". It now uses `offsetReading`, and the
   locale string carries the unit (`µs` for microseconds) in every language.
   The synchronised / not synchronised / unknown state is one component, shared
   with the health card.
-
 - **The config export no longer offers an "include the metrics token" switch.**
   The daemon ignores `secrets` and an export has no secrets key, so the
   switch changed nothing. The parameter and the warning that the file was a
   credential are gone with it.
+- **The Cooling page says so when the board has no fan it can control.** A fan
+  on a 2-pin header has 12 V and ground and nothing else, so the board
+  describes no cooling device, and the Fan Control card was a title over
+  nothing. It now says that the board reports no fan it can control, and that a
+  fan on a 2-pin header runs at full speed where the BMC cannot see it. The
+  card waits for the board's answer before it says this. Translated in every
+  locale. Thanks to "Tea, Earl Grey, Hot" (Discord), who asked why the case fan
+  was not registered.
 
 ## [v4.10.0] — 2026-12-09
 
