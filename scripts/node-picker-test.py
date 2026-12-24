@@ -23,16 +23,12 @@ import asyncio
 import http.server
 import json
 import pathlib
-import shutil
-import socket
-import subprocess
 import sys
-import tempfile
 import threading
-import time
-import urllib.request
 
 import websockets
+
+from chrome import free_port, start_chrome, stop_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -87,12 +83,6 @@ KEYS = {
     "Enter": (13, "\r"),
     " ": (32, " "),
 }
-
-
-def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 class Server(threading.Thread):
@@ -184,33 +174,6 @@ class Browser:
         if text:
             await self.send("Input.dispatchKeyEvent", {"type": "char", "text": text, **base}, session=s)
         await self.send("Input.dispatchKeyEvent", {"type": "keyUp", **base}, session=s)
-
-
-def start_chrome():
-    debug = free_port()
-    profile = pathlib.Path(tempfile.mkdtemp(prefix="nodepicker-chrome-"))
-    chrome = subprocess.Popen(
-        [
-            shutil.which("google-chrome") or shutil.which("chromium"),
-            "--headless=new",
-            "--disable-gpu",
-            "--no-sandbox",
-            "--hide-scrollbars",
-            f"--remote-debugging-port={debug}",
-            f"--user-data-dir={profile}",
-            "about:blank",
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    for _ in range(50):
-        try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{debug}/json/version") as r:
-                return chrome, profile, json.load(r)["webSocketDebuggerUrl"]
-        except Exception:
-            time.sleep(0.2)
-    chrome.kill()
-    sys.exit("chrome never opened its debugging port")
 
 
 async def goto(b, s, base, route):
@@ -319,7 +282,7 @@ async def main_async() -> int:
     server = Server(DIST, port)
     server.start()
     base = f"http://127.0.0.1:{port}"
-    chrome, profile, ws_url = start_chrome()
+    chrome, profile, ws_url = start_chrome("nodepicker")
     faults: list[str] = []
     try:
         async with websockets.connect(ws_url, max_size=40 * 1024 * 1024) as ws:
@@ -328,13 +291,8 @@ async def main_async() -> int:
                 s = await b.tab(width, height, mobile)
                 await run(b, s, base, width, faults)
     finally:
-        chrome.terminate()
-        try:
-            chrome.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            chrome.kill()
+        stop_chrome(chrome, profile)
         server.stop()
-        shutil.rmtree(profile, ignore_errors=True)
     if faults:
         print(f"node-picker-test: {len(faults)} problem(s)", file=sys.stderr)
         for f in faults:

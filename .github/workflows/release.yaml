@@ -8,9 +8,16 @@ name: Release
 # because the tarball is an input to a firmware build that pins it by
 # sha256 -- so cutting a release has to be a decision somebody made, not a
 # side effect of a merge.
+#
+# The tag comes from a person or from cut-release.yaml, which says who decided.
+# That workflow pushes its tag with the job's own token, and GitHub starts
+# nothing for such a push, so it starts this one with workflow_dispatch ON THE
+# TAG. Everything below then sees the same ref as after a push. Started by hand
+# on a branch there is no tag to release, and every job here skips itself.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 # Never cancel a release in flight: the tag is already public by the time
 # this starts.
@@ -25,6 +32,7 @@ permissions:
 jobs:
   release:
     name: Build and publish
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write # the release steps; nothing else here writes
@@ -181,6 +189,7 @@ jobs:
   # ---------------------------------------------------------------------
   fleet-image:
     name: Fleet image
+    if: startsWith(github.ref, 'refs/tags/v')
     # A NATIVE arm64 runner. Every control-plane node in the estate is arm64
     # (two RK1s and a Pi 5), and the chart pins this pod to the control plane,
     # so an amd64-only image would be unschedulable where it is meant to run.
@@ -224,6 +233,7 @@ jobs:
 
   fleet-chart:
     name: Fleet chart
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: fleet-image
     runs-on: ubuntu-latest
     permissions:
