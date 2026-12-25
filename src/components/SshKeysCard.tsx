@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { bmcdMessage } from "@/lib/api/bmcdMessage";
 import { useSshKeysQuery } from "@/lib/api/get";
+import { isUnanswered } from "@/lib/api/requestTimeout";
 import { useAddSshKeyMutation, useRemoveSshKeyMutation } from "@/lib/api/set";
 import {
   isLastKey,
@@ -255,7 +256,12 @@ function AddKeySheet({
     KeyTextProblem | "unreadableFile" | null
   >(null);
 
+  // What the board refused. No answer at all is not a refusal: that one is a
+  // toast, which says that the key may have been added.
+  const refusal = add.error && !isUnanswered(add.error) ? add.error : null;
+
   const close = () => {
+    if (!add.isPending) add.reset();
     setText("");
     setProblem(null);
     onOpenChange(false);
@@ -267,6 +273,7 @@ function AddKeySheet({
     const secret = keyTextProblem(value) === "private";
     setText(secret ? "" : value);
     setProblem(secret ? "private" : null);
+    if (add.isError) add.reset();
   };
 
   const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -325,8 +332,10 @@ function AddKeySheet({
                 autoCapitalize="none"
                 autoCorrect="off"
                 value={text}
-                aria-invalid={problem !== null}
-                aria-describedby={problem ? "ssh-key-problem" : undefined}
+                aria-invalid={problem !== null || refusal !== null}
+                aria-describedby={
+                  problem || refusal ? "ssh-key-problem" : undefined
+                }
                 onChange={(e) => take(e.target.value)}
               />
             </Field>
@@ -342,6 +351,16 @@ function AddKeySheet({
                     : PROBLEMS[problem]
                 )}
               </p>
+            )}
+            {!problem && refusal && (
+              <div
+                id="ssh-key-problem"
+                role="alert"
+                className="flex flex-col gap-1 text-sm text-destructive"
+              >
+                <p className="font-medium">{t("sshKeys.addFailed")}</p>
+                <p className="break-words">{bmcdMessage(refusal)}</p>
+              </div>
             )}
             <Button
               type="button"

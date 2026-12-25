@@ -2,47 +2,19 @@
  * The SSH keys that may log in as `root`, kept free of React so `npm test` can
  * run it.
  *
- * `/bmc/access/ssh-keys` is new in the next bmcd release. An older daemon
+ * `/bmc/access/ssh-keys` is new in bmcd v2.56.0. An older daemon
  * answers it with 404, or with 200 and its page of HTML.
  *
  * The daemon alone decides what a key is. The check here only catches what is
  * better not sent at all.
  */
 
-/*
- * The daemon's answers, written by hand until a bmcd release publishes them.
- * After `bmcd-release.txt` names that release and `npm run api:refresh` has
- * run, these three become aliases of `schema.d.ts` and nothing else changes:
- *
- *   SshKey        components["schemas"]["SshKey"]
- *   SshKeyAdded   components["schemas"]["SshKeyAdded"]
- *   SshKeyListing operations["getSshKeys"]["responses"][200]
- *                   ["content"]["application/json"]
- */
-export interface SshKey {
-  /** `SHA256:…`, as `ssh-keygen -lf` prints it. */
-  fingerprint: string;
-  type: string;
-  comment: string;
-  bits: number | null;
-  /** The line starts with options (`from=`, `command=`, …). */
-  options: boolean;
-  /** The key does not log in itself; what it has signed does. */
-  cert_authority: boolean;
-}
+import type { components, operations } from "./schema";
 
-export interface SshKeyAdded {
-  /** False when the key was there already. */
-  added: boolean;
-  key: SshKey;
-  keys: number;
-}
-
-export interface SshKeyListing {
-  keys: SshKey[];
-  /** Line numbers (from 1) the daemon cannot read. It keeps them as they are. */
-  unreadable_lines: number[];
-}
+export type SshKey = components["schemas"]["SshKey"];
+export type SshKeyAdded = components["schemas"]["SshKeyAdded"];
+export type SshKeyListing =
+  operations["getSshKeys"]["responses"][200]["content"]["application/json"];
 
 export const SSH_KEYS_PATH = "/bmc/access/ssh-keys";
 

@@ -77,7 +77,7 @@ export type UpdateCheckResponse = Schemas["UpdateCheck"];
 export type ChannelState = Schemas["ChannelState"];
 
 /** Where the board looks for firmware. */
-export type FirmwareSource = Schemas["Source"];
+export type FirmwareSource = Schemas["FirmwareSource"];
 
 export type FirmwareSources = Schemas["Sources"];
 
@@ -918,7 +918,7 @@ export interface NtpResponse {
  *
  * Stays local until the next `api:refresh`. The pinned schema's `Source` is
  * the firmware source (`id`, `kind`, `label`, `location`), not a chrony
- * source, so this cannot alias `Schemas["Source"]`.
+ * source, so this cannot alias `Schemas["FirmwareSource"]`.
  */
 export interface NtpSource {
   name: string;

@@ -9,7 +9,11 @@ import {
   completePasswordChange,
   passwordChangedNote,
 } from "./passwordChange.ts";
-import { LOGIN_TIMEOUT_MS, SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
+import {
+  isUnanswered,
+  LOGIN_TIMEOUT_MS,
+  SLOW_CHANGE_TIMEOUT_MS,
+} from "./requestTimeout.ts";
 import { SSH_KEYS_PATH, type SshKeyAdded } from "./sshKeys.ts";
 import { sendStateChange } from "./stateChange.ts";
 import { REPAIR_HEADERS, repairBody } from "./storageView";
@@ -499,7 +503,11 @@ export function useAddSshKeyMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    meta: { errorTitle: "sshKeys.addFailed" },
+    meta: {
+      errorTitle: "sshKeys.addFailed",
+      // The form keeps a refusal under the field, where the key can be put right.
+      shownInPlace: (error: unknown) => !isUnanswered(error),
+    },
     mutationKey: ["addSshKey"],
     mutationFn: async (key: string) => {
       const { data } = await api.post<SshKeyAdded>(SSH_KEYS_PATH, { key });
