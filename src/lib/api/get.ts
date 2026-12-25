@@ -22,6 +22,7 @@ import {
   TRANSFER_POLL_TIMEOUT_MS,
 } from "./requestTimeout.ts";
 import type { components } from "./schema";
+import { SSH_KEYS_PATH, sshKeyListing } from "./sshKeys.ts";
 import { parseStorage } from "./storageView";
 
 export type { DaemonTime };
@@ -1483,6 +1484,31 @@ export function useAccessQuery() {
     },
     // One try, no retries: the card hides itself either way, and three
     // attempts only delay that by a few seconds on every older board.
+    retry: false,
+  });
+}
+
+/**
+ * The SSH keys that may log in as `root`. `null` is a daemon without the
+ * endpoint: a 404, or 200 with its page of HTML. Any other refusal is an
+ * error, and the card shows the daemon's words.
+ */
+export function useSshKeysQuery() {
+  const api = useAxiosWithAuth();
+
+  return useQuery({
+    queryKey: ["sshKeys"],
+    queryFn: async () => {
+      try {
+        const { data } = await api.get<unknown>(SSH_KEYS_PATH);
+        return sshKeyListing(data);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+          return null;
+        }
+        throw error;
+      }
+    },
     retry: false,
   });
 }

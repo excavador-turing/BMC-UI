@@ -560,6 +560,47 @@ const translations = {
       "Przeglądarka, która ufa Twojemu urzędowi certyfikacji, nie potrzebuje wyjątku, a konsola szeregowa działa.",
     ownCaGuide: "Jak to zrobić",
   },
+  sshKeys: {
+    title: "Klucze SSH",
+    intro:
+      "Klucz z tej listy loguje się przez SSH jako root i ma pełną kontrolę nad płytą.",
+    tooOld:
+      "Oprogramowanie tej płyty jest zbyt stare, aby zarządzać tu kluczami SSH. Zaktualizuj oprogramowanie.",
+    noKeys: "Brak kluczy.",
+    noComment: "Bez komentarza",
+    bits: "{{bits}} bit",
+    options: "opcje",
+    optionsNote:
+      "Wiersz zaczyna się od opcji, takich jak from= lub command=, które mogą ograniczać ten klucz.",
+    certAuthority: "cert-authority",
+    certAuthorityNote:
+      "Ten klucz sam się nie loguje. Może to każdy podpisany nim certyfikat.",
+    unreadable:
+      "Wiersze pliku kluczy, których płyta nie potrafi odczytać: {{count}} (numery wierszy: {{numbers}}). Zostały wpisane ręcznie i pozostają bez zmian.",
+    listFailed: "Nie udało się odczytać kluczy",
+    add: "Dodaj klucz",
+    addTitle: "Dodaj klucz SSH",
+    field: "Klucz publiczny (jeden wiersz z pliku .pub)",
+    chooseFile: "Wybierz plik .pub",
+    submit: "Dodaj",
+    emptyInput: "Wklej klucz publiczny lub wybierz plik .pub.",
+    multiline: "To więcej niż jeden wiersz. Dodawaj po jednym kluczu.",
+    privateKey:
+      "To był klucz prywatny. Nie został wysłany, a pole wyczyszczono. Użyj pliku .pub.",
+    fileFailed: "Nie udało się odczytać pliku.",
+    added: "Dodano klucz.",
+    already: "Ten klucz już tam był.",
+    addFailed: "Dodawanie klucza: płyta zgłosiła problem",
+    remove: "Usuń",
+    removeNamed: "Usuń klucz {{name}}",
+    removeTitle: "Usunąć ten klucz?",
+    lastKey:
+      "To ostatni klucz. Potem logowanie przez SSH będzie wymagać hasła.",
+    lastReadableKey:
+      "To ostatni klucz, który płyta potrafi odczytać. Jeśli żaden z nieczytelnych wierszy nie zawiera działającego klucza, logowanie przez SSH będzie potem wymagać hasła.",
+    removed: "Usunięto klucz.",
+    removeFailed: "Usuwanie klucza: płyta zgłosiła problem",
+  },
   ui: {
     aboutThis: "O: {{subject}}",
     readMore: "Więcej",

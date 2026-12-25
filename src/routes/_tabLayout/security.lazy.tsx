@@ -3,6 +3,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import CertificateCard from "@/components/CertificateCard";
 import PasswordCard from "@/components/PasswordCard";
 import InfoSkeleton from "@/components/skeletons/info";
+import SshKeysCard from "@/components/SshKeysCard";
 import TabView from "@/components/TabView";
 
 export const Route = createLazyFileRoute("/_tabLayout/security")({
@@ -34,7 +35,10 @@ export function Security() {
           board presents and accepts. The trusted proxy is a certificate the
           board accepts, so it sits with the one it serves -- not under the
           password form, where it used to be. */}
-      <PasswordCard />
+      <div className="flex flex-col gap-6">
+        <PasswordCard />
+        <SshKeysCard />
+      </div>
       <CertificateCard />
     </TabView>
   );

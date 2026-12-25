@@ -557,6 +557,48 @@ const translations = {
       "Ein Browser, der Ihrer eigenen Zertifizierungsstelle vertraut, braucht keine Ausnahme, und die serielle Konsole funktioniert.",
     ownCaGuide: "So geht es",
   },
+  sshKeys: {
+    title: "SSH-Schlüssel",
+    intro:
+      "Ein Schlüssel in dieser Liste meldet sich über SSH als root an, mit voller Kontrolle über das Board.",
+    tooOld:
+      "Die Firmware dieses Boards ist zu alt, um SSH-Schlüssel hier zu verwalten. Aktualisiere die Firmware.",
+    noKeys: "Keine Schlüssel.",
+    noComment: "Kein Kommentar",
+    bits: "{{bits}} Bit",
+    options: "Optionen",
+    optionsNote:
+      "Die Zeile beginnt mit Optionen wie from= oder command=, die diesen Schlüssel einschränken können.",
+    certAuthority: "cert-authority",
+    certAuthorityNote:
+      "Dieser Schlüssel meldet sich nicht selbst an. Jedes von ihm signierte Zertifikat kann es.",
+    unreadable:
+      "Zeilen der Schlüsseldatei, die das Board nicht lesen kann: {{count}} (Zeilennummern: {{numbers}}). Sie wurden von Hand geschrieben und bleiben unverändert.",
+    listFailed: "Die Schlüssel konnten nicht gelesen werden",
+    add: "Schlüssel hinzufügen",
+    addTitle: "SSH-Schlüssel hinzufügen",
+    field: "Öffentlicher Schlüssel (eine Zeile aus einer .pub-Datei)",
+    chooseFile: ".pub-Datei wählen",
+    submit: "Hinzufügen",
+    emptyInput:
+      "Füge einen öffentlichen Schlüssel ein oder wähle eine .pub-Datei.",
+    multiline: "Das ist mehr als eine Zeile. Füge je einen Schlüssel hinzu.",
+    privateKey:
+      "Das war ein privater Schlüssel. Er wurde nicht gesendet, und das Feld wurde geleert. Verwende die .pub-Datei.",
+    fileFailed: "Die Datei konnte nicht gelesen werden.",
+    added: "Schlüssel hinzugefügt.",
+    already: "Dieser Schlüssel war schon vorhanden.",
+    addFailed: "Hinzufügen des Schlüssels: Das Board meldet ein Problem",
+    remove: "Entfernen",
+    removeNamed: "Entfernen: Schlüssel {{name}}",
+    removeTitle: "Diesen Schlüssel entfernen?",
+    lastKey:
+      "Das ist der letzte Schlüssel. Danach braucht die Anmeldung über SSH das Passwort.",
+    lastReadableKey:
+      "Das ist der letzte Schlüssel, den das Board lesen kann. Wenn keine der unlesbaren Zeilen einen funktionierenden Schlüssel enthält, braucht die Anmeldung über SSH dann das Passwort.",
+    removed: "Schlüssel entfernt.",
+    removeFailed: "Entfernen des Schlüssels: Das Board meldet ein Problem",
+  },
   ui: {
     aboutThis: "Über {{subject}}",
     readMore: "Mehr dazu",

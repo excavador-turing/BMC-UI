@@ -10,6 +10,7 @@ import {
   passwordChangedNote,
 } from "./passwordChange.ts";
 import { LOGIN_TIMEOUT_MS, SLOW_CHANGE_TIMEOUT_MS } from "./requestTimeout.ts";
+import { SSH_KEYS_PATH, type SshKeyAdded } from "./sshKeys.ts";
 import { sendStateChange } from "./stateChange.ts";
 import { REPAIR_HEADERS, repairBody } from "./storageView";
 import { classifyApply } from "./switchApply.ts";
@@ -486,6 +487,40 @@ export function useSetClientCaMutation() {
       await api.put("/bmc/access/client-ca", body);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["access"] }),
+  });
+}
+
+/**
+ * Let one more public key log in as `root`. The list is read again however
+ * the request ends: a 500 can mean the file did change.
+ */
+export function useAddSshKeyMutation() {
+  const api = useAxiosWithAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    meta: { errorTitle: "sshKeys.addFailed" },
+    mutationKey: ["addSshKey"],
+    mutationFn: async (key: string) => {
+      const { data } = await api.post<SshKeyAdded>(SSH_KEYS_PATH, { key });
+      return data;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["sshKeys"] }),
+  });
+}
+
+/** Take away every line holding this key. Read again, as above. */
+export function useRemoveSshKeyMutation() {
+  const api = useAxiosWithAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    meta: { errorTitle: "sshKeys.removeFailed" },
+    mutationKey: ["removeSshKey"],
+    mutationFn: async (fingerprint: string) => {
+      await api.delete(SSH_KEYS_PATH, { data: { fingerprint } });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["sshKeys"] }),
   });
 }
 
