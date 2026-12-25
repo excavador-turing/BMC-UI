@@ -615,6 +615,52 @@ const translations = {
     ariaCopy: "Copiar {{value}}",
     copied: "Copiado",
   },
+  certificate: {
+    ownCaNote:
+      "Un navegador que confía en su propia autoridad de certificación no necesita ninguna excepción, y la consola serie funciona.",
+    ownCaGuide: "Cómo hacerlo",
+  },
+  sshKeys: {
+    title: "Claves SSH",
+    intro:
+      "Una clave de esta lista inicia sesión como root por SSH, con control total de la placa.",
+    tooOld:
+      "El firmware de esta placa es demasiado antiguo para gestionar aquí las claves SSH. Actualiza el firmware.",
+    noKeys: "No hay claves.",
+    noComment: "Sin comentario",
+    bits: "{{bits}} bits",
+    options: "opciones",
+    optionsNote:
+      "La línea empieza con opciones, como from= o command=, que pueden limitar esta clave.",
+    certAuthority: "cert-authority",
+    certAuthorityNote:
+      "Esta clave no inicia sesión por sí misma. Cualquier certificado que haya firmado sí puede.",
+    unreadable:
+      "Líneas del archivo de claves que la placa no puede leer: {{count}} (números de línea: {{numbers}}). Se escribieron a mano y se conservan tal cual.",
+    listFailed: "No se pudieron leer las claves",
+    add: "Añadir una clave",
+    addTitle: "Añadir una clave SSH",
+    field: "Clave pública (una línea de un archivo .pub)",
+    chooseFile: "Elegir un archivo .pub",
+    submit: "Añadir clave",
+    emptyInput: "Pega una clave pública o elige un archivo .pub.",
+    multiline: "Es más de una línea. Añade las claves de una en una.",
+    privateKey:
+      "Eso era una clave privada. No se ha enviado y el campo se ha vaciado. Usa el archivo .pub.",
+    fileFailed: "No se pudo leer el archivo.",
+    added: "Clave añadida.",
+    already: "Esa clave ya estaba.",
+    addFailed: "Al añadir la clave, la placa informó de un problema",
+    remove: "Eliminar",
+    removeNamed: "Eliminar la clave {{name}}",
+    removeTitle: "¿Eliminar esta clave?",
+    lastKey:
+      "Es la última clave. Después, iniciar sesión por SSH requerirá la contraseña.",
+    lastReadableKey:
+      "Es la última clave que la placa puede leer. Salvo que alguna de las líneas ilegibles tenga una clave que funcione, iniciar sesión por SSH requerirá la contraseña.",
+    removed: "Clave eliminada.",
+    removeFailed: "Al eliminar la clave, la placa informó de un problema",
+  },
   ui: {
     aboutThis: "Acerca de {{subject}}",
     readMore: "Más información",

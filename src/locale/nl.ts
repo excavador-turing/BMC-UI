@@ -598,6 +598,52 @@ const translations = {
     ariaCopy: "{{value}} kopiëren",
     copied: "Gekopieerd",
   },
+  certificate: {
+    ownCaNote:
+      "Een browser die uw eigen certificaatautoriteit vertrouwt, heeft geen uitzondering nodig, en de seriële console werkt.",
+    ownCaGuide: "Zo doet u dat",
+  },
+  sshKeys: {
+    title: "SSH-sleutels",
+    intro:
+      "Een sleutel in deze lijst logt via SSH in als root, met volledige controle over het board.",
+    tooOld:
+      "De firmware van dit board is te oud om hier SSH-sleutels te beheren. Werk de firmware bij.",
+    noKeys: "Geen sleutels.",
+    noComment: "Geen commentaar",
+    bits: "{{bits}} bit",
+    options: "opties",
+    optionsNote:
+      "De regel begint met opties, zoals from= of command=, die deze sleutel kunnen beperken.",
+    certAuthority: "cert-authority",
+    certAuthorityNote:
+      "Deze sleutel logt zelf niet in. Elk certificaat dat ermee is ondertekend kan dat wel.",
+    unreadable:
+      "Regels van het sleutelbestand die het board niet kan lezen: {{count}} (regelnummers: {{numbers}}). Ze zijn met de hand geschreven en blijven ongewijzigd.",
+    listFailed: "De sleutels konden niet worden gelezen",
+    add: "Sleutel toevoegen",
+    addTitle: "SSH-sleutel toevoegen",
+    field: "Openbare sleutel (één regel uit een .pub-bestand)",
+    chooseFile: "Kies een .pub-bestand",
+    submit: "Toevoegen",
+    emptyInput: "Plak een openbare sleutel of kies een .pub-bestand.",
+    multiline: "Dit is meer dan één regel. Voeg één sleutel tegelijk toe.",
+    privateKey:
+      "Dat was een privésleutel. Hij is niet verzonden en het veld is leeggemaakt. Gebruik het .pub-bestand.",
+    fileFailed: "Het bestand kon niet worden gelezen.",
+    added: "Sleutel toegevoegd.",
+    already: "Die sleutel stond er al.",
+    addFailed: "Sleutel toevoegen: het board meldt een probleem",
+    remove: "Verwijderen",
+    removeNamed: "Verwijderen: sleutel {{name}}",
+    removeTitle: "Deze sleutel verwijderen?",
+    lastKey:
+      "Dit is de laatste sleutel. Daarna is voor inloggen via SSH het wachtwoord nodig.",
+    lastReadableKey:
+      "Dit is de laatste sleutel die het board kan lezen. Tenzij een van de onleesbare regels een werkende sleutel bevat, is voor inloggen via SSH daarna het wachtwoord nodig.",
+    removed: "Sleutel verwijderd.",
+    removeFailed: "Sleutel verwijderen: het board meldt een probleem",
+  },
   ui: {
     aboutThis: "Over {{subject}}",
     readMore: "Meer lezen",
