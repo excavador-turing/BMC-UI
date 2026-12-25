@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v4.13.0] — 2026-12-25
+
 ### Added
 
 - An "SSH keys" card on the Security page. It lists the keys that may log in as
