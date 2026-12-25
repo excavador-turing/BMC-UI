@@ -205,7 +205,9 @@ export function documentFrom(draft: Draft): SwitchDocument | null {
     second_uplink: draft.second_uplink,
     ports,
     names,
-    ...(draft.linkSpeeds && Object.keys(draft.linkSpeeds).length > 0
+    // Omission preserves settings for legacy clients. An explicit empty
+    // map clears the last speed override when the user selects Auto.
+    ...(draft.linkSpeeds !== undefined
       ? { link_speeds: draft.linkSpeeds }
       : {}),
   };

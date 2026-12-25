@@ -137,6 +137,13 @@ test("a half-typed VLAN on bond0 is flagged and blocks the document", () => {
   assert.equal(documentFrom(draft), null);
 });
 
+test("clearing the last speed override sends an explicit empty map", () => {
+  const draft = draftFrom({ ...flat, link_speeds: { node1: 100 } });
+  draft.linkSpeeds = {};
+  assert.deepEqual(documentFrom(draft), { ...flat, link_speeds: {} });
+  assert.equal("link_speeds" in documentFrom(draftFrom(flat)), false);
+});
+
 test("LACP preserves matching PHY settings on both uplinks", () => {
   const links = { ge0: 100, ge1: 100 };
   const draft = draftFrom({ ...trunk, link_speeds: links });
