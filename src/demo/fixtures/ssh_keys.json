@@ -1,0 +1,29 @@
+{
+  "keys": [
+    {
+      "fingerprint": "SHA256:pJ3Qm1x8Vb0eN6yTQk4cWd2LZr7aHfUo5sGiCqXv9Mw",
+      "type": "ssh-ed25519",
+      "comment": "admin@laptop",
+      "bits": 256,
+      "options": false,
+      "cert_authority": false
+    },
+    {
+      "fingerprint": "SHA256:Ht5nRz0LqA8wYfC3kE6sVbJ1dXo9uMiP2gTrN7aQyZc",
+      "type": "ssh-rsa",
+      "comment": "backup@example",
+      "bits": 4096,
+      "options": true,
+      "cert_authority": false
+    },
+    {
+      "fingerprint": "SHA256:w2Kc9VdYq7LmS4xAeF1hTn8rGbJz0oUiP5sNvQ3tXyM",
+      "type": "sk-ssh-ed25519@openssh.com",
+      "comment": "",
+      "bits": 256,
+      "options": false,
+      "cert_authority": false
+    }
+  ],
+  "unreadable_lines": []
+}

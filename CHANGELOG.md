@@ -14,7 +14,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Local firmware uploads calculate and fill in the SHA-256 checksum in the
   browser. You can paste an expected checksum to verify the file before
-  uploading it.
+  uploading it. By BolverBlitz ([@BolverBlitz](https://github.com/BolverBlitz),
+  [#95](https://github.com/excavador-turing/BMC-UI/pull/95)). Thank you.
+
+## [v4.13.0] — 2026-12-25
+
+### Added
+
+- An "SSH keys" card on the Security page. It lists the keys that may log in as
+  `root` over SSH, and adds and removes them. It needs bmcd v2.56.0 or newer.
+  On an older one the card says that the firmware is too old.
+
+## [v4.12.0] — 2026-12-25
+
+### Added
+
+- The certificate card on the Security page links to the guide on using your
+  own certificate authority.
+
+### Fixed
+
+- The fleet page now says when a board still has its factory password, and
+  leads to the form that changes it. Before, it said the board did not answer
+  or a tab could not be shown.
+
+### Removed
+
+- An unused data hook for node power, with a wrong type.
 
 ## [v4.11.0] — 2026-12-24
 

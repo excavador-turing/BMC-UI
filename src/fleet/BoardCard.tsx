@@ -35,6 +35,7 @@ import {
   type FleetConfig,
   outOfRange,
 } from "./config";
+import { FactoryPasswordCheck, FactoryPasswordNotice } from "./FactoryPassword";
 
 interface Props {
   board: FleetBoard;
@@ -42,6 +43,8 @@ interface Props {
   /** Open this board's own interface. The card is a summary; everything you
    *  can actually change lives behind this. */
   onOpen?: () => void;
+  /** Open the page that changes this board's password. */
+  onChangePassword?: () => void;
 }
 
 /**
@@ -55,7 +58,7 @@ interface Props {
  * touching nineteen hooks, and cache isolation is what we actually want:
  * these are different machines that happen to share a shape.
  */
-export function BoardCard({ board, range, onOpen }: Props) {
+export function BoardCard({ board, range, onOpen, onChangePassword }: Props) {
   // A board that was down and came back has to be re-asked, and the point of
   // the retry is a cache that does not remember the failure -- so a retry
   // means a NEW client, not an invalidation. The key remounts the boundary,
@@ -72,15 +75,25 @@ export function BoardCard({ board, range, onOpen }: Props) {
     <Card>
       <CardContent>
         <BoardScope board={board} client={client}>
-          <ErrorBoundary
+          {/* Keyed like the boundary: a retry has a new client to ask. */}
+          <FactoryPasswordCheck
             key={attempt}
-            label={`board:${board.id}`}
-            fallback={<Unreachable board={board} onRetry={retry} />}
+            notice={
+              <div className="flex flex-col gap-3">
+                <Title board={board} sub={board.note} />
+                <FactoryPasswordNotice onChangePassword={onChangePassword} />
+              </div>
+            }
           >
-            <Suspense fallback={<Reaching board={board} />}>
-              <BoardBody board={board} range={range} onOpen={onOpen} />
-            </Suspense>
-          </ErrorBoundary>
+            <ErrorBoundary
+              label={`board:${board.id}`}
+              fallback={<Unreachable board={board} onRetry={retry} />}
+            >
+              <Suspense fallback={<Reaching board={board} />}>
+                <BoardBody board={board} range={range} onOpen={onOpen} />
+              </Suspense>
+            </ErrorBoundary>
+          </FactoryPasswordCheck>
         </BoardScope>
       </CardContent>
     </Card>
@@ -125,7 +138,7 @@ function Unreachable({
   );
 }
 
-function BoardBody({ board, range, onOpen }: Props) {
+function BoardBody({ board, range, onOpen }: Omit<Props, "onChangePassword">) {
   const {
     t,
     i18n: { language },
@@ -134,11 +147,7 @@ function BoardBody({ board, range, onOpen }: Props) {
   // Suspense queries: these three decide whether the card can render at all.
   const { data: about } = useAboutTabData();
   // node_info, not type=power. The board's own Nodes page derives power from
-  // `power_on_time !== null` and nothing reads `type=power` at all -- whose
-  // declared shape is also wrong (the daemon wraps the result in an array),
-  // which is invisible precisely because it has no consumer. Following the
-  // page that works is better than being the first caller of a hook nobody
-  // has exercised.
+  // `power_on_time !== null` and nothing reads `type=power` at all.
   const { data: nodes } = useNodesTabData();
   // The rest are allowed to be missing -- an older daemon simply does not
   // serve them, and a card that refuses to draw because one panel is absent
