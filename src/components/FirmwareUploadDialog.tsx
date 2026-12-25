@@ -1,5 +1,7 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import { AlertTriangle } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import ConfirmationModal from "@/components/ConfirmationModal";
@@ -57,7 +59,11 @@ export default function FirmwareUploadDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const formRef = useRef<HTMLFormElement>(null);
+  const [selection, setSelection] = useState<{
+    file: File;
+    checksum?: string | null;
+  }>();
+  const { file, checksum } = selection ?? {};
   const [confirmFlashModal, setConfirmFlashModal] = useState(false);
   // Set by "Install directly instead": the card test said there was one and
   // the daemon says there is not.
@@ -80,38 +86,52 @@ export default function FirmwareUploadDialog({
   // old behaviour stands, and the refusal, if it comes, offers the way out.
   const park = !forceDirect && card.data !== false;
   const noCardRefusal = isNoCardRefusal(firmwareError);
+  const canUpload = open && !busy && !card.isPending && !!checksum;
+
+  useEffect(() => {
+    if (!file) return;
+
+    const controller = new AbortController();
+    const hash = sha256.create();
+    const updateChecksum = (value: string | null) => {
+      if (controller.signal.aborted) return;
+      setSelection((current) =>
+        current?.file === file ? { file, checksum: value } : current
+      );
+    };
+
+    void file
+      .stream()
+      .pipeTo(
+        new WritableStream<Uint8Array>({
+          write(chunk) {
+            hash.update(chunk);
+          },
+        }),
+        { signal: controller.signal }
+      )
+      .then(() => updateChecksum(bytesToHex(hash.digest())))
+      .catch(() => updateChecksum(null));
+
+    return () => controller.abort();
+  }, [file]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setConfirmFlashModal(true);
+    if (canUpload) setConfirmFlashModal(true);
   };
 
   const handleUpload = () => {
-    if (formRef.current) {
-      setConfirmFlashModal(false);
-
-      const form = formRef.current;
-      const file = (form.elements.namedItem("file") as HTMLInputElement)
-        .files?.[0];
-      // The same trap as the node form had: `file-url` has not been a field
-      // here for several releases, and `.value` on the null it returns threw
-      // before anything was uploaded. This form takes a local file only, so
-      // there is no URL to read.
-      const url = undefined;
-      const sha256 = (form.elements.namedItem("sha256") as HTMLInputElement)
-        .value;
-
-      // Parked, not installed, where there is a card. The upload used to BE
-      // the install, which made this form a second way to install that
-      // bypassed the list -- someone could upload one image and install
-      // another with the page never showing which. Now it lands on the SD
-      // card and appears in the list like every other candidate. With no card
-      // the daemon refuses to park, so the image is installed directly.
-      handleFirmwareUpload({ file, url, sha256, park });
-    }
+    if (!canUpload || !file || !checksum) return;
+    setConfirmFlashModal(false);
+    handleFirmwareUpload({ file, sha256: checksum, park });
   };
 
   const close = (next: boolean) => {
+    if (!next) {
+      setSelection(undefined);
+      setConfirmFlashModal(false);
+    }
     // While the board is busy, closing only hides this view: the page shows
     // the progress, and an error that arrives later is shown there too, so
     // neither is cleared here.
@@ -148,23 +168,39 @@ export default function FirmwareUploadDialog({
                   : t("firmwareUpgrade.directModalDescription")}
             </DialogDescription>
           </DialogHeader>
-          <form ref={formRef} onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit}>
             <FieldGroup>
               <TextField
                 type="file"
                 name="file"
                 label={t("firmwareUpgrade.fileInput")}
                 accept=".tpu,.tpu.xz,application/octet-stream"
+                disabled={busy}
+                onChange={(e) => {
+                  const nextFile = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  setConfirmFlashModal(false);
+                  setSelection(nextFile ? { file: nextFile } : undefined);
+                }}
               />
-              <TextField
-                type="text"
-                name="sha256"
-                label={t("firmwareUpgrade.shaInput")}
-              />
+              {file && (
+                <div className="text-sm" role="status">
+                  {checksum ? (
+                    <>
+                      <div className="font-semibold">SHA-256</div>
+                      <code className="break-all">{checksum}</code>
+                    </>
+                  ) : checksum === null ? (
+                    t("firmwareUpgrade.checksumFailed")
+                  ) : (
+                    t("firmwareUpgrade.checksumPending")
+                  )}
+                </div>
+              )}
               <div>
                 <LoadingButton
                   type="submit"
-                  disabled={busy || card.isPending}
+                  disabled={!canUpload}
                   isLoading={
                     firmwareUpdateMutation.isPending ||
                     (isFlashing && flashType === "firmware")
@@ -194,7 +230,7 @@ export default function FirmwareUploadDialog({
                   <AlertTitle>{t("firmwareUpgrade.uploadFailed")}</AlertTitle>
                   <AlertDescription className="flex flex-col items-start gap-2">
                     <p>{firmwareError}</p>
-                    {noCardRefusal && park && (
+                    {noCardRefusal && park && canUpload && (
                       <Button
                         type="button"
                         variant="outline"

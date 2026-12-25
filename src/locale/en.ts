@@ -670,8 +670,9 @@ const translations = {
       "The rollback volume is not mounted, so its version cannot be read from a running system. The volume and its size are everything the board reports about it.",
     slotPromotionNote:
       "Promotion is the verdict the board's own health gate reached the last time it booted. A board that failed its checks and put itself back on the previous firmware says so here and nowhere else.",
-    fileInput: ".tpu file (remote or local):",
-    shaInput: "SHA-256 (optional):",
+    fileInput: ".tpu or .tpu.xz file",
+    checksumPending: "Calculating SHA-256…",
+    checksumFailed: "Could not calculate SHA-256. Select the file again.",
     ariaProgress: "Firmware upgrade progress",
     uploading: "Uploading BMC firmware...",
     writing: "Writing firmware to BMC...",
