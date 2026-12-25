@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v4.12.0] — 2026-12-25
+
 ### Added
 
 - The certificate card on the Security page links to the guide on using your
