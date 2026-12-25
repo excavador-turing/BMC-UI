@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- An "SSH keys" card on the Security page. It lists the keys that may log in as
+  `root` over SSH, and adds and removes them. It needs bmcd v2.56.0 or newer.
+  On an older one the card says that the firmware is too old.
+
 ## [v4.12.0] — 2026-12-25
 
 ### Added

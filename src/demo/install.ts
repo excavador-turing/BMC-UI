@@ -357,6 +357,8 @@ export const demoAdapter: AxiosAdapter = (config) => {
     "/bmc/network/switch/presets": "switch_presets",
     "/bmc/tls/certificate": "tls_certificate",
     "/bmc/access": "access",
+    // Written, not captured: a real board's keys name its owners.
+    "/bmc/access/ssh-keys": "ssh_keys",
     "/bmc/network/address/limits": "address_limits",
     "/bmc/network/address": "address",
   };

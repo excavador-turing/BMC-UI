@@ -64,7 +64,7 @@ ROUTES = [
 
 
 # Typed boxes expected in one run. See the docstring before lowering it.
-MIN_INPUTS = 44
+MIN_INPUTS = 45
 
 # What to open, per route, to reach boxes that are not on the page at first.
 # Each step is (name, actions); an action is ("click", testid), ("css", selector),
@@ -98,6 +98,7 @@ STEPS: dict[str, list[tuple[str, list[tuple[str, str]]]]] = {
     ],
     "security": [
         ("certificate sheet", [("click", "certificate-install")]),
+        ("SSH key sheet", [("click", "ssh-key-add")]),
     ],
     "firmware-upgrade": [
         ("upload dialog", [("click", "firmware-upload")]),
@@ -259,6 +260,8 @@ POINT = """
   else el = [...document.querySelectorAll('[role="option"]')]
     .find((o) => new RegExp(key, 'i').test(o.textContent || ''));
   if (!el) return null;
+  // A mouse event below the window hits nothing: a person scrolls first.
+  el.scrollIntoView({ block: 'nearest' });
   const r = el.getBoundingClientRect();
   if (r.width === 0 || r.height === 0) return null;
   return { x: r.x + r.width / 2, y: r.y + r.height / 2 };

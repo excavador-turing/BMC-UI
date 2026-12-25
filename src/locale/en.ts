@@ -124,6 +124,47 @@ const translations = {
     cannotRemoveFromHere:
       "You are authenticated by this CA, so removing it here would end your own session. Do it from the board's own interface with a password.",
   },
+  sshKeys: {
+    title: "SSH keys",
+    intro:
+      "A key in this list logs in as root over SSH, with full control of the board.",
+    tooOld:
+      "This board's firmware is too old to manage SSH keys here. Update the firmware.",
+    noKeys: "No keys.",
+    noComment: "No comment",
+    bits: "{{bits}} bit",
+    options: "options",
+    optionsNote:
+      "The line starts with options, such as from= or command=, that can limit this key.",
+    certAuthority: "cert-authority",
+    certAuthorityNote:
+      "This key does not log in itself. Every certificate it signed can.",
+    unreadable:
+      "Lines of the keys file that the board cannot read: {{count}} (line numbers: {{numbers}}). They were written by hand and are kept as they are.",
+    listFailed: "The keys could not be read",
+    add: "Add a key",
+    addTitle: "Add an SSH key",
+    field: "Public key (one line from a .pub file)",
+    chooseFile: "Choose a .pub file",
+    submit: "Add key",
+    emptyInput: "Paste a public key, or choose a .pub file.",
+    multiline: "This is more than one line. Add one key at a time.",
+    privateKey:
+      "That was a private key. It was not sent, and the field was cleared. Use the .pub file.",
+    fileFailed: "The file could not be read.",
+    added: "Key added.",
+    already: "That key was there already.",
+    addFailed: "Adding the key: the board reported a problem",
+    remove: "Remove",
+    removeNamed: "Remove the key {{name}}",
+    removeTitle: "Remove this key?",
+    lastKey:
+      "This is the last key. After this, login over SSH needs the password.",
+    lastReadableKey:
+      "This is the last key the board can read. Unless one of the unreadable lines holds a key that works, login over SSH then needs the password.",
+    removed: "Key removed.",
+    removeFailed: "Removing the key: the board reported a problem",
+  },
   // The Dashboard (Overview) page.
   dashboard: {
     unnamed: "No name",

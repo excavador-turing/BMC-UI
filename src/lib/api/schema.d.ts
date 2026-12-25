@@ -11,13 +11,13 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
+    get?: never;
+    put?: never;
     /**
      * Write an image to a node (opt=set&type=flash)
-     * @description Starts writing an image to a compute module and answers `{"handle": N}`; progress is `GET /api/bmc?opt=get&type=flash`. The image comes from one of: `sdcard` (a file on the microSD card), `local` (an absolute path on the BMC), an `http…` `file` (the BMC downloads it), or an upload to `/api/bmc/upload/{handle}` with `length`. `type=firmware` takes the same image parameters. A refusal is `{"response":[{"result":"…"}]}` with status 400 (bad or conflicting parameter) or 411 (an upload without `length`).
+     * @description Starts writing an image to a compute module and answers `{"handle": N}`; progress is `GET /api/bmc?opt=get&type=flash`. The image comes from one of: `sdcard` (a file on the microSD card), `local` (an absolute path on the BMC), an `http…` `file` (the BMC downloads it), or an upload to `/api/bmc/upload/{handle}` with `length`. `type=firmware` takes the same image parameters, plus `park` and `force` (see those parameters: `0` and `false` are false). A refusal is `{"response":[{"result":"…"}]}` with status 400 (bad or conflicting parameter), 411 (an upload without `length`) or 507 (`type=firmware` without `park`: no room to stage the image).
      */
-    get: operations["legacyFlashNode"];
-    put?: never;
-    post?: never;
+    post: operations["legacyFlashNode"];
     delete?: never;
     options?: never;
     head?: never;
@@ -53,7 +53,7 @@ export interface paths {
     };
     /**
      * Who may reach this board, and how you reached it
-     * @description The local account the password belongs to, the trust anchor for proxied identity if one is in effect, the header an identity is read from, and how THIS request was authenticated. `client_ca_pinned_in_config` means config.yaml chose it and the daemon will not overwrite that choice. Also `factory_password`: true while the board is still on `root` / `turing`, which is when this endpoint and the password change are the only two that answer.
+     * @description The local account the password belongs to, the trust anchor for proxied identity if one is in effect, the header an identity is read from, and how THIS request was authenticated. `client_ca_pinned_in_config` means config.yaml chose it and the daemon will not overwrite that choice. Also `factory_password`: true while the board is still on `root` / `turing`, which is when `/api/bmc/authenticate`, `/api/bmc/logout`, this endpoint, `/api/bmc/access/password`, `GET /api/bmc/storage` and `POST /api/bmc/storage/repair` are the only calls that answer.
      */
     get: operations["getAccess"];
     put?: never;
@@ -99,9 +99,54 @@ export interface paths {
     put?: never;
     /**
      * Change a local account's password
-     * @description The CURRENT password is required, including from an operator a proxy vouched for: a certificate proves the gateway trusts you, not that you hold this board's console. At least 12 characters, counted as characters rather than bytes. Existing sessions keep working -- a token outlives the password it was minted from.
+     * @description The CURRENT password is required, including from an operator a proxy vouched for: a certificate proves the gateway trusts you, not that you hold this board's console. At least 12 characters, counted as characters rather than bytes. A successful change ends EVERY session, the caller's included: the next request needs the new password, on `POST /api/bmc/authenticate`.
      */
     post: operations["setPassword"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/bmc/access/ssh-keys": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The SSH keys root trusts
+     * @description What is in `/root/.ssh/authorized_keys`, one entry per key line. Lines that are neither blank, a comment nor a readable key are given by number, and are never changed. Refused while the board is on its factory password, as are the two writes. 409 when the file or its directory is a symbolic link.
+     */
+    get: operations["getSshKeys"];
+    put?: never;
+    /**
+     * Add an SSH public key for root
+     * @description One public key line, without options: ssh-ed25519, ssh-rsa (2048 to 16384 bits), ecdsa-sha2-nistp256, sk-ssh-ed25519@openssh.com or sk-ecdsa-sha2-nistp256@openssh.com. A private key, a certificate, DSA and a second line are refused with 400. The comment is at most 256 bytes, the request at most 16 KiB, the file at most 64 keys (409). Adding a key that is there already changes nothing and answers 200. If it is there only in a line with options (`cert-authority` included), the answer is 409 and nothing changes. 507 when the storage is full.
+     */
+    post: operations["addSshKey"];
+    /**
+     * Remove an SSH key by its fingerprint
+     * @description Takes away every line holding that key and nothing else. The last key may be removed. 404 when no line has the fingerprint. 507 when the storage is full and nothing changed; 500 when it could not be made sure that the removal survives a power cut.
+     */
+    delete: operations["removeSshKey"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/bmc/backup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Download a backup of the board's configuration */
+    post: operations["postBackup"];
     delete?: never;
     options?: never;
     head?: never;
@@ -260,6 +305,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/bmc/firmware/unstage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel a staged update: the next boot starts the running firmware
+     * @description Legacy form: `GET /api/bmc?opt=set&type=firmware_unstage` with the same parameters in the query string. That form answers `{"response":[{"result":…}]}` and puts a refusal's message in `result`; this path answers the bare result and a refusal as `application/problem+json`.
+     */
+    post: operations["postFirmwareUnstage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/bmc/health": {
     parameters: {
       query?: never;
@@ -318,6 +383,26 @@ export interface paths {
     get: operations["getInfo"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/bmc/logout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke the bearer token this request carries
+     * @description The `Bearer` scheme is matched case-insensitively. Other sessions are not touched; a password change ends all of them, the caller's included.
+     */
+    post: operations["postLogout"];
     delete?: never;
     options?: never;
     head?: never;
@@ -676,7 +761,7 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Reboot the BMC; the compute modules keep running
+     * Reboot the BMC; on a v2.5 board the compute modules keep running, on a v2.4 board they are power-cycled
      * @description Legacy form: `GET /api/bmc?opt=set&type=reboot` with the same parameters in the query string. That form answers `{"response":[{"result":…}]}` and puts a refusal's message in `result`; this path answers the bare result and a refusal as `application/problem+json`.
      */
     post: operations["postReboot"];
@@ -884,6 +969,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/bmc/upload/{handle}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel the transfer in progress */
+    post: operations["postUploadCancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/bmc/usb": {
     parameters: {
       query?: never;
@@ -948,6 +1050,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/bmc/usb/node1": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Route node 1's USB to the alternative port
+     * @description Legacy form: `GET /api/bmc?opt=set&type=usb_node1` with the same parameters in the query string. That form answers `{"response":[{"result":…}]}` and puts a refusal's message in `result`; this path answers the bare result and a refusal as `application/problem+json`.
+     */
+    post: operations["postUsbNode1"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -997,16 +1119,18 @@ export interface components {
         scheme: "mtls" | "token" | "basic" | "loopback" | "none";
       };
       /** @description Null when this board trusts no proxy. */
-      client_ca?: {
+      client_ca: {
         /** @description Certificates in the bundle; all are trusted. */
-        count?: number;
+        count: number;
         /** @description SHA-256 over the DER, colon-separated. */
-        fingerprint?: string;
-        issuer?: string;
-        not_after?: string;
-        subject?: string;
+        fingerprint: string;
+        issuer: string;
+        not_after: string;
+        subject: string;
       } | null;
       client_ca_pinned_in_config: boolean;
+      /** @description True while the board is still on root / turing. `/api/bmc/authenticate`, `/api/bmc/logout`, `/api/bmc/access`, `/api/bmc/access/password`, `GET /api/bmc/storage` and `POST /api/bmc/storage/repair` are then the only calls that answer. */
+      factory_password: boolean;
       identity_header: {
         name: string;
         /** @enum {string} */
@@ -1232,6 +1356,24 @@ export interface components {
        */
       update_staged?: boolean | null;
     };
+    /**
+     * @description `FirmwareSource` in the OpenAPI document. The chrony source is `NtpSource`;
+     *     both used to be named `Source`, and the document kept only one of them.
+     */
+    FirmwareSource: {
+      /** @default true */
+      enabled: boolean;
+      /**
+       * @description Stable identifier, used by the install call. Not the label: renaming a
+       *     source in the interface must not change what an install refers to.
+       */
+      id: string;
+      kind: components["schemas"]["SourceKind"];
+      /** @description What a human calls it. */
+      label: string;
+      /** @description `owner/repo` for github, a URL prefix for http, a path for local. */
+      location: string;
+    };
     /** @description The board's own condition. */
     Health: {
       clock: components["schemas"]["Clock"];
@@ -1410,7 +1552,52 @@ export interface components {
        * @description Every source chrony knows about and what it thinks of each -- the
        *     answer to "why is it not synchronised", which `clock` alone is not.
        */
-      sources: components["schemas"]["Source"][];
+      sources: components["schemas"]["NtpSource"][];
+    };
+    /**
+     * @description One source as chrony sees it, from `chronyc -c sources`.
+     *
+     *     This exists because "not synchronised" on its own sent a user to Discord
+     *     on 2026-09-21 with nothing to act on. chrony always knows *why* -- the
+     *     server never answered, or answered and was refused for reporting itself
+     *     unsynchronised -- and every field here is chrony's own column, never a
+     *     guess about it.
+     *     `NtpSource` in the OpenAPI document, so it is not the firmware `Source`.
+     */
+    NtpSource: {
+      /** @description Whether it is one of the servers configured through this daemon. */
+      configured: boolean;
+      /** @description `server`, `pool` (a member of one) or `peer`. */
+      kind: string;
+      /**
+       * Format: uint64
+       * @description Seconds since the last answer, or `None` if there never was one.
+       */
+      last_rx_seconds?: number | null;
+      /** @description The address or name chrony uses for it. */
+      name: string;
+      /**
+       * Format: double
+       * @description The last measured offset of this source, in seconds.
+       */
+      offset_seconds: number;
+      /**
+       * Format: int64
+       * @description Seconds between polls, as 2^n.
+       */
+      poll_seconds: number;
+      /**
+       * Format: uint8
+       * @description How many of the last eight polls were answered.
+       */
+      reach: number;
+      /**
+       * @description `selected`, `combined`, `excluded`, `unreachable`, `falseticker`,
+       *     `too_variable` -- chrony's own states, in words.
+       */
+      state: string;
+      /** Format: uint8 */
+      stratum: number;
     };
     /**
      * @description One port's membership.
@@ -1465,7 +1652,7 @@ export interface components {
     PromotionHistory: {
       /**
        * Format: uint64
-       * @description Boots that ran the gate at all: one per "tentative boot" line.
+       * @description Boots that ran the gate at all: one per "tentative boot; checking" line.
        */
       attempts: number;
       /**
@@ -1580,20 +1767,6 @@ export interface components {
        */
       volume_id: number;
     };
-    Source: {
-      /** @default true */
-      enabled: boolean;
-      /**
-       * @description Stable identifier, used by the install call. Not the label: renaming a
-       *     source in the interface must not change what an install refers to.
-       */
-      id: string;
-      kind: components["schemas"]["SourceKind"];
-      /** @description What a human calls it. */
-      label: string;
-      /** @description `owner/repo` for github, a URL prefix for http, a path for local. */
-      location: string;
-    };
     SourceCatalog: {
       candidates: components["schemas"]["Candidate"][];
       /**
@@ -1611,7 +1784,24 @@ export interface components {
     /** @description Where a source's images come from. */
     SourceKind: "github" | "http" | "local";
     Sources: {
-      sources: components["schemas"]["Source"][];
+      sources: components["schemas"]["FirmwareSource"][];
+    };
+    SshKey: {
+      bits: number | null;
+      /** @description One option is `cert-authority`: what this key signed logs in. */
+      cert_authority: boolean;
+      comment: string;
+      /** @description As `ssh-keygen -lf` prints it. */
+      fingerprint: string;
+      /** @description The line starts with options such as `from=`. */
+      options: boolean;
+      type: string;
+    };
+    SshKeyAdded: {
+      added: boolean;
+      key: components["schemas"]["SshKey"];
+      /** @description Key lines in the file now. */
+      keys: number;
     };
     /**
      * @description What is waiting in the staging volume, according to whatever put it there.
@@ -1844,22 +2034,22 @@ export interface components {
     /** @description The certificate this listener serves. See GET /api/bmc/tls/certificate. */
     TlsCertificate: {
       /** @description Intermediates sent with the leaf. */
-      chain_length?: number;
+      chain_length: number;
       /** @description SHA-256 over the DER, colon-separated. */
-      fingerprint?: string;
-      issuer?: string;
+      fingerprint: string;
+      issuer: string;
       /** @description ecdsa-p384, rsa-2048, ed25519. Null when it cannot be described. */
-      key?: string | null;
+      key: string | null;
       /** @description Every name and address the certificate asserts. */
-      names?: string[];
-      not_after?: string;
-      not_before?: string;
+      names: string[];
+      not_after: string;
+      not_before: string;
       /**
        * @description Whether the board issued it. The board renews only its own.
        * @enum {string}
        */
-      source?: "self-signed" | "installed";
-      subject?: string;
+      source: "self-signed" | "installed";
+      subject: string;
     };
     /** @description One trip point: a temperature and what crossing it means. */
     Trip: {
@@ -1947,6 +2137,10 @@ export interface operations {
         sha256?: string;
         /** @description Skip verifying the written image. Skipped when present with an empty value or `1`, `true`, `yes`, `on` (any case); verified when absent or `0`, `false`, `no`, `off`. Any other value is 400 `Invalid `skip_crc` value`. */
         skip_crc?: string;
+        /** @description On `type=firmware`, when the image is installed rather than parked: cancels a staged update and then stages this one. Absent, `0`, `false`, `no` and `off` leave a staged update as a 409. A bare key, an empty value, `1`, `true`, `yes` and `on` cancel it. Anything else is refused. */
+        force?: string;
+        /** @description On `type=firmware`, writes the image to the card and does not stage it. Absent, `0`, `false`, `no` and `off` install it. A bare key, an empty value, `1`, `true`, `yes` and `on` park it. Anything else is refused. */
+        park?: string;
       };
       header?: never;
       path?: never;
@@ -1970,8 +2164,22 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description `Sec-Fetch-Site` is `cross-site` or `same-site`. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description An upload without `length`. */
       411: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A firmware image to install has nowhere to be staged: not enough space, or not enough memory to hold it in the RAM disk. Nothing was received and a staged update is kept. Restart the BMC or insert an SD card. */
+      507: {
         headers: {
           [name: string]: unknown;
         };
@@ -2042,13 +2250,17 @@ export interface operations {
           "application/json": components["schemas"]["AccessState"];
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2083,13 +2295,17 @@ export interface operations {
           };
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2110,13 +2326,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2154,8 +2374,182 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
+      };
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  getSshKeys: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The keys. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            keys: components["schemas"]["SshKey"][];
+            /** @description Line numbers; the first line is 1. */
+            unreadable_lines: number[];
+          };
+        };
+      };
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  addSshKey: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @description As in a .pub file. */
+          key: string;
+        };
+      };
+    };
+    responses: {
+      /** @description The key was there already. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SshKeyAdded"];
+        };
+      };
+      /** @description Added. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SshKeyAdded"];
+        };
+      };
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  removeSshKey: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          fingerprint: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Removed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Key lines left. */
+            keys: number;
+            /** @description Lines taken away. */
+            removed: number;
+          };
+        };
+      };
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  postBackup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description A gzip'd tar of the overlay, streamed. Left out: `etc/shadow`, `etc/shadow-`, `etc/gshadow*`, every `.pem` or `*key*` under `etc/ssl`, the SSH host keys (`etc/ssh/ssh_host_*` and everything under `etc/dropbear/`). A restore writes only what the archive holds, so the board it goes back onto keeps its current host keys, TLS keys and account hashes. Symlinks are stored as links and overlay whiteouts are kept. A failure part-way aborts the response, so the download fails rather than ending short. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/gzip": string;
+        };
+      };
+      /** @description `Sec-Fetch-Site` is `cross-site` or `same-site`. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description A refusal, RFC 9457. */
       default: {
@@ -2351,7 +2745,7 @@ export interface operations {
   getFirmwareAvailable: {
     parameters: {
       query?: {
-        /** @description `1` starts a re-poll of every source behind the answer; the answer itself is what was cached */
+        /** @description starts a re-poll behind the cached answer. Absent, `0`, `false`, `no` and `off` do not. A bare key, an empty value, `1`, `true`, `yes` and `on` do. Anything else is refused */
         refresh?: string;
       };
       header?: never;
@@ -2434,9 +2828,9 @@ export interface operations {
     requestBody?: {
       content: {
         "application/json": {
-          /** @description `1` for a version that is not newer than the running one */
+          /** @description installs a version that is not newer. Absent, `0`, `false`, `no` and `off` refuse it. A bare key, an empty value, `1`, `true`, `yes` and `on` allow it. Anything else is refused */
           allow_downgrade?: string;
-          /** @description `1` replaces an image that is already staged */
+          /** @description cancels a staged update and then stages this one. Absent, `0`, `false`, `no` and `off` leave a staged update as a 409. A bare key, an empty value, `1`, `true`, `yes` and `on` cancel it. Anything else is refused */
           force?: string;
           /** @description a source id from GET /firmware/sources */
           source?: string;
@@ -2446,9 +2840,9 @@ export interface operations {
           [key: string]: unknown;
         };
         "application/x-www-form-urlencoded": {
-          /** @description `1` for a version that is not newer than the running one */
+          /** @description installs a version that is not newer. Absent, `0`, `false`, `no` and `off` refuse it. A bare key, an empty value, `1`, `true`, `yes` and `on` allow it. Anything else is refused */
           allow_downgrade?: string;
-          /** @description `1` replaces an image that is already staged */
+          /** @description cancels a staged update and then stages this one. Absent, `0`, `false`, `no` and `off` leave a staged update as a 409. A bare key, an empty value, `1`, `true`, `yes` and `on` cancel it. Anything else is refused */
           force?: string;
           /** @description a source id from GET /firmware/sources */
           source?: string;
@@ -2599,6 +2993,61 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description A refusal, RFC 9457. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  postFirmwareUnstage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Parameters may also be given in the query string; the query string wins on a clash. */
+    requestBody?: {
+      content: {
+        "application/json": {
+          [key: string]: unknown;
+        };
+        "application/x-www-form-urlencoded": {
+          [key: string]: unknown;
+        };
+      };
+    };
+    responses: {
+      /** @description Nothing is staged any more: the same document as `GET /firmware/slots`, with `update_staged` false. Cancelling when nothing is staged is not an error and answers the same. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FirmwareSlots"];
+        };
+      };
+      /** @description Done, with nothing to report. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Refused: an install is still writing (`an update is being staged`), or the new firmware is being checked on its first boot. Nothing was changed; try again when it has finished. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
       };
       /** @description A refusal, RFC 9457. */
       default: {
@@ -2771,6 +3220,47 @@ export interface operations {
       };
     };
   };
+  postLogout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The token is revoked. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The request carries no bearer token. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description `Sec-Fetch-Site` is `cross-site` or `same-site`. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A refusal, RFC 9457. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
   getNetwork: {
     parameters: {
       query?: never;
@@ -2825,13 +3315,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2876,13 +3370,17 @@ export interface operations {
           };
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2909,13 +3407,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2936,13 +3438,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2963,13 +3469,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -2994,13 +3504,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -3067,13 +3581,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -3119,13 +3637,17 @@ export interface operations {
           };
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -3158,16 +3680,24 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -3188,13 +3718,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -3215,13 +3749,17 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -3261,13 +3799,17 @@ export interface operations {
           };
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -3559,9 +4101,15 @@ export interface operations {
     requestBody?: {
       content: {
         "application/json": {
+          /** @description boot the recovery image. Absent, `0`, `false`, `no` and `off` reboot normally. A bare key, an empty value, `1`, `true`, `yes` and `on` select it. Anything else is refused */
+          fel?: string;
+        } & {
           [key: string]: unknown;
         };
         "application/x-www-form-urlencoded": {
+          /** @description boot the recovery image. Absent, `0`, `false`, `no` and `off` reboot normally. A bare key, an empty value, `1`, `true`, `yes` and `on` select it. Anything else is refused */
+          fel?: string;
+        } & {
           [key: string]: unknown;
         };
       };
@@ -3983,13 +4531,17 @@ export interface operations {
           "application/json": components["schemas"]["TlsCertificate"];
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -4021,13 +4573,17 @@ export interface operations {
           "application/json": components["schemas"]["TlsCertificate"];
         };
       };
-      /** @description A refusal, RFC 9457. */
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
       default: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/problem+json": components["schemas"]["Problem"];
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
         };
       };
     };
@@ -4049,6 +4605,46 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["TlsCertificate"];
         };
+      };
+      /** @description A refusal. The body is {"response":[{"result":"…"}]}. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            response?: {
+              result?: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  postUploadCancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        handle: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Every transfer in progress is cancelled. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description `Sec-Fetch-Site` is `cross-site` or `same-site`. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description A refusal, RFC 9457. */
       default: {
@@ -4219,6 +4815,58 @@ export interface operations {
           [key: string]: unknown;
         };
         "application/x-www-form-urlencoded": {
+          [key: string]: unknown;
+        };
+      };
+    };
+    responses: {
+      /** @description The result. Its shape is not described in this document. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Done, with nothing to report. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A refusal, RFC 9457. */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  postUsbNode1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Parameters may also be given in the query string; the query string wins on a clash. */
+    requestBody?: {
+      content: {
+        "application/json": {
+          /** @description routes node 1's USB to the alternative port. Absent, `0`, `false`, `no` and `off` do not. A bare key, an empty value, `1`, `true`, `yes` and `on` do. Anything else is refused */
+          alternative_port?: string;
+        } & {
+          [key: string]: unknown;
+        };
+        "application/x-www-form-urlencoded": {
+          /** @description routes node 1's USB to the alternative port. Absent, `0`, `false`, `no` and `off` do not. A bare key, an empty value, `1`, `true`, `yes` and `on` do. Anything else is refused */
+          alternative_port?: string;
+        } & {
           [key: string]: unknown;
         };
       };
