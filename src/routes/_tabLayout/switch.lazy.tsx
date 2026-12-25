@@ -28,7 +28,7 @@ export function Switch() {
           aria-label={t("switchConfig.title")}
           className="h-auto max-w-full flex-wrap justify-start gap-1"
         >
-          <TabsTrigger value="ports">{t("switchConfig.title")}</TabsTrigger>
+          <TabsTrigger value="ports">{t("metrics.portSettings")}</TabsTrigger>
           {diagnostics.map((view) => (
             <TabsTrigger key={view} value={view}>
               {t(`metrics.${view}`)}

@@ -282,6 +282,7 @@ const translations = {
     noAddress: "无地址",
   },
   metrics: {
+    portSettings: "端口 / VLAN",
     linkSpeedFor: "{{port}} 的链路速度",
     autoSpeed: "自动",
     traffic: "流量",

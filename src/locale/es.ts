@@ -290,6 +290,7 @@ const translations = {
     noAddress: "sin dirección",
   },
   metrics: {
+    portSettings: "Puertos / VLAN",
     linkSpeedFor: "Velocidad del enlace de {{port}}",
     autoSpeed: "Automática",
     traffic: "Tráfico",
