@@ -547,8 +547,13 @@ const translations = {
       "回滚卷未挂载，因此在运行中的系统上无法读取它的版本。卷名和大小是主板对它的全部报告。",
     slotPromotionNote:
       "提升是主板自身启动检查在上次启动时给出的结论。一块未通过检查并自行退回上一版固件的主板，只会在这里说明这一点。",
-    fileInput: ".tpu 文件（远程或本地）：",
-    shaInput: "SHA-256（可选）：",
+    fileInput: ".tpu 或 .tpu.xz 文件",
+    checksumPending: "正在计算 SHA-256…",
+    checksumFailed:
+      "无法计算 SHA-256。请填写预期的校验和，或将字段留空以继续。",
+    shaInput: "SHA-256（可选）",
+    checksumInvalid: "请输入由 64 个十六进制字符组成的 SHA-256 校验和。",
+    checksumMismatch: "输入的 SHA-256 校验和与所选文件不匹配。",
     ariaProgress: "固件升级进度",
     uploading: "正在上传 BMC 固件...",
     writing: "正在将固件写入 BMC...",

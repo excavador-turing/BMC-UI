@@ -566,7 +566,15 @@ const translations = {
       "Das Rollback-Volume ist nicht eingebunden, daher kann seine Version auf einem laufenden System nicht gelesen werden. Das Volume und seine Größe sind alles, was das Board darüber meldet.",
     slotPromotionNote:
       "Die Übernahme ist das Urteil der bordeigenen Startprüfung beim letzten Start. Ein Board, das seine Prüfungen nicht bestanden hat und auf die vorherige Firmware zurückgekehrt ist, sagt das hier und sonst nirgends.",
-    fileInput: ".tpu-Datei (Remote oder lokal):",
+    fileInput: ".tpu- oder .tpu.xz-Datei",
+    checksumPending: "SHA-256 wird berechnet …",
+    checksumFailed:
+      "SHA-256 konnte nicht berechnet werden. Gib die erwartete Prüfsumme ein oder lass das Feld leer, um ohne Prüfsumme fortzufahren.",
+    shaInput: "SHA-256 (optional)",
+    checksumInvalid:
+      "Gib eine SHA-256-Prüfsumme mit 64 Hexadezimalzeichen ein.",
+    checksumMismatch:
+      "Die eingegebene SHA-256-Prüfsumme stimmt nicht mit der ausgewählten Datei überein.",
     ariaProgress: "Fortschritt der Firmware-Aktualisierung",
     uploading: "BMC-Firmware wird hochgeladen...",
     writing: "Firmware wird auf das BMC geschrieben...",

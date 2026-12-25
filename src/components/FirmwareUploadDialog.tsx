@@ -1,5 +1,7 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import { AlertTriangle } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import ConfirmationModal from "@/components/ConfirmationModal";
@@ -57,7 +59,12 @@ export default function FirmwareUploadDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const formRef = useRef<HTMLFormElement>(null);
+  const [selection, setSelection] = useState<{
+    file: File;
+    checksum?: string | null;
+  }>();
+  const { file, checksum } = selection ?? {};
+  const [expectedChecksum, setExpectedChecksum] = useState<string>();
   const [confirmFlashModal, setConfirmFlashModal] = useState(false);
   // Set by "Install directly instead": the card test said there was one and
   // the daemon says there is not.
@@ -80,38 +87,67 @@ export default function FirmwareUploadDialog({
   // old behaviour stands, and the refusal, if it comes, offers the way out.
   const park = !forceDirect && card.data !== false;
   const noCardRefusal = isNoCardRefusal(firmwareError);
+  const enteredChecksum = expectedChecksum?.trim().toLowerCase() ?? "";
+  const checksumError = enteredChecksum
+    ? !/^[0-9a-f]{64}$/.test(enteredChecksum)
+      ? t("firmwareUpgrade.checksumInvalid")
+      : checksum && enteredChecksum !== checksum
+        ? t("firmwareUpgrade.checksumMismatch")
+        : undefined
+    : undefined;
+  const hashing = !!file && checksum === undefined;
+  const canUpload =
+    open && !!file && !busy && !card.isPending && !hashing && !checksumError;
+
+  useEffect(() => {
+    if (!file) return;
+
+    const controller = new AbortController();
+    const hash = sha256.create();
+    const updateChecksum = (value: string | null) => {
+      if (controller.signal.aborted) return;
+      setSelection((current) =>
+        current?.file === file ? { file, checksum: value } : current
+      );
+    };
+
+    void file
+      .stream()
+      .pipeTo(
+        new WritableStream<Uint8Array>({
+          write(chunk) {
+            hash.update(chunk);
+          },
+        }),
+        { signal: controller.signal }
+      )
+      .then(() => updateChecksum(bytesToHex(hash.digest())))
+      .catch(() => updateChecksum(null));
+
+    return () => controller.abort();
+  }, [file]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setConfirmFlashModal(true);
+    if (canUpload) setConfirmFlashModal(true);
   };
 
   const handleUpload = () => {
-    if (formRef.current) {
-      setConfirmFlashModal(false);
-
-      const form = formRef.current;
-      const file = (form.elements.namedItem("file") as HTMLInputElement)
-        .files?.[0];
-      // The same trap as the node form had: `file-url` has not been a field
-      // here for several releases, and `.value` on the null it returns threw
-      // before anything was uploaded. This form takes a local file only, so
-      // there is no URL to read.
-      const url = undefined;
-      const sha256 = (form.elements.namedItem("sha256") as HTMLInputElement)
-        .value;
-
-      // Parked, not installed, where there is a card. The upload used to BE
-      // the install, which made this form a second way to install that
-      // bypassed the list -- someone could upload one image and install
-      // another with the page never showing which. Now it lands on the SD
-      // card and appears in the list like every other candidate. With no card
-      // the daemon refuses to park, so the image is installed directly.
-      handleFirmwareUpload({ file, url, sha256, park });
-    }
+    if (!canUpload || !file) return;
+    setConfirmFlashModal(false);
+    handleFirmwareUpload({
+      file,
+      sha256: enteredChecksum || (checksum ?? undefined),
+      park,
+    });
   };
 
   const close = (next: boolean) => {
+    if (!next) {
+      setSelection(undefined);
+      setExpectedChecksum(undefined);
+      setConfirmFlashModal(false);
+    }
     // While the board is busy, closing only hides this view: the page shows
     // the progress, and an error that arrives later is shown there too, so
     // neither is cleared here.
@@ -148,23 +184,63 @@ export default function FirmwareUploadDialog({
                   : t("firmwareUpgrade.directModalDescription")}
             </DialogDescription>
           </DialogHeader>
-          <form ref={formRef} onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit}>
             <FieldGroup>
               <TextField
                 type="file"
                 name="file"
                 label={t("firmwareUpgrade.fileInput")}
                 accept=".tpu,.tpu.xz,application/octet-stream"
+                disabled={busy}
+                onChange={(e) => {
+                  const nextFile = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  setConfirmFlashModal(false);
+                  setSelection(nextFile ? { file: nextFile } : undefined);
+                }}
               />
               <TextField
                 type="text"
                 name="sha256"
                 label={t("firmwareUpgrade.shaInput")}
+                value={expectedChecksum ?? checksum ?? ""}
+                disabled={busy}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={!!checksumError}
+                aria-describedby={
+                  checksumError ? "firmware-checksum-error" : undefined
+                }
+                onChange={(e) => {
+                  setConfirmFlashModal(false);
+                  setExpectedChecksum(e.currentTarget.value);
+                }}
+                onBlur={() => {
+                  if (!enteredChecksum) setExpectedChecksum(undefined);
+                }}
               />
+              {(hashing || checksum === null) && (
+                <p className="text-sm" role="status">
+                  {t(
+                    hashing
+                      ? "firmwareUpgrade.checksumPending"
+                      : "firmwareUpgrade.checksumFailed"
+                  )}
+                </p>
+              )}
+              {checksumError && (
+                <p
+                  id="firmware-checksum-error"
+                  className="text-sm text-destructive"
+                  role="alert"
+                >
+                  {checksumError}
+                </p>
+              )}
               <div>
                 <LoadingButton
                   type="submit"
-                  disabled={busy || card.isPending}
+                  disabled={!canUpload}
                   isLoading={
                     firmwareUpdateMutation.isPending ||
                     (isFlashing && flashType === "firmware")
@@ -194,7 +270,7 @@ export default function FirmwareUploadDialog({
                   <AlertTitle>{t("firmwareUpgrade.uploadFailed")}</AlertTitle>
                   <AlertDescription className="flex flex-col items-start gap-2">
                     <p>{firmwareError}</p>
-                    {noCardRefusal && park && (
+                    {noCardRefusal && park && canUpload && (
                       <Button
                         type="button"
                         variant="outline"
