@@ -542,6 +542,11 @@ const translations = {
     ariaCopy: "{{value}} kopiëren",
     copied: "Gekopieerd",
   },
+  certificate: {
+    ownCaNote:
+      "Een browser die uw eigen certificaatautoriteit vertrouwt, heeft geen uitzondering nodig, en de seriële console werkt.",
+    ownCaGuide: "Zo doet u dat",
+  },
   ui: {
     aboutThis: "Over {{subject}}",
     readMore: "Meer lezen",

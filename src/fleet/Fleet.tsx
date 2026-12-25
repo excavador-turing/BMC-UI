@@ -189,6 +189,9 @@ export function Fleet() {
                 key={board.id}
                 board={board}
                 range={config.supportedBmcd}
+                onChangePassword={() => {
+                  go({ board: board.id, tab: "security" });
+                }}
                 onOpen={() => {
                   go({ board: board.id, tab: "" });
                 }}

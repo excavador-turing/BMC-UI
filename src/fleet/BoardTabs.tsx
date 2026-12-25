@@ -4,6 +4,10 @@ import { useTranslation } from "react-i18next";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type FleetBoard } from "@/fleet/config";
+import {
+  FactoryPasswordCheck,
+  FactoryPasswordNotice,
+} from "@/fleet/FactoryPassword";
 import { type FleetRoute } from "@/fleet/route";
 import { DEFAULT_TAB, findTab, FLEET_TABS } from "@/fleet/tabs";
 
@@ -51,27 +55,47 @@ export function BoardTabs({
         </TabsList>
       </Tabs>
 
-      {/* Per tab, not per board: a tab that throws should cost that tab, and
-          the board's other tabs stay reachable from the bar above. */}
-      <ErrorBoundary
-        key={`${board.id}:${active}`}
-        label={`fleet:${board.id}:${active}`}
-        fallback={
-          <p className="text-sm text-destructive">
-            {t("fleet.tabFailed", { name: board.name ?? board.id })}
-          </p>
+      {/* On a factory board only Security works: it holds the password form. */}
+      <FactoryPasswordCheck
+        keepChildren={tab.id === "security"}
+        notice={
+          <div className="mb-4">
+            <FactoryPasswordNotice
+              onChangePassword={
+                tab.id === "security"
+                  ? undefined
+                  : () => {
+                      go({ board: board.id, tab: "security" });
+                    }
+              }
+            />
+          </div>
         }
       >
-        <Suspense
+        {/* Per tab, not per board: a tab that throws should cost that tab, and
+            the board's other tabs stay reachable from the bar above. */}
+        <ErrorBoundary
+          key={`${board.id}:${active}`}
+          label={`fleet:${board.id}:${active}`}
           fallback={
-            <p className="text-sm text-muted-foreground">
-              {t("fleet.reachingNamed", { name: board.name ?? board.id })}
+            <p className="text-sm text-destructive">
+              {t("fleet.tabFailed", { name: board.name ?? board.id })}
             </p>
           }
         >
-          <tab.Component preselected={tab.takesNode ? route.node : undefined} />
-        </Suspense>
-      </ErrorBoundary>
+          <Suspense
+            fallback={
+              <p className="text-sm text-muted-foreground">
+                {t("fleet.reachingNamed", { name: board.name ?? board.id })}
+              </p>
+            }
+          >
+            <tab.Component
+              preselected={tab.takesNode ? route.node : undefined}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </FactoryPasswordCheck>
     </div>
   );
 }

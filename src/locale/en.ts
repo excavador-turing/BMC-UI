@@ -71,6 +71,9 @@ const translations = {
     resetFailed: "The certificate was not removed",
     noRestartNote:
       "A change takes effect on the next connection. The board is not restarted and open sessions are not dropped, including this one.",
+    ownCaNote:
+      "A browser that trusts your own certificate authority needs no exception, and the serial console works.",
+    ownCaGuide: "How to do it",
   },
   factoryPassword: {
     title: "This board is still using the password it shipped with",

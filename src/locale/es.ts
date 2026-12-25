@@ -559,6 +559,11 @@ const translations = {
     ariaCopy: "Copiar {{value}}",
     copied: "Copiado",
   },
+  certificate: {
+    ownCaNote:
+      "Un navegador que confía en su propia autoridad de certificación no necesita ninguna excepción, y la consola serie funciona.",
+    ownCaGuide: "Cómo hacerlo",
+  },
   ui: {
     aboutThis: "Acerca de {{subject}}",
     readMore: "Más información",
