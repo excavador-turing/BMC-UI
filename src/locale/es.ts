@@ -513,8 +513,15 @@ const translations = {
       "El volumen de reversión no está montado, por lo que su versión no puede leerse desde un sistema en ejecución. El volumen y su tamaño son todo lo que la placa informa sobre él.",
     slotPromotionNote:
       "La promoción es el veredicto de la propia comprobación de arranque de la placa la última vez que arrancó. Una placa que no superó sus comprobaciones y volvió al firmware anterior lo dice aquí y en ningún otro sitio.",
-    fileInput: "Archivo .tpu (remoto o local):",
-    shaInput: "SHA-256 (opcional):",
+    fileInput: "Archivo .tpu o .tpu.xz",
+    checksumPending: "Calculando SHA-256…",
+    checksumFailed:
+      "No se pudo calcular SHA-256. Introduce la suma esperada o deja el campo vacío para continuar sin ella.",
+    shaInput: "SHA-256 (opcional)",
+    checksumInvalid:
+      "Introduce una suma SHA-256 de 64 caracteres hexadecimales.",
+    checksumMismatch:
+      "La suma SHA-256 introducida no coincide con el archivo seleccionado.",
     ariaProgress: "Progreso de actualización de firmware",
     uploading: "Subiendo firmware BMC...",
     writing: "Escribiendo firmware en BMC...",

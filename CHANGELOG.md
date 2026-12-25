@@ -10,6 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Local firmware uploads calculate and fill in the SHA-256 checksum in the
+  browser. You can paste an expected checksum to verify the file before
+  uploading it. By BolverBlitz ([@BolverBlitz](https://github.com/BolverBlitz),
+  [#95](https://github.com/excavador-turing/BMC-UI/pull/95)). Thank you.
+
 ## [v4.13.0] — 2026-12-25
 
 ### Added

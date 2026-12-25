@@ -497,8 +497,15 @@ const translations = {
       "Het terugvalvolume is niet aangekoppeld, dus de versie ervan is op een draaiend systeem niet te lezen. Het volume en de grootte zijn alles wat het board erover meldt.",
     slotPromotionNote:
       "De promotie is het oordeel van de eigen startcontrole van het board bij de laatste start. Een board dat zijn controles niet doorstond en zichzelf terugzette op de vorige firmware, meldt dat hier en nergens anders.",
-    fileInput: ".tpu-bestand (extern of lokaal):",
-    shaInput: "SHA-256 (optioneel):",
+    fileInput: ".tpu- of .tpu.xz-bestand",
+    checksumPending: "SHA-256 wordt berekend…",
+    checksumFailed:
+      "SHA-256 kon niet worden berekend. Vul de verwachte controlesom in of laat het veld leeg om zonder door te gaan.",
+    shaInput: "SHA-256 (optioneel)",
+    checksumInvalid:
+      "Voer een SHA-256-controlesom van 64 hexadecimale tekens in.",
+    checksumMismatch:
+      "De ingevoerde SHA-256-controlesom komt niet overeen met het gekozen bestand.",
     ariaProgress: "Voortgang firmware-upgrade",
     uploading: "BMC-firmware uploaden...",
     writing: "Firmware schrijven naar BMC...",
