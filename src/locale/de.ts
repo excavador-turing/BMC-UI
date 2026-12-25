@@ -511,7 +511,12 @@ const translations = {
     fileInput: ".tpu- oder .tpu.xz-Datei",
     checksumPending: "SHA-256 wird berechnet …",
     checksumFailed:
-      "SHA-256 konnte nicht berechnet werden. Wähle die Datei erneut aus.",
+      "SHA-256 konnte nicht berechnet werden. Gib die erwartete Prüfsumme ein oder lass das Feld leer, um ohne Prüfsumme fortzufahren.",
+    shaInput: "SHA-256 (optional)",
+    checksumInvalid:
+      "Gib eine SHA-256-Prüfsumme mit 64 Hexadezimalzeichen ein.",
+    checksumMismatch:
+      "Die eingegebene SHA-256-Prüfsumme stimmt nicht mit der ausgewählten Datei überein.",
     ariaProgress: "Fortschritt der Firmware-Aktualisierung",
     uploading: "BMC-Firmware wird hochgeladen...",
     writing: "Firmware wird auf das BMC geschrieben...",

@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Local firmware uploads calculate and fill in the SHA-256 checksum in the
+  browser. You can paste an expected checksum to verify the file before
+  uploading it.
+
 ## [v4.11.0] — 2026-12-24
 
 ### Changed

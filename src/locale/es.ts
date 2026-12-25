@@ -516,7 +516,12 @@ const translations = {
     fileInput: "Archivo .tpu o .tpu.xz",
     checksumPending: "Calculando SHA-256…",
     checksumFailed:
-      "No se pudo calcular SHA-256. Selecciona el archivo de nuevo.",
+      "No se pudo calcular SHA-256. Introduce la suma esperada o deja el campo vacío para continuar sin ella.",
+    shaInput: "SHA-256 (opcional)",
+    checksumInvalid:
+      "Introduce una suma SHA-256 de 64 caracteres hexadecimales.",
+    checksumMismatch:
+      "La suma SHA-256 introducida no coincide con el archivo seleccionado.",
     ariaProgress: "Progreso de actualización de firmware",
     uploading: "Subiendo firmware BMC...",
     writing: "Escribiendo firmware en BMC...",

@@ -64,6 +64,7 @@ export default function FirmwareUploadDialog({
     checksum?: string | null;
   }>();
   const { file, checksum } = selection ?? {};
+  const [expectedChecksum, setExpectedChecksum] = useState<string>();
   const [confirmFlashModal, setConfirmFlashModal] = useState(false);
   // Set by "Install directly instead": the card test said there was one and
   // the daemon says there is not.
@@ -86,7 +87,17 @@ export default function FirmwareUploadDialog({
   // old behaviour stands, and the refusal, if it comes, offers the way out.
   const park = !forceDirect && card.data !== false;
   const noCardRefusal = isNoCardRefusal(firmwareError);
-  const canUpload = open && !busy && !card.isPending && !!checksum;
+  const enteredChecksum = expectedChecksum?.trim().toLowerCase();
+  const checksumError = enteredChecksum
+    ? !/^[0-9a-f]{64}$/.test(enteredChecksum)
+      ? t("firmwareUpgrade.checksumInvalid")
+      : checksum && enteredChecksum !== checksum
+        ? t("firmwareUpgrade.checksumMismatch")
+        : undefined
+    : undefined;
+  const hashing = !!file && checksum === undefined;
+  const canUpload =
+    open && !!file && !busy && !card.isPending && !hashing && !checksumError;
 
   useEffect(() => {
     if (!file) return;
@@ -122,14 +133,19 @@ export default function FirmwareUploadDialog({
   };
 
   const handleUpload = () => {
-    if (!canUpload || !file || !checksum) return;
+    if (!canUpload || !file) return;
     setConfirmFlashModal(false);
-    handleFirmwareUpload({ file, sha256: checksum, park });
+    handleFirmwareUpload({
+      file,
+      sha256: enteredChecksum || checksum || undefined,
+      park,
+    });
   };
 
   const close = (next: boolean) => {
     if (!next) {
       setSelection(undefined);
+      setExpectedChecksum(undefined);
       setConfirmFlashModal(false);
     }
     // While the board is busy, closing only hides this view: the page shows
@@ -183,19 +199,43 @@ export default function FirmwareUploadDialog({
                   setSelection(nextFile ? { file: nextFile } : undefined);
                 }}
               />
-              {file && (
-                <div className="text-sm" role="status">
-                  {checksum ? (
-                    <>
-                      <div className="font-semibold">SHA-256</div>
-                      <code className="break-all">{checksum}</code>
-                    </>
-                  ) : checksum === null ? (
-                    t("firmwareUpgrade.checksumFailed")
-                  ) : (
-                    t("firmwareUpgrade.checksumPending")
+              <TextField
+                type="text"
+                name="sha256"
+                label={t("firmwareUpgrade.shaInput")}
+                value={expectedChecksum ?? checksum ?? ""}
+                disabled={busy}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={!!checksumError}
+                aria-describedby={
+                  checksumError ? "firmware-checksum-error" : undefined
+                }
+                onChange={(e) => {
+                  setConfirmFlashModal(false);
+                  setExpectedChecksum(e.currentTarget.value);
+                }}
+                onBlur={() => {
+                  if (!enteredChecksum) setExpectedChecksum(undefined);
+                }}
+              />
+              {(hashing || checksum === null) && (
+                <p className="text-sm" role="status">
+                  {t(
+                    hashing
+                      ? "firmwareUpgrade.checksumPending"
+                      : "firmwareUpgrade.checksumFailed"
                   )}
-                </div>
+                </p>
+              )}
+              {checksumError && (
+                <p
+                  id="firmware-checksum-error"
+                  className="text-sm text-destructive"
+                  role="alert"
+                >
+                  {checksumError}
+                </p>
               )}
               <div>
                 <LoadingButton

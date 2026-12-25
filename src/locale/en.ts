@@ -672,7 +672,11 @@ const translations = {
       "Promotion is the verdict the board's own health gate reached the last time it booted. A board that failed its checks and put itself back on the previous firmware says so here and nowhere else.",
     fileInput: ".tpu or .tpu.xz file",
     checksumPending: "Calculating SHA-256…",
-    checksumFailed: "Could not calculate SHA-256. Select the file again.",
+    checksumFailed:
+      "Could not calculate SHA-256. Enter an expected checksum or leave the field blank to continue without one.",
+    shaInput: "SHA-256 (optional)",
+    checksumInvalid: "Enter a SHA-256 checksum with 64 hexadecimal characters.",
+    checksumMismatch: "The entered SHA-256 does not match the selected file.",
     ariaProgress: "Firmware upgrade progress",
     uploading: "Uploading BMC firmware...",
     writing: "Writing firmware to BMC...",

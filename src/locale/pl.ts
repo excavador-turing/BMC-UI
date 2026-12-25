@@ -511,7 +511,11 @@ const translations = {
       "Promocja to werdykt własnej kontroli rozruchowej płyty z ostatniego startu. Płyta, która nie przeszła kontroli i wróciła na poprzedni firmware, mówi o tym tutaj i nigdzie indziej.",
     fileInput: "Plik .tpu lub .tpu.xz",
     checksumPending: "Obliczanie SHA-256…",
-    checksumFailed: "Nie udało się obliczyć SHA-256. Wybierz plik ponownie.",
+    checksumFailed:
+      "Nie udało się obliczyć SHA-256. Wpisz oczekiwaną sumę kontrolną lub zostaw pole puste, aby kontynuować bez niej.",
+    shaInput: "SHA-256 (opcjonalnie)",
+    checksumInvalid: "Wpisz sumę SHA-256 złożoną z 64 znaków szesnastkowych.",
+    checksumMismatch: "Wpisana suma SHA-256 nie zgadza się z wybranym plikiem.",
     ariaProgress: "Postęp aktualizacji oprogramowania",
     uploading: "Przesyłanie oprogramowania BMC...",
     writing: "Zapisywanie oprogramowania do BMC...",
