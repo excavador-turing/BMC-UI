@@ -414,8 +414,6 @@ const translations = {
       "Learned unicast addresses. Entries may disappear after inactivity.",
     bond: "Uplink",
     independent: "Independent ports",
-    backup: "Active Backup",
-    activePort: "Active port",
     refresh: "Refresh",
     totals: "Totals",
     latest: "Latest",

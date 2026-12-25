@@ -31,8 +31,8 @@ export function portOrder(lag: boolean): string[] {
   return lag ? [...PHYSICAL_PORTS, BOND_PORT] : [...PHYSICAL_PORTS];
 }
 
-export function isLag(uplink: SecondUplink | undefined): boolean {
-  return uplink === "lag" || uplink === "active-backup";
+export function isLag(uplink: SecondUplink): boolean {
+  return uplink === "lag";
 }
 
 /** ge0 and ge1 under LACP: members of bond0, carrying no VLANs of their own. */
@@ -91,14 +91,10 @@ export function draftFrom(document: SwitchDocument): Draft {
  * Move the uplink VLANs onto bond0; ge0/ge1 become empty slaves. STP off,
  * because the board refuses LACP with spanning-tree redundancy.
  */
-export function withLag(
-  draft: Draft,
-  mode: "lag" | "active-backup" = "lag"
-): Draft {
-  if (isLag(draft.second_uplink)) return { ...draft, second_uplink: mode };
+export function withLag(draft: Draft): Draft {
   return {
     ...draft,
-    second_uplink: mode,
+    second_uplink: "lag",
     stp: false,
     ports: {
       ...draft.ports,
@@ -142,8 +138,8 @@ export function supportsLag(
   running: SwitchDocument | null | undefined,
   presets: readonly { document: SwitchDocument }[] | null | undefined
 ): boolean {
-  if (isLag(running?.second_uplink)) return true;
-  return (presets ?? []).some((p) => isLag(p.document.second_uplink));
+  if (running?.second_uplink === "lag") return true;
+  return (presets ?? []).some((p) => p.document.second_uplink === "lag");
 }
 
 /** A VLAN number as typed. `null` is "that is not a number". */

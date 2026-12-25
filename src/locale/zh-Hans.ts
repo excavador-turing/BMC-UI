@@ -318,8 +318,6 @@ const translations = {
     learned: "已学习的单播地址。条目可能在不活动后消失。",
     bond: "上行链路",
     independent: "独立端口",
-    backup: "Active Backup",
-    activePort: "活动端口",
     refresh: "刷新",
     totals: "总计",
     latest: "最近一次测量",

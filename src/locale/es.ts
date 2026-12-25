@@ -327,8 +327,6 @@ const translations = {
       "Direcciones unicast aprendidas. Las entradas pueden desaparecer tras un periodo de inactividad.",
     bond: "Uplink",
     independent: "Puertos independientes",
-    backup: "Active Backup",
-    activePort: "Puerto activo",
     refresh: "Actualizar",
     totals: "Totales",
     latest: "Última medición",

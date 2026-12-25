@@ -10,6 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **The Switch tab shows a minute of traffic per port**, error counters and
+  learned MAC addresses by VLAN. It also offers port speed settings and,
+  on supported firmware, a timed trial for per-port rate limits and
+  priorities.
+
 ## [v4.11.0] — 2026-12-24
 
 ### Changed

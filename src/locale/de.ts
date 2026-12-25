@@ -324,8 +324,6 @@ const translations = {
       "Gelernte Unicast-Adressen. Einträge können nach Inaktivität verschwinden.",
     bond: "Uplink",
     independent: "Einzelports",
-    backup: "Active Backup",
-    activePort: "Aktiver Port",
     refresh: "Aktualisieren",
     totals: "Gesamt",
     latest: "Letzte Messung",

@@ -315,8 +315,6 @@ const translations = {
       "Geleerde unicast-adressen. Vermeldingen kunnen na inactiviteit verdwijnen.",
     bond: "Uplink",
     independent: "Onafhankelijke poorten",
-    backup: "Active Backup",
-    activePort: "Actieve poort",
     refresh: "Vernieuwen",
     totals: "Totalen",
     latest: "Laatste meting",

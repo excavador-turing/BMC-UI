@@ -137,13 +137,12 @@ test("a half-typed VLAN on bond0 is flagged and blocks the document", () => {
   assert.equal(documentFrom(draft), null);
 });
 
-test("active backup moves uplink VLANs to bond0 and preserves PHY settings", () => {
-  const links = { ge0: 100, ge1: 1000 };
+test("LACP preserves matching PHY settings on both uplinks", () => {
+  const links = { ge0: 100, ge1: 100 };
   const draft = draftFrom({ ...trunk, link_speeds: links });
-  const result = documentFrom(withLag(draft, "active-backup"));
+  const result = documentFrom(withLag(draft));
   assert.deepEqual(result, {
     ...trunkLag,
-    second_uplink: "active-backup",
     link_speeds: links,
   });
   assert.deepEqual(documentFrom(draftFrom(result)), result);

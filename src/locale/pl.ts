@@ -324,8 +324,6 @@ const translations = {
       "Nauczone adresy unicast. Wpisy mogą zniknąć po okresie bezczynności.",
     bond: "Uplink",
     independent: "Niezależne porty",
-    backup: "Active Backup",
-    activePort: "Aktywny port",
     refresh: "Odśwież",
     totals: "Łącznie",
     latest: "Ostatni pomiar",
