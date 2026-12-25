@@ -87,7 +87,7 @@ export default function FirmwareUploadDialog({
   // old behaviour stands, and the refusal, if it comes, offers the way out.
   const park = !forceDirect && card.data !== false;
   const noCardRefusal = isNoCardRefusal(firmwareError);
-  const enteredChecksum = expectedChecksum?.trim().toLowerCase();
+  const enteredChecksum = expectedChecksum?.trim().toLowerCase() ?? "";
   const checksumError = enteredChecksum
     ? !/^[0-9a-f]{64}$/.test(enteredChecksum)
       ? t("firmwareUpgrade.checksumInvalid")
@@ -137,7 +137,7 @@ export default function FirmwareUploadDialog({
     setConfirmFlashModal(false);
     handleFirmwareUpload({
       file,
-      sha256: enteredChecksum || checksum || undefined,
+      sha256: enteredChecksum || (checksum ?? undefined),
       park,
     });
   };
