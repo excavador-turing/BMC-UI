@@ -10,6 +10,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The certificate card on the Security page links to the guide on using your
+  own certificate authority.
+
+### Fixed
+
+- The fleet page now says when a board still has its factory password, and
+  leads to the form that changes it. Before, it said the board did not answer
+  or a tab could not be shown.
+
+### Removed
+
+- An unused data hook for node power, with a wrong type.
+
 ## [v4.11.0] — 2026-12-24
 
 ### Changed

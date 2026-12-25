@@ -157,6 +157,18 @@ export default function CertificateCard() {
             : t("certificate.sourceSelfSigned")}
         </div>
 
+        <p className="text-sm">
+          {t("certificate.ownCaNote")}{" "}
+          <a
+            className="text-primary underline underline-offset-4"
+            href="https://turingpi.xyz/guides/your-own-certificate/"
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            {t("certificate.ownCaGuide")}
+          </a>
+        </p>
+
         <Sheet open={installing} onOpenChange={setInstalling}>
           <SheetContent className="w-full data-[side=right]:sm:max-w-xl">
             <SheetHeader>

@@ -537,6 +537,11 @@ const translations = {
     ariaCopy: "复制 {{value}}",
     copied: "已复制",
   },
+  certificate: {
+    ownCaNote:
+      "信任您自己的证书颁发机构的浏览器无需添加例外，串口控制台也能正常使用。",
+    ownCaGuide: "操作方法",
+  },
   ui: {
     aboutThis: "关于{{subject}}",
     readMore: "了解更多",

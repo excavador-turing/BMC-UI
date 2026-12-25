@@ -47,13 +47,6 @@ interface USBTabResponse {
   route: "Bmc" | "AlternativePort";
 }
 
-interface PowerTabResponse {
-  node1: "0" | "1";
-  node2: "0" | "1";
-  node3: "0" | "1";
-  node4: "0" | "1";
-}
-
 type AboutTabResponse = Schemas["About"];
 
 /**
@@ -333,17 +326,6 @@ export function useUSBTabData() {
     queryKey: ["usbTabData"],
     queryFn: async () => {
       return (await legacyGet<USBTabResponse[]>(api, "usb"))[0];
-    },
-  });
-}
-
-export function usePowerTabData() {
-  const api = useAxiosWithAuth();
-
-  return useSuspenseQuery({
-    queryKey: ["powerTabData"],
-    queryFn: async () => {
-      return legacyGet<PowerTabResponse>(api, "power");
     },
   });
 }

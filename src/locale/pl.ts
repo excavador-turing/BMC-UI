@@ -555,6 +555,11 @@ const translations = {
     ariaCopy: "Kopiuj {{value}}",
     copied: "Skopiowano",
   },
+  certificate: {
+    ownCaNote:
+      "Przeglądarka, która ufa Twojemu urzędowi certyfikacji, nie potrzebuje wyjątku, a konsola szeregowa działa.",
+    ownCaGuide: "Jak to zrobić",
+  },
   ui: {
     aboutThis: "O: {{subject}}",
     readMore: "Więcej",
