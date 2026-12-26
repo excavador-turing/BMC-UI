@@ -525,9 +525,13 @@ export function SwitchMetrics({
                 ? t("metrics.independent")
                 : data.bond.mode === "802.3ad"
                   ? "LACP"
-                  : data.bond.mode}
+                  : data.bond.mode === "active-backup"
+                    ? t("metrics.backup")
+                    : data.bond.mode}
             </b>{" "}
-            {data.bond.slaves.map(name).join(" + ")}
+            {data.bond.slaves.map(name).join(" + ")}{" "}
+            {data.bond.active &&
+              ` · ${t("metrics.activePort")} ${name(data.bond.active)}`}
           </span>
         )}
         {view === "traffic" && <DataFlow rows={rows} />}

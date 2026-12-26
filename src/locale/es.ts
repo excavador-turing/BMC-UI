@@ -327,6 +327,8 @@ const translations = {
       "Direcciones unicast aprendidas. Las entradas pueden desaparecer tras un periodo de inactividad.",
     bond: "Uplink",
     independent: "Puertos independientes",
+    backup: "Active Backup",
+    activePort: "Puerto activo",
     refresh: "Actualizar",
     totals: "Totales",
     latest: "Última medición",
@@ -379,17 +381,19 @@ const translations = {
     thisBoard: "esta placa",
     lacpUplink: "Uplink LACP",
     bondSlave: "esclavo del bond",
+    backupHint:
+      "Al arrancar se prefiere ge0. El switch reenvía por un solo puerto. Tras la conmutación, ge1 sigue activo hasta que falle su enlace.",
     bondSlaveHint:
-      "Con LACP, ge0 y ge1 no llevan VLANs propias; ponga las del uplink en bond0.",
+      "Asigne las VLAN del enlace a bond0. Sus miembros ge0 y ge1 no tienen VLAN propias.",
     lacpShort: "Uplink LACP (bond0)",
     lacp: "Agrupa ge0 y ge1 en un enlace 802.3ad. El switch del otro extremo necesita LACP en ambos puertos. Desactivado: dos uplinks independientes.",
     handWritten:
-      "El archivo de red de la placa (/etc/network/interfaces) se escribió a mano, y LACP necesita bond0 declarado en él para que un reinicio pueda levantar el bond. Un cambio LACP confirmado reemplaza el archivo completo y guarda una copia como /etc/network/interfaces.hand-written.<hora>. O deje LACP desactivado y conserve su archivo.",
+      "El archivo de red de la placa (/etc/network/interfaces) se escribió a mano, y {{mode}} necesita bond0 declarado en él para que un reinicio pueda levantar el bond. Un cambio {{mode}} confirmado reemplaza el archivo completo y guarda una copia como /etc/network/interfaces.hand-written.<hora>. O deje {{mode}} desactivado y conserve su archivo.",
     replaceHandWritten: "Reemplazar mi archivo de red escrito a mano",
     bondExists:
       "bond0 ya existe en esta placa y la placa no lo creó (un archivo de red escrito a mano o una ejecución anterior). Crearlo de nuevo fallaría, así que no se cambió nada. Elimine bond0, o siga gestionándolo a mano y use uplinks independientes.",
     spanningTreeLag:
-      "Spanning tree está desactivado mientras LACP está activo: el bond es un uplink lógico.",
+      "Spanning Tree está desactivado porque bond0 es un único enlace lógico.",
     apply: "Aplicar",
     applyWarning:
       "Esto cambia el conmutador por el que está conectado. El cambio se aplica pero NO se conserva: si esta página no alcanza la placa en unos {{seconds}} segundos, la placa restaura por sí misma la configuración anterior. Si ocurre, no se ha roto nada — recargue e inténtelo otra vez.",

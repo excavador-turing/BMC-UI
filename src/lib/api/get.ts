@@ -1042,7 +1042,7 @@ export type SwitchPortConfig = Schemas["PortConfig"];
  * redundant). `lag` puts the uplink on bond0 and leaves ge0/ge1 as empty
  * slaves.
  */
-export type SecondUplink = Schemas["SecondUplink"];
+export type SecondUplink = Schemas["SecondUplink"] | "active-backup";
 
 /**
  * The whole switch, as one object. See the daemon's switch_document.

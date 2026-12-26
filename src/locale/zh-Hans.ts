@@ -318,6 +318,8 @@ const translations = {
     learned: "已学习的单播地址。条目可能在不活动后消失。",
     bond: "上行链路",
     independent: "独立端口",
+    backup: "Active Backup",
+    activePort: "活动端口",
     refresh: "刷新",
     totals: "总计",
     latest: "最近一次测量",
@@ -367,16 +369,18 @@ const translations = {
     thisBoard: "本主板",
     lacpUplink: "LACP 上行",
     bondSlave: "bond 成员口",
+    backupHint:
+      "启动时优先使用 ge0。交换机一次只通过一个端口转发。切换到 ge1 后，只有 ge1 链路故障才会切回。",
     bondSlaveHint:
-      "启用 LACP 时，ge0/ge1 作为 bond 成员口不承载 VLAN；请把上行 VLAN 配在 bond0。",
+      "请将上行 VLAN 配置在 bond0 上。成员端口 ge0 和 ge1 不单独承载 VLAN。",
     lacpShort: "LACP 上行口 (bond0)",
     lacp: "将 ge0 和 ge1 捆绑为一条 802.3ad 链路。对端交换机需要在两个端口上都启用 LACP。关闭：两个独立上行口。",
     handWritten:
-      "这块板子的网络文件（/etc/network/interfaces）是手写的，而 LACP 需要在其中声明 bond0，重启后才能建立 bond。确认后的 LACP 更改会替换整个文件，并将副本保存为 /etc/network/interfaces.hand-written.<时间>。或者保持 LACP 关闭，保留你的文件。",
+      "这块板子的网络文件（/etc/network/interfaces）是手写的，而 {{mode}} 需要在其中声明 bond0，重启后才能建立 bond。确认后的 {{mode}} 更改会替换整个文件，并将副本保存为 /etc/network/interfaces.hand-written.<时间>。或者保持 {{mode}} 关闭，保留你的文件。",
     replaceHandWritten: "替换我手写的网络文件",
     bondExists:
       "这块板子上已存在 bond0，且不是板子自己创建的（手写的网络文件，或之前的运行）。再次创建会失败，因此没有做任何更改。请删除 bond0，或继续手动管理它并使用独立上行口。",
-    spanningTreeLag: "启用 LACP 时关闭生成树：bond 是一条逻辑上行。",
+    spanningTreeLag: "bond0 是单个逻辑上行链路，因此生成树已关闭。",
     apply: "应用",
     applyWarning:
       "这会改变你当前连接所经过的交换机。更改会被应用但不会保留：如果本页在约 {{seconds}} 秒内无法连上主板，主板会自行恢复之前的配置。那并不表示出错——重新载入再试一次即可。",

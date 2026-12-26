@@ -315,6 +315,8 @@ const translations = {
       "Geleerde unicast-adressen. Vermeldingen kunnen na inactiviteit verdwijnen.",
     bond: "Uplink",
     independent: "Onafhankelijke poorten",
+    backup: "Active Backup",
+    activePort: "Actieve poort",
     refresh: "Vernieuwen",
     totals: "Totalen",
     latest: "Laatste meting",
@@ -364,17 +366,19 @@ const translations = {
     thisBoard: "dit bord",
     lacpUplink: "LACP-uplink",
     bondSlave: "bond-slave",
+    backupHint:
+      "Bij het opstarten heeft ge0 de voorkeur. De switch gebruikt één poort tegelijk. Na een omschakeling blijft ge1 actief totdat die verbinding uitvalt.",
     bondSlaveHint:
-      "Met LACP dragen ge0 en ge1 geen eigen VLAN's; zet de uplink-VLAN's op bond0.",
+      "Stel de uplink-VLAN's in op bond0. De poorten ge0 en ge1 hebben geen eigen VLAN's.",
     lacpShort: "LACP-uplink (bond0)",
     lacp: "Bundel ge0 en ge1 tot één 802.3ad-verbinding. De switch aan de andere kant heeft LACP nodig op beide poorten. Uit: twee onafhankelijke uplinks.",
     handWritten:
-      "Het netwerkbestand van het board (/etc/network/interfaces) is met de hand geschreven, en LACP heeft bond0 daarin nodig zodat een herstart de bond kan opzetten. Een bevestigde LACP-wijziging vervangt het hele bestand en bewaart een kopie als /etc/network/interfaces.hand-written.<tijd>. Of laat LACP uit en behoud het bestand.",
+      "Het netwerkbestand van het board (/etc/network/interfaces) is met de hand geschreven, en {{mode}} heeft bond0 daarin nodig zodat een herstart de bond kan opzetten. Een bevestigde {{mode}}-wijziging vervangt het hele bestand en bewaart een kopie als /etc/network/interfaces.hand-written.<tijd>. Of laat {{mode}} uit en behoud het bestand.",
     replaceHandWritten: "Mijn met de hand geschreven netwerkbestand vervangen",
     bondExists:
       "bond0 bestaat al op dit board, en het board heeft het niet zelf aangemaakt (een met de hand geschreven netwerkbestand of een eerdere run). Opnieuw aanmaken zou mislukken, dus er is niets gewijzigd. Verwijder bond0, of beheer het zelf en gebruik onafhankelijke uplinks.",
     spanningTreeLag:
-      "Spanning tree staat uit zolang LACP aan staat: de bond is één logische uplink.",
+      "Spanning Tree staat uit omdat bond0 één logische uplink is.",
     apply: "Toepassen",
     applyWarning:
       "Dit wijzigt de switch waardoor u verbonden bent. De wijziging wordt toegepast maar NIET behouden: kan deze pagina het bord niet binnen ongeveer {{seconds}} seconden bereiken, dan zet het bord de vorige configuratie zelf terug. Er is dan niets stuk — herlaad en probeer opnieuw.",

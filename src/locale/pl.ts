@@ -324,6 +324,8 @@ const translations = {
       "Nauczone adresy unicast. Wpisy mogą zniknąć po okresie bezczynności.",
     bond: "Uplink",
     independent: "Niezależne porty",
+    backup: "Active Backup",
+    activePort: "Aktywny port",
     refresh: "Odśwież",
     totals: "Łącznie",
     latest: "Ostatni pomiar",
@@ -376,17 +378,19 @@ const translations = {
     thisBoard: "ta płyta",
     lacpUplink: "Uplink LACP",
     bondSlave: "slave bonda",
+    backupHint:
+      "Podczas uruchamiania preferowany jest ge0. Przełącznik przekazuje ruch przez jeden port. Po przełączeniu ge1 pozostaje aktywny do awarii jego łącza.",
     bondSlaveHint:
-      "Przy LACP ge0 i ge1 nie niosą własnych VLAN-ów; VLAN-y uplinku należą na bond0.",
+      "Przypisz sieci VLAN do bond0. Porty ge0 i ge1 nie mają własnych sieci VLAN.",
     lacpShort: "Uplink LACP (bond0)",
     lacp: "Łączy ge0 i ge1 w jedno łącze 802.3ad. Przełącznik po drugiej stronie musi mieć LACP na obu portach. Wyłączone: dwa niezależne uplinki.",
     handWritten:
-      "Plik sieciowy płyty (/etc/network/interfaces) został napisany ręcznie, a LACP wymaga w nim bond0, aby po restarcie można było podnieść bond. Potwierdzona zmiana LACP zastępuje cały plik i zachowuje kopię jako /etc/network/interfaces.hand-written.<czas>. Albo zostaw LACP wyłączone i zachowaj swój plik.",
+      "Plik sieciowy płyty (/etc/network/interfaces) został napisany ręcznie, a {{mode}} wymaga w nim bond0, aby po restarcie można było podnieść bond. Potwierdzona zmiana {{mode}} zastępuje cały plik i zachowuje kopię jako /etc/network/interfaces.hand-written.<czas>. Albo zostaw {{mode}} wyłączone i zachowaj swój plik.",
     replaceHandWritten: "Zastąp mój ręcznie napisany plik sieciowy",
     bondExists:
       "bond0 już istnieje na tej płycie, a płyta go nie utworzyła (ręcznie napisany plik sieciowy lub wcześniejsze uruchomienie). Ponowne utworzenie by się nie powiodło, więc nic nie zmieniono. Usuń bond0 albo zarządzaj nim dalej ręcznie i użyj niezależnych uplinków.",
     spanningTreeLag:
-      "Spanning tree jest wyłączone przy LACP: bond to jeden logiczny uplink.",
+      "Spanning Tree jest wyłączone, ponieważ bond0 jest jednym łączem logicznym.",
     apply: "Zastosuj",
     applyWarning:
       "To zmienia przełącznik, przez który jesteś połączony. Zmiana zostanie zastosowana, ale NIE zachowana: jeśli ta strona nie dosięgnie płyty w ciągu około {{seconds}} sekund, płyta sama przywróci poprzednią konfigurację. Wtedy nic nie jest zepsute — odśwież i spróbuj ponownie.",

@@ -35,7 +35,7 @@ interface Sample {
   uptime: number;
   sample_ms?: number;
   ports: Counters[];
-  bond: { mode: string; slaves: string[] };
+  bond: { mode: string; active?: string; slaves: string[] };
 }
 interface Mac {
   port: string;

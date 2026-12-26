@@ -458,6 +458,8 @@ const translations = {
       "Learned unicast addresses. Entries may disappear after inactivity.",
     bond: "Uplink",
     independent: "Independent ports",
+    backup: "Active Backup",
+    activePort: "Active port",
     refresh: "Refresh",
     totals: "Totals",
     latest: "Latest",
@@ -499,13 +501,15 @@ const translations = {
     thisBoard: "this board",
     lacpUplink: "LACP uplink",
     bondSlave: "bond slave",
+    backupHint:
+      "ge0 is preferred at startup. The switch forwards on one port at a time. After failover, ge1 stays active until its link fails.",
     bondSlaveHint:
-      "With LACP, ge0 and ge1 are bond slaves and carry no VLANs of their own; put the uplink VLANs on bond0.",
+      "Put uplink VLANs on bond0. Its members ge0 and ge1 carry no VLANs of their own.",
     startFrom: "Start from",
     lacpShort: "LACP uplink (bond0)",
     lacp: "Bundle ge0 and ge1 into one 802.3ad link. The switch at the other end needs LACP on both ports. Off: two independent uplinks.",
     handWritten:
-      "This board's network file (/etc/network/interfaces) was written by hand, and LACP needs bond0 declared in it so that a reboot can bring the bond up. A confirmed LACP change replaces the whole file and keeps a copy as /etc/network/interfaces.hand-written.<time>. Or leave LACP off and keep your file.",
+      "This board's network file (/etc/network/interfaces) was written by hand, and {{mode}} needs bond0 declared in it so that a reboot can bring the bond up. A confirmed {{mode}} change replaces the whole file and keeps a copy as /etc/network/interfaces.hand-written.<time>. Or leave {{mode}} off and keep your file.",
     replaceHandWritten: "Replace my hand-written network file",
     bondExists:
       "bond0 already exists on this board, and the board did not create it (a hand-written network file, or an earlier run). Creating it again would fail, so nothing was changed. Remove bond0, or keep managing it by hand and use independent uplinks.",
@@ -514,7 +518,7 @@ const translations = {
     spanningTree:
       "Spanning tree, so two uplinks into the same network cannot form a loop",
     spanningTreeLag:
-      "Spanning tree is off while LACP is on: the bond is one logical uplink.",
+      "Spanning tree is off because bond0 is a single logical uplink.",
     names: "Names for these VLANs",
     vlanNumber: "VLAN {{vid}}",
     unnamed: "unnamed",
