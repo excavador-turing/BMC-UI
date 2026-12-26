@@ -6,6 +6,7 @@ import ConfigBackup from "@/components/ConfigBackup";
 import LoadingButton from "@/components/LoadingButton";
 import RebootModal from "@/components/RebootModal";
 import InfoSkeleton from "@/components/skeletons/info";
+import SyslogCard from "@/components/SyslogCard";
 import TabView from "@/components/TabView";
 import TimeCard from "@/components/TimeCard";
 import {
@@ -135,6 +136,7 @@ export function Settings() {
           </CardContent>
         </Card>
         <ConfigBackup />
+        <SyslogCard />
       </div>
       <TimeCard />
 
