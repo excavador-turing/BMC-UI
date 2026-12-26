@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **The Switch tab shows a minute of traffic per port**, error counters and
+  learned MAC addresses by VLAN. It also offers port speed settings and,
+  on supported firmware, a timed trial for per-port rate limits and
+  priorities. Boards with hardware active-backup support also offer
+  failover between ge0 and ge1 and show which uplink is active. The traffic
+  graph keeps earlier readings when a port disconnects and reconnects.
 - Local firmware uploads calculate and fill in the SHA-256 checksum in the
   browser. You can paste an expected checksum to verify the file before
   uploading it. By BolverBlitz ([@BolverBlitz](https://github.com/BolverBlitz),
