@@ -10,8 +10,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [v4.15.0] — 2026-12-27
-
 ### Added
 
 - A Collector card on Maintenance. It turns remote logging on or off, and
@@ -19,6 +17,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   limits: the lines are plaintext, a name typed at a failed login is in
   that log, and UDP can lose boot lines. On a daemon without
   `GET /api/bmc/syslog` the card is hidden.
+
+## [v4.15.0] — 2026-12-27
+
+### Added
 
 - **The Switch tab shows a minute of traffic per port**, error counters and
   learned MAC addresses by VLAN. It also offers port speed settings and,
