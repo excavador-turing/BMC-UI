@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   limits: the lines are plaintext, a name typed at a failed login is in
   that log, and UDP can lose boot lines. On a daemon without
   `GET /api/bmc/syslog` the card is hidden.
+
+## [v4.16.0] — 2026-12-28
+
+### Added
+
 - **SSH keys and the password on every board at once.** The fleet page has a
   new page, "Keys and password". Choose the boards, then add a key, remove a key
   or change the password on all of them. Every board gives its own result, and
