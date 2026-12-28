@@ -310,7 +310,7 @@ const translations = {
     perspective:
       "RX = download, TX = upload. Vanuit de node voor nodes en vanuit de switch voor GE-poorten.",
     counters:
-      "Vanuit de switch · Totale tellers per poort. CRC-fouten zijn opgenomen in RX-fouten. Drops worden apart geteld.",
+      "Vanuit de switch · Totale tellers per poort. CRC-fouten zijn opgenomen in RX-fouten. Drops worden apart geteld. Als je eigen switch LLDP-pakketten stuurt, lopen de RX-drops van GE0 en GE1 ongeveer elke 30 seconden met één op. Dat is onschuldig.",
     learned:
       "Geleerde unicast-adressen. Vermeldingen kunnen na inactiviteit verdwijnen.",
     bond: "Uplink",
@@ -677,6 +677,8 @@ const translations = {
     onTitle: "Automatische certificaten aanzetten",
     editTitle: "Instellingen van automatische certificaten",
     urlField: "Directory-adres van de CA",
+    urlHint:
+      "Het board vraagt een certificaat aan voor de sleutel die het al gebruikt. De sleutel die het board zelf maakt, is ECDSA P-384: een CA die alleen RSA toestaat, weigert die.",
     caField: "Rootcertificaat van de CA (PEM-tekst)",
     caFile: "Bestand kiezen",
     fileFailed: "Het bestand kon niet worden gelezen.",
@@ -775,6 +777,75 @@ const translations = {
   },
   settings: {
     timeOffset: "afwijking {{value}} {{unit}}",
+  },
+  // SSH keys and the password on several boards at once.
+  fleetAccess: {
+    title: "Sleutels en wachtwoord",
+    intro:
+      "SSH-sleutels en het wachtwoord op meerdere boards tegelijk. Elk board antwoordt voor zichzelf.",
+    boards: "Boards",
+    boardsHint:
+      "Wijzigingen gaan naar de geselecteerde boards. Als er mislukken of worden overgeslagen, blijven alleen die geselecteerd, zodat een tweede poging alleen die bereikt.",
+    selectOne: "Selecteer minstens één board.",
+    notOnSelected: "Geen geselecteerd board heeft deze sleutel.",
+    noneAnswered:
+      "Geen board heeft geantwoord. Misschien is je aanmelding verlopen: laad deze pagina opnieuw.",
+    selectAll: "Alles selecteren",
+    selectNone: "Niets selecteren",
+    readAgain: "Opnieuw lezen",
+    running: "Bezig met de boards…",
+    state: {
+      loading: "wordt gelezen…",
+      ready: "klaar",
+      factory:
+        "heeft nog het fabriekswachtwoord: alleen het wachtwoord kan worden gewijzigd",
+      tooOld: "firmware te oud voor SSH-sleutels",
+      noAnswer: "geen antwoord",
+      failed: "kon niet worden gelezen:",
+      oldOrSignedOut:
+        "firmware te oud voor SSH-sleutels, of je aanmelding is verlopen",
+      signedOut: "je aanmelding is verlopen: laad deze pagina opnieuw",
+    },
+    notCounted:
+      "De sleutels van deze boards staan niet in de lijst: {{boards}}.",
+    onBoards: "Op: {{boards}}",
+    missingOn: "Ontbreekt op: {{boards}}",
+    differs: "De boards hebben niet dezelfde regel voor deze sleutel.",
+    addKey: "Toevoegen aan de geselecteerde boards",
+    passwordIntro:
+      "Voor het account root van elk geselecteerd board. Het is het wachtwoord van de webpagina en van SSH op elk board. Na foute pogingen kan een board je een tijdje weigeren.",
+    addResults: "Sleutel toevoegen",
+    removeResults: "Sleutel {{fingerprint}} verwijderen",
+    passwordResults: "Wachtwoord wijzigen",
+    removeFrom: "Hij wordt verwijderd van: {{boards}}.",
+    lastKeyOn:
+      "Dit is de laatste sleutel op: {{boards}}. Daarna is daar het wachtwoord nodig om via SSH in te loggen.",
+    lastReadableKeyOn:
+      "Dit is de laatste leesbare sleutel op: {{boards}}. Tenzij een onleesbare regel daar een werkende sleutel bevat, is dan het wachtwoord nodig om via SSH in te loggen.",
+    result: {
+      waiting: "wachten…",
+      added: "klaar: sleutel toegevoegd",
+      removed: "klaar: sleutel verwijderd",
+      changed: "klaar: wachtwoord gewijzigd",
+      already: "de sleutel was er al",
+      absent: "de sleutel was er niet",
+      absentAtRead: "de sleutel stond niet op dit board toen het werd gelezen",
+      signedOut: "je aanmelding is verlopen: laad deze pagina opnieuw",
+      noAnswer:
+        "geen antwoord. De wijziging is MISSCHIEN doorgevoerd: controleer dit board voor je het opnieuw probeert.",
+      skipped: "overgeslagen: {{reason}}",
+      refused: "geweigerd: {{message}}",
+      retryAt: "Probeer het na {{time}} opnieuw.",
+    },
+    reason: {
+      loading: "het board werd nog gelezen",
+      noAnswer: "het board antwoordde niet bij het lezen",
+      factory: "het board heeft nog het fabriekswachtwoord",
+      tooOld: "de firmware is te oud",
+      readFailed: "het board kon niet worden gelezen",
+      oldOrSignedOut: "de firmware is te oud, of de aanmelding is verlopen",
+      signedOut: "je aanmelding is verlopen: laad deze pagina opnieuw",
+    },
   },
 } satisfies OptionalTranslations;
 

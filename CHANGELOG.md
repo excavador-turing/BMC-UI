@@ -17,6 +17,46 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   limits: the lines are plaintext, a name typed at a failed login is in
   that log, and UDP can lose boot lines. On a daemon without
   `GET /api/bmc/syslog` the card is hidden.
+- **SSH keys and the password on every board at once.** The fleet page has a
+  new page, "Keys and password". Choose the boards, then add a key, remove a key
+  or change the password on all of them. Every board gives its own result, and
+  the boards that are not done stay selected for a second try. A warning names
+  the boards that would lose their last key. For the idea
+  [#29](https://github.com/excavador-turing/BMC-Firmware/discussions/29); thank
+  you to danste22 ([@danste22](https://github.com/danste22)), who made it a part
+  of the plan for hardening
+  ([#173](https://github.com/excavador-turing/BMC-Firmware/discussions/173)).
+
+### Changed
+
+- The settings of automatic certificates (ACME) say which key the certificate is
+  asked for: the one the board already uses. The key the board makes itself is
+  ECDSA P-384, and a certificate authority that allows only RSA refuses it.
+  Idea by KellenRenshaw ([@KellenRenshaw](https://github.com/KellenRenshaw),
+  [#46](https://github.com/excavador-turing/BMC-Firmware/discussions/46)).
+  Thank you.
+- The tab "Errors & drops" of the Switch page says why the RX drops of GE0 and
+  GE1 can go up slowly: about one every 30 seconds is harmless when your own
+  switch sends LLDP packets. Measured and suggested by logic
+  ([@logic](https://github.com/logic),
+  [discussion 283](https://github.com/excavador-turing/BMC-Firmware/discussions/283)).
+  Thank you.
+
+### Fixed
+
+- **A refused sign-in stays on the login page.** A later bmcd answers 401 or
+  400 when `POST /bmc/authenticate` refuses the credentials or cannot read
+  the body. The interface treated any 401 as a dead session, reloaded the
+  login page, and hid "Invalid username or password". A refused login now
+  stays on the form. A bmcd that still answers 403 is unchanged. Any other
+  401 still ends the session.
+  By danste22 ([@danste22](https://github.com/danste22),
+  [#101](https://github.com/excavador-turing/BMC-UI/pull/101)). Thank you.
+
+### Security
+
+- Another website can no longer show the fleet page in a frame. The page of a
+  single board had this protection already.
 
 ## [v4.15.0] — 2026-12-27
 

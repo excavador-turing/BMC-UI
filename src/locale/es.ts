@@ -322,7 +322,7 @@ const translations = {
     perspective:
       "RX = descarga, TX = subida. Perspectiva del nodo para los nodos y del switch para los puertos GE.",
     counters:
-      "Desde el switch · Contadores totales por puerto. Los errores CRC están incluidos en los errores RX. Las pérdidas se cuentan por separado.",
+      "Desde el switch · Contadores totales por puerto. Los errores CRC están incluidos en los errores RX. Las pérdidas se cuentan por separado. Si tu propio switch envía paquetes LLDP, las pérdidas RX de GE0 y GE1 suben en uno cada 30 segundos aproximadamente. No es un problema.",
     learned:
       "Direcciones unicast aprendidas. Las entradas pueden desaparecer tras un periodo de inactividad.",
     bond: "Uplink",
@@ -694,6 +694,8 @@ const translations = {
     onTitle: "Encender los certificados automáticos",
     editTitle: "Ajustes de los certificados automáticos",
     urlField: "Dirección del directorio de la CA",
+    urlHint:
+      "La placa pide un certificado para la clave que ya usa. La clave que la propia placa genera es ECDSA P-384: una CA que solo admite RSA la rechaza.",
     caField: "Certificado raíz de la CA (texto PEM)",
     caFile: "Elegir un archivo",
     fileFailed: "No se pudo leer el archivo.",
@@ -791,6 +793,75 @@ const translations = {
   },
   settings: {
     timeOffset: "desfase {{value}} {{unit}}",
+  },
+  // SSH keys and the password on several boards at once.
+  fleetAccess: {
+    title: "Claves y contraseña",
+    intro:
+      "Claves SSH y contraseña en varias placas a la vez. Cada placa responde por sí misma.",
+    boards: "Placas",
+    boardsHint:
+      "Los cambios van a las placas seleccionadas. Si algunas fallan o se omiten, solo esas quedan seleccionadas, para que un segundo intento llegue solo a ellas.",
+    selectOne: "Selecciona al menos una placa.",
+    notOnSelected: "Ninguna placa seleccionada tiene esta clave.",
+    noneAnswered:
+      "Ninguna placa respondió. Puede que tu sesión haya terminado: vuelve a cargar esta página.",
+    selectAll: "Seleccionar todas",
+    selectNone: "No seleccionar ninguna",
+    readAgain: "Leer de nuevo",
+    running: "Trabajando en las placas…",
+    state: {
+      loading: "leyendo…",
+      ready: "lista",
+      factory:
+        "aún con la contraseña de fábrica: solo se puede cambiar la contraseña",
+      tooOld: "firmware demasiado antiguo para claves SSH",
+      noAnswer: "sin respuesta",
+      failed: "no se pudo leer:",
+      oldOrSignedOut:
+        "firmware demasiado antiguo para claves SSH, o tu sesión ha terminado",
+      signedOut: "tu sesión ha terminado: vuelve a cargar esta página",
+    },
+    notCounted: "Las claves de estas placas no están en la lista: {{boards}}.",
+    onBoards: "En: {{boards}}",
+    missingOn: "Falta en: {{boards}}",
+    differs: "Las placas no tienen la misma línea para esta clave.",
+    addKey: "Añadir a las placas seleccionadas",
+    passwordIntro:
+      "Para la cuenta root de cada placa seleccionada. Es la contraseña de la página web y de SSH en cada placa. Tras intentos erróneos, una placa puede rechazarte durante un tiempo.",
+    addResults: "Añadir la clave",
+    removeResults: "Eliminar la clave {{fingerprint}}",
+    passwordResults: "Cambiar la contraseña",
+    removeFrom: "Se elimina de: {{boards}}.",
+    lastKeyOn:
+      "Es la última clave en: {{boards}}. Después, el acceso por SSH allí requerirá la contraseña.",
+    lastReadableKeyOn:
+      "Es la última clave legible en: {{boards}}. A menos que una línea ilegible contenga allí una clave que funcione, el acceso por SSH requerirá la contraseña.",
+    result: {
+      waiting: "esperando…",
+      added: "hecho: clave añadida",
+      removed: "hecho: clave eliminada",
+      changed: "hecho: contraseña cambiada",
+      already: "la clave ya estaba",
+      absent: "la clave no estaba",
+      absentAtRead: "la clave no estaba en esta placa cuando se leyó",
+      signedOut: "tu sesión ha terminado: vuelve a cargar esta página",
+      noAnswer:
+        "sin respuesta. PUEDE que el cambio se haya hecho: comprueba la placa antes de volver a intentarlo.",
+      skipped: "omitida: {{reason}}",
+      refused: "rechazado: {{message}}",
+      retryAt: "Vuelve a intentarlo después de las {{time}}.",
+    },
+    reason: {
+      loading: "la placa aún se estaba leyendo",
+      noAnswer: "la placa no respondió al leerla",
+      factory: "la placa aún tiene la contraseña de fábrica",
+      tooOld: "el firmware es demasiado antiguo",
+      readFailed: "no se pudo leer la placa",
+      oldOrSignedOut:
+        "el firmware es demasiado antiguo, o la sesión ha terminado",
+      signedOut: "tu sesión ha terminado: vuelve a cargar esta página",
+    },
   },
 } satisfies OptionalTranslations;
 

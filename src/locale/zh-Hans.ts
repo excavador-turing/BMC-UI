@@ -314,7 +314,7 @@ const translations = {
     perspective:
       "RX 表示下载，TX 表示上传。节点以节点为视角，GE 端口以交换机为视角。",
     counters:
-      "交换机视角 · 每个端口的累计计数器。CRC 错误包含在接收错误中。丢包单独统计。",
+      "交换机视角 · 每个端口的累计计数器。CRC 错误包含在接收错误中。丢包单独统计。如果你自己的交换机发送 LLDP 报文，GE0 和 GE1 的接收丢包大约每 30 秒增加一个，这是无害的。",
     learned: "已学习的单播地址。条目可能在不活动后消失。",
     bond: "上行链路",
     independent: "独立端口",
@@ -656,6 +656,8 @@ const translations = {
     onTitle: "开启自动证书",
     editTitle: "自动证书设置",
     urlField: "CA 目录地址",
+    urlHint:
+      "开发板为它正在使用的密钥申请证书。开发板自己生成的密钥是 ECDSA P-384：只允许 RSA 的 CA 会拒绝它。",
     caField: "CA 根证书（PEM 文本）",
     caFile: "选择文件",
     fileFailed: "无法读取该文件。",
@@ -746,6 +748,69 @@ const translations = {
   },
   settings: {
     timeOffset: "偏移 {{value}} {{unit}}",
+  },
+  // SSH keys and the password on several boards at once.
+  fleetAccess: {
+    title: "密钥和密码",
+    intro: "一次管理多块板的 SSH 密钥和密码。每块板单独应答。",
+    boards: "板",
+    boardsHint:
+      "更改会发送到所选的板。如果部分板失败或被跳过，则只保留这些板的选中状态，因此再次尝试只针对它们。",
+    selectOne: "请至少选择一块板。",
+    notOnSelected: "所选的板上没有此密钥。",
+    noneAnswered: "没有任何板应答。您的登录可能已过期：请重新加载此页面。",
+    selectAll: "全选",
+    selectNone: "全不选",
+    readAgain: "重新读取",
+    running: "正在处理各板…",
+    state: {
+      loading: "读取中…",
+      ready: "就绪",
+      factory: "仍在使用出厂密码：只能修改密码",
+      tooOld: "固件过旧，不支持 SSH 密钥",
+      noAnswer: "无应答",
+      failed: "无法读取：",
+      oldOrSignedOut: "固件过旧，不支持 SSH 密钥，或您的登录已过期",
+      signedOut: "您的登录已过期：请重新加载此页面",
+    },
+    notCounted: "以下板的密钥不在此列表中：{{boards}}。",
+    onBoards: "存在于：{{boards}}",
+    missingOn: "缺失于：{{boards}}",
+    differs: "各板上此密钥的行内容不一致。",
+    addKey: "添加到所选的板",
+    passwordIntro:
+      "针对每块所选板的 root 账户。它是每块板的网页密码和 SSH 密码。多次输错后，板可能暂时拒绝请求。",
+    addResults: "添加密钥",
+    removeResults: "删除密钥 {{fingerprint}}",
+    passwordResults: "修改密码",
+    removeFrom: "将从以下板删除：{{boards}}。",
+    lastKeyOn:
+      "这是以下板上的最后一个密钥：{{boards}}。删除后，在这些板上通过 SSH 登录需要密码。",
+    lastReadableKeyOn:
+      "这是以下板上最后一个可读取的密钥：{{boards}}。除非那里无法读取的行中有可用的密钥，否则通过 SSH 登录需要密码。",
+    result: {
+      waiting: "等待中…",
+      added: "完成：已添加密钥",
+      removed: "完成：已删除密钥",
+      changed: "完成：密码已修改",
+      already: "密钥原本已存在",
+      absent: "密钥原本不存在",
+      absentAtRead: "读取此板时上面没有该密钥",
+      signedOut: "您的登录已过期：请重新加载此页面",
+      noAnswer: "无应答。更改可能已经生效：重试前请检查此板。",
+      skipped: "已跳过：{{reason}}",
+      refused: "被拒绝：{{message}}",
+      retryAt: "请在 {{time}} 之后重试。",
+    },
+    reason: {
+      loading: "板仍在读取中",
+      noAnswer: "读取时板没有应答",
+      factory: "板仍在使用出厂密码",
+      tooOld: "固件过旧",
+      readFailed: "无法读取该板",
+      oldOrSignedOut: "固件过旧，或登录已过期",
+      signedOut: "您的登录已过期：请重新加载此页面",
+    },
   },
 } satisfies OptionalTranslations;
 

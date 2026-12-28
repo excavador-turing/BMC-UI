@@ -319,7 +319,7 @@ const translations = {
     perspective:
       "RX = Download, TX = Upload. Nodes aus Node-Sicht, GE-Ports aus Switch-Sicht.",
     counters:
-      "Aus Switch-Sicht · Gesamtzähler pro Port. CRC-Fehler sind in den RX-Fehlern enthalten. Drops werden separat gezählt.",
+      "Aus Switch-Sicht · Gesamtzähler pro Port. CRC-Fehler sind in den RX-Fehlern enthalten. Drops werden separat gezählt. Wenn dein eigener Switch LLDP-Pakete sendet, steigen die RX-Drops von GE0 und GE1 etwa alle 30 Sekunden um eins. Das ist harmlos.",
     learned:
       "Gelernte Unicast-Adressen. Einträge können nach Inaktivität verschwinden.",
     bond: "Uplink",
@@ -690,6 +690,8 @@ const translations = {
     onTitle: "Automatische Zertifikate einschalten",
     editTitle: "Einstellungen der automatischen Zertifikate",
     urlField: "Verzeichnisadresse der CA",
+    urlHint:
+      "Das Board fordert ein Zertifikat für den Schlüssel an, den es bereits verwendet. Der Schlüssel, den das Board selbst erzeugt, ist ECDSA P-384: Eine CA, die nur RSA zulässt, lehnt ihn ab.",
     caField: "Stammzertifikat der CA (PEM-Text)",
     caFile: "Datei wählen",
     fileFailed: "Die Datei konnte nicht gelesen werden.",
@@ -794,6 +796,76 @@ const translations = {
   },
   settings: {
     timeOffset: "Versatz {{value}} {{unit}}",
+  },
+  // SSH keys and the password on several boards at once.
+  fleetAccess: {
+    title: "Schlüssel und Passwort",
+    intro:
+      "SSH-Schlüssel und Passwort für mehrere Boards auf einmal. Jedes Board antwortet für sich.",
+    boards: "Boards",
+    boardsHint:
+      "Änderungen gehen an die ausgewählten Boards. Schlagen einige fehl oder werden übersprungen, bleiben nur diese ausgewählt, damit ein zweiter Versuch nur sie erreicht.",
+    selectOne: "Wähle mindestens ein Board aus.",
+    notOnSelected: "Kein ausgewähltes Board hat diesen Schlüssel.",
+    noneAnswered:
+      "Kein Board hat geantwortet. Vielleicht ist deine Anmeldung abgelaufen: Lade diese Seite neu.",
+    selectAll: "Alle auswählen",
+    selectNone: "Keines auswählen",
+    readAgain: "Neu einlesen",
+    running: "Arbeite an den Boards…",
+    state: {
+      loading: "wird gelesen…",
+      ready: "bereit",
+      factory: "noch mit Werkspasswort: nur das Passwort lässt sich ändern",
+      tooOld: "Firmware zu alt für SSH-Schlüssel",
+      noAnswer: "keine Antwort",
+      failed: "nicht lesbar:",
+      oldOrSignedOut:
+        "Firmware zu alt für SSH-Schlüssel, oder deine Anmeldung ist abgelaufen",
+      signedOut: "deine Anmeldung ist abgelaufen: Lade diese Seite neu",
+    },
+    notCounted:
+      "Die Schlüssel dieser Boards stehen nicht in der Liste: {{boards}}.",
+    onBoards: "Auf: {{boards}}",
+    missingOn: "Fehlt auf: {{boards}}",
+    differs: "Die Boards haben für diesen Schlüssel nicht dieselbe Zeile.",
+    addKey: "Zu den ausgewählten Boards hinzufügen",
+    passwordIntro:
+      "Für das Konto root jedes ausgewählten Boards. Es ist das Passwort der Weboberfläche und von SSH auf jedem Board. Nach Fehlversuchen kann ein Board eine Weile ablehnen.",
+    addResults: "Schlüssel hinzufügen",
+    removeResults: "Schlüssel {{fingerprint}} entfernen",
+    passwordResults: "Passwort ändern",
+    removeFrom: "Er wird entfernt von: {{boards}}.",
+    lastKeyOn:
+      "Dies ist der letzte Schlüssel auf: {{boards}}. Danach braucht die SSH-Anmeldung dort das Passwort.",
+    lastReadableKeyOn:
+      "Dies ist der letzte lesbare Schlüssel auf: {{boards}}. Sofern dort keine unlesbare Zeile einen funktionierenden Schlüssel enthält, braucht die SSH-Anmeldung dann das Passwort.",
+    result: {
+      waiting: "wartet…",
+      added: "erledigt: Schlüssel hinzugefügt",
+      removed: "erledigt: Schlüssel entfernt",
+      changed: "erledigt: Passwort geändert",
+      already: "der Schlüssel war schon da",
+      absent: "der Schlüssel war nicht da",
+      absentAtRead:
+        "der Schlüssel war nicht auf diesem Board, als es gelesen wurde",
+      signedOut: "deine Anmeldung ist abgelaufen: Lade diese Seite neu",
+      noAnswer:
+        "keine Antwort. Die Änderung wurde MÖGLICHERWEISE vorgenommen: Prüfe das Board vor einem neuen Versuch.",
+      skipped: "übersprungen: {{reason}}",
+      refused: "abgelehnt: {{message}}",
+      retryAt: "Versuche es nach {{time}} erneut.",
+    },
+    reason: {
+      loading: "das Board wurde noch gelesen",
+      noAnswer: "das Board hat beim Lesen nicht geantwortet",
+      factory: "das Board hat noch das Werkspasswort",
+      tooOld: "die Firmware ist zu alt",
+      readFailed: "das Board konnte nicht gelesen werden",
+      oldOrSignedOut:
+        "die Firmware ist zu alt, oder die Anmeldung ist abgelaufen",
+      signedOut: "deine Anmeldung ist abgelaufen: Lade diese Seite neu",
+    },
   },
 } satisfies OptionalTranslations;
 
