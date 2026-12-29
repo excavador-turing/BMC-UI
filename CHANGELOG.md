@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   limits: the lines are plaintext, a name typed at a failed login is in
   that log, and UDP can lose boot lines. On a daemon without
   `GET /api/bmc/syslog` the card is hidden.
+
+## [v4.17.0] — 2026-12-29
+
+### Added
+
 - A "Log export (OpenTelemetry)" card on Maintenance. It sends the board's logs
   to an OpenTelemetry collector or to VictoriaLogs over OTLP/HTTP. The export is
   off until you turn it on. You set the address, a CA certificate and headers,
