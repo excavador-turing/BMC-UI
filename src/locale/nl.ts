@@ -185,22 +185,23 @@ const translations = {
   },
   rebootNodes: {
     modalKeep:
-      "De BMC herstart. De compute-modules blijven draaien; alleen deze interface, de API en de consoles zijn ongeveer een halve minuut weg.",
+      "De BMC herstart. De nodes blijven draaien, maar zijn ongeveer een halve minuut hun netwerk kwijt. Deze pagina, de API en de consoles zijn even lang weg.",
     modal24:
-      "De BMC herstart. Op een Turing Pi 2 v2.4 zet een BMC-herstart ook alle vier de nodes uit en weer aan; sluit ze eerst af. Deze interface, de API en de consoles zijn ongeveer een halve minuut weg.",
+      "De BMC herstart. De nodes zijn ongeveer een halve minuut hun netwerk kwijt, en deze pagina, de API en de consoles zijn even lang weg. Met firmware v2.65.0 of nieuwer houden de nodes normaal hun stroom, maar op een Turing Pi 2 v2.4 is dat niet zeker. Sluit ze eerst af als stroomverlies schade zou doen.",
     modalUnknown:
-      "De BMC herstart. Op een Turing Pi 2 v2.5 blijven de compute-modules draaien, maar op een v2.4 zet een BMC-herstart ook alle vier de nodes uit en weer aan, dus sluit ze eerst af. Deze interface, de API en de consoles zijn ongeveer een halve minuut weg.",
-    noteKeep: "Compute-modules blijven draaien tijdens een BMC-herstart.",
+      "De BMC herstart. De nodes zijn ongeveer een halve minuut hun netwerk kwijt, en deze pagina, de API en de consoles zijn even lang weg. Op een Turing Pi 2 v2.5 houden de nodes hun stroom. Op een v2.4 is dat niet zeker, dus sluit ze eerst af als stroomverlies schade zou doen.",
+    noteKeep:
+      "Tijdens een BMC-herstart blijven de nodes draaien, maar zijn ze ongeveer een halve minuut hun netwerk kwijt.",
     note24:
-      "Op een Turing Pi 2 v2.4 zet een BMC-herstart ook alle vier de nodes uit en weer aan; sluit ze eerst af.",
+      "Bij een BMC-herstart zijn de nodes ongeveer een halve minuut hun netwerk kwijt. Met firmware v2.65.0 of nieuwer houden ze normaal hun stroom, maar op een Turing Pi 2 v2.4 is dat niet zeker; sluit ze eerst af als stroomverlies schade zou doen.",
     noteUnknown:
-      "Een BMC-herstart laat de compute-modules op een Turing Pi 2 v2.5 draaien, maar zet op een v2.4 alle vier de nodes uit en weer aan.",
+      "Bij een BMC-herstart zijn de nodes ongeveer een halve minuut hun netwerk kwijt. Op een Turing Pi 2 v2.5 houden ze hun stroom; op een v2.4 is dat niet zeker, dus sluit ze eerst af als stroomverlies schade zou doen.",
     upgradeKeep:
-      "De BMC herstart en start het klaargezette image. De compute-modules blijven draaien. Komt het nieuwe image niet gezond op, dan start het board terug op het huidige.",
+      "De BMC herstart en start het klaargezette image. De nodes blijven draaien, maar zijn ongeveer een halve minuut hun netwerk kwijt. Komt het nieuwe image niet gezond op, dan start het board terug op het huidige.",
     upgrade24:
-      "De BMC herstart en start het klaargezette image. Op een Turing Pi 2 v2.4 zet een BMC-herstart ook alle vier de nodes uit en weer aan; sluit ze eerst af. Komt het nieuwe image niet gezond op, dan start het board terug op het huidige.",
+      "De BMC herstart en start het klaargezette image. De nodes zijn ongeveer een halve minuut hun netwerk kwijt. Met firmware v2.65.0 of nieuwer houden ze normaal hun stroom, maar op een Turing Pi 2 v2.4 is dat niet zeker. Sluit ze eerst af als stroomverlies schade zou doen. Komt het nieuwe image niet gezond op, dan start het board terug op het huidige.",
     upgradeUnknown:
-      "De BMC herstart en start het klaargezette image. Op een Turing Pi 2 v2.5 blijven de compute-modules draaien, maar op een v2.4 zet een BMC-herstart ook alle vier de nodes uit en weer aan, dus sluit ze eerst af. Komt het nieuwe image niet gezond op, dan start het board terug op het huidige.",
+      "De BMC herstart en start het klaargezette image. De nodes zijn ongeveer een halve minuut hun netwerk kwijt. Op een Turing Pi 2 v2.5 houden ze hun stroom. Op een v2.4 is dat niet zeker, dus sluit ze eerst af als stroomverlies schade zou doen. Komt het nieuwe image niet gezond op, dan start het board terug op het huidige.",
   },
   storage: {
     unmounted:
@@ -219,10 +220,6 @@ const translations = {
       "De instellingen die op dat volume zijn opgeslagen – netwerkconfiguratie, certificaten, nodenamen en appgegevens – worden definitief gewist en kunnen niet worden hersteld. Ze worden nu niet geladen, maar ze staan er nog tot u dit doet.",
     repairTryReboot:
       "Het koppelen is misschien maar één keer mislukt, dus probeer eerst een gewone herstart. Herstel alleen als de melding terugkomt.",
-    repairNodes:
-      "Op een Turing Pi 2 v2.4 zet de BMC-herstart ook alle vier de nodes uit en weer aan, dus sluit ze eerst af.",
-    repairNodesUnknown:
-      "Op een Turing Pi 2 v2.4 zet de BMC-herstart ook alle vier de nodes uit en weer aan, dus sluit ze eerst af; op een v2.5 blijven de nodes draaien.",
     repairStarted:
       "Het instellingenvolume wordt verwijderd en het board herstart.",
     repairFailed: "De opslag voor instellingen kon niet worden hersteld",
@@ -711,6 +708,75 @@ const translations = {
     saveFailed: "De instellingen zijn niet opgeslagen",
     renewFailed: "De vernieuwing is niet gestart",
     offFailed: "Automatische certificaten zijn niet uitgezet",
+  },
+  otlp: {
+    title: "Logexport (OpenTelemetry)",
+    intro: "Stuur de logs van het board via OTLP/HTTP naar uw logserver.",
+    on: "Aan",
+    off: "Uit",
+    setUp: "Logexport instellen",
+    change: "Instellingen wijzigen",
+    enable: "De logs versturen",
+    endpoint: "Adres (volledige URL)",
+    exampleCollector: "OpenTelemetry Collector:",
+    exampleVictoria: "VictoriaLogs:",
+    secretsNote:
+      "Zet geheimen in een header, niet in het adres: het board toont het adres en bewaart het in een back-up van de instellingen.",
+    caField: "CA-certificaat (PEM-tekst)",
+    caHint: "Optioneel. Laat leeg om de CA-lijst van het board te gebruiken.",
+    caStored: "Er is een certificaat opgeslagen.",
+    caRemove: "Certificaat verwijderen",
+    caKeep: "Opgeslagen certificaat houden",
+    caFile: "Bestand kiezen",
+    fileFailed: "Het bestand kon niet worden gelezen.",
+    headers: "Headers",
+    headersStored: "Opgeslagen: {{names}}",
+    headersKeep: "Opgeslagen headers houden",
+    headersReplace: "Allemaal vervangen",
+    headersRemove: "Verwijderen",
+    headerName: "Naam",
+    headerValue: "Waarde (geheim)",
+    headerAdd: "Header toevoegen",
+    headerDrop: "Header {{number}} verwijderen",
+    headerHint: "Na het opslaan toont het board een waarde nooit meer.",
+    headersDropped:
+      "De server of de CA is veranderd, dus het board verwijdert de opgeslagen headers. Voer ze opnieuw in.",
+    plainText:
+      "Met http:// kan iedereen onderweg in het netwerk de headers lezen. Gebruik https:// als dat kan.",
+    kernel: "Ook kernelmeldingen versturen",
+    test: "Testregel versturen",
+    testing: "Testregel wordt verstuurd…",
+    testOk: "De server heeft de testregel geaccepteerd.",
+    testBad: "De testregel is niet geaccepteerd.",
+    testStatus: "HTTP-status: {{status}}",
+    testBusy:
+      "Het board heeft de test niet gestart. Misschien loopt er al een.",
+    testFailed: "De test is niet uitgevoerd",
+    waiting: "Wachtend",
+    sent: "Verstuurd",
+    dropped: "Weggevallen",
+    lastSuccess: "Laatste keer gelukt",
+    lastError: "Laatste fout",
+    never: "Geen",
+    readFailed: "Het board gaf de status niet.",
+    saved: "Instellingen voor logexport opgeslagen.",
+    saveFailed: "De instellingen zijn niet opgeslagen",
+    changedMeanwhile:
+      "De instellingen zijn intussen veranderd, dus er is niets opgeslagen. Als u de nieuwe instellingen laadt, verdwijnt wat u hier hebt ingevuld.",
+    loadNew: "Nieuwe instellingen laden",
+    saveAnyway: "Toch opslaan",
+    caOtherHost:
+      "Het opgeslagen CA-certificaat blijft, en het board vertrouwt dan geen ander. Gebruikt de nieuwe server het niet, kies dan “Certificaat verwijderen”.",
+    problems: {
+      url: "Vul een volledig adres in dat met http:// of https:// begint.",
+      userInfo:
+        "Haal de gebruikersnaam en het wachtwoord uit het adres. Zet ze in een header.",
+      privateKey:
+        "Dat was een privésleutel. Die is niet verzonden en het veld is leeggemaakt. Voeg alleen het certificaat toe.",
+      headerHalf: "Vul de naam en de waarde van de header in.",
+      headerName: "Een headernaam heeft geen spaties en geen dubbele punt.",
+      headerTwice: "Elke headernaam mag maar één keer voorkomen.",
+    },
   },
   sshKeys: {
     title: "SSH-sleutels",

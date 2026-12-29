@@ -4,11 +4,16 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import axios from "axios";
+import { useEffect } from "react";
 
 import { useAxiosWithAuth } from "./_core";
 import { ACME_PATH, acmePollMs, acmeState } from "./acme.ts";
 import { daemonReason } from "./bmcdMessage.ts";
-import { nodesOnReboot, type RebootNodes } from "./boardRevision";
+import {
+  nodesOnReboot,
+  rebootAnswerStaleTime,
+  type RebootNodes,
+} from "./boardRevision";
 import { sdCardPresent } from "./firmwarePage";
 import {
   type APIResponse,
@@ -16,6 +21,12 @@ import {
   legacyGet,
   requireDaemon,
 } from "./legacy.ts";
+import {
+  OTLP_IDLE_POLL_MS,
+  OTLP_PATH,
+  OTLP_POLL_MS,
+  otlpState,
+} from "./otlp.ts";
 import { type DaemonTime } from "./pendingChange.ts";
 import {
   POLL_TIMEOUT_MS,
@@ -1579,6 +1590,71 @@ export function useTlsAcmeQuery() {
 }
 
 /**
+ * Log export over OTLP/HTTP: the settings and what was sent. `null` from a
+ * daemon that has no such endpoint. Read again while export is on, more slowly
+ * while it is off, and when the window gets the focus: the settings may have
+ * been changed from elsewhere.
+ */
+export function useOtlpQuery() {
+  const api = useAxiosWithAuth();
+
+  const query = useQuery({
+    queryKey: ["otlp"],
+    queryFn: async () => {
+      try {
+        const { data } = await api.get<unknown>(OTLP_PATH, {
+          timeout: POLL_TIMEOUT_MS,
+        });
+        return otlpState(data);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+          return null;
+        }
+        throw error;
+      }
+    },
+    retry: false,
+    refetchInterval: (query) => {
+      const state = query.state.data;
+      if (!state) return false;
+      return state.enabled ? OTLP_POLL_MS : OTLP_IDLE_POLL_MS;
+    },
+  });
+
+  // The query library sees a tab that is hidden and shown, not a window that
+  // was left for a terminal beside it and clicked again.
+  const present = Boolean(query.data);
+  const { refetch } = query;
+  useEffect(() => {
+    if (!present) return;
+    const read = () => void refetch({ cancelRefetch: false });
+    window.addEventListener("focus", read);
+    return () => window.removeEventListener("focus", read);
+  }, [present, refetch]);
+
+  return query;
+}
+
+/**
+ * The log export settings as the board has them now, for a form that must not
+ * overwrite a change it has not seen.
+ */
+export function useReadOtlp() {
+  const api = useAxiosWithAuth();
+  const queryClient = useQueryClient();
+
+  return async () => {
+    const { data } = await api.get<unknown>(OTLP_PATH, {
+      timeout: POLL_TIMEOUT_MS,
+    });
+    const state = otlpState(data);
+    if (!state) throw new Error("unexpected answer");
+    queryClient.setQueryData(["otlp"], state);
+    return state;
+  };
+}
+
+/**
  * Where the board keeps its settings, and whether they will survive a reboot
  * (daemon 2.42.0 and later).
  *
@@ -1610,11 +1686,12 @@ export function useStorageQuery() {
 }
 
 /**
- * What a BMC reboot does to the nodes on this board, from the revision `about`
+ * What a BMC restart does to the nodes on this board, from the revision `about`
  * reports. Not the suspense query the Info page uses: a dialog that cannot
  * learn the revision (a daemon that will not say, a board still on its first
- * password) must fall back to `unknown`, which says both things, and not blank
- * the page it sits on. Asked once and kept; the revision does not change.
+ * password) must fall back to `unknown`, which holds for both boards, and not
+ * blank the page it sits on. A known revision is asked once and kept; see
+ * `rebootAnswerStaleTime`.
  */
 export function useRebootNodesQuery() {
   const api = useAxiosWithAuth();
@@ -1634,7 +1711,7 @@ export function useRebootNodesQuery() {
       }
     },
     retry: false,
-    staleTime: Infinity,
+    staleTime: (query) => rebootAnswerStaleTime(query.state.data),
     refetchOnWindowFocus: false,
   });
 }

@@ -193,22 +193,23 @@ const translations = {
   },
   rebootNodes: {
     modalKeep:
-      "BMC uruchamia się ponownie. Moduły obliczeniowe działają dalej – znikają tylko ten interfejs, API i konsole, na około pół minuty.",
+      "BMC uruchamia się ponownie. Węzły działają dalej, ale na około pół minuty tracą sieć. Ta strona, API i konsole znikają na ten sam czas.",
     modal24:
-      "BMC uruchamia się ponownie. W Turing Pi 2 v2.4 restart BMC wyłącza i włącza też wszystkie cztery węzły; najpierw je wyłącz. Ten interfejs, API i konsole znikają na około pół minuty.",
+      "BMC uruchamia się ponownie. Węzły na około pół minuty tracą sieć, a ta strona, API i konsole znikają na ten sam czas. Z firmware v2.65.0 lub nowszym węzły zwykle zachowują zasilanie, ale w Turing Pi 2 v2.4 nie jest to pewne. Wyłącz je najpierw, jeśli utrata zasilania mogłaby zaszkodzić.",
     modalUnknown:
-      "BMC uruchamia się ponownie. W Turing Pi 2 v2.5 moduły obliczeniowe działają dalej, ale w v2.4 restart BMC wyłącza i włącza też wszystkie cztery węzły, więc najpierw je wyłącz. Ten interfejs, API i konsole znikają na około pół minuty.",
-    noteKeep: "Moduły obliczeniowe działają dalej podczas restartu BMC.",
+      "BMC uruchamia się ponownie. Węzły na około pół minuty tracą sieć, a ta strona, API i konsole znikają na ten sam czas. W Turing Pi 2 v2.5 węzły zachowują zasilanie. W v2.4 nie jest to pewne, więc wyłącz je najpierw, jeśli utrata zasilania mogłaby zaszkodzić.",
+    noteKeep:
+      "Podczas restartu BMC węzły działają dalej, ale na około pół minuty tracą sieć.",
     note24:
-      "W Turing Pi 2 v2.4 restart BMC wyłącza i włącza też wszystkie cztery węzły; najpierw je wyłącz.",
+      "Restart BMC odcina węzły od sieci na około pół minuty. Z firmware v2.65.0 lub nowszym zwykle zachowują zasilanie, ale w Turing Pi 2 v2.4 nie jest to pewne; wyłącz je najpierw, jeśli utrata zasilania mogłaby zaszkodzić.",
     noteUnknown:
-      "Restart BMC pozostawia moduły obliczeniowe włączone w Turing Pi 2 v2.5, ale w v2.4 wyłącza i włącza wszystkie cztery węzły.",
+      "Restart BMC odcina węzły od sieci na około pół minuty. W Turing Pi 2 v2.5 zachowują zasilanie; w v2.4 nie jest to pewne, więc wyłącz je najpierw, jeśli utrata zasilania mogłaby zaszkodzić.",
     upgradeKeep:
-      "BMC uruchomi się ponownie i wystartuje przygotowany obraz. Moduły obliczeniowe działają dalej. Jeśli nowy obraz nie wstanie poprawnie, płyta wróci do obecnego.",
+      "BMC uruchomi się ponownie i wystartuje przygotowany obraz. Węzły działają dalej, ale na około pół minuty tracą sieć. Jeśli nowy obraz nie wstanie poprawnie, płyta wróci do obecnego.",
     upgrade24:
-      "BMC uruchomi się ponownie i wystartuje przygotowany obraz. W Turing Pi 2 v2.4 restart BMC wyłącza i włącza też wszystkie cztery węzły; najpierw je wyłącz. Jeśli nowy obraz nie wstanie poprawnie, płyta wróci do obecnego.",
+      "BMC uruchomi się ponownie i wystartuje przygotowany obraz. Węzły na około pół minuty tracą sieć. Z firmware v2.65.0 lub nowszym zwykle zachowują zasilanie, ale w Turing Pi 2 v2.4 nie jest to pewne. Wyłącz je najpierw, jeśli utrata zasilania mogłaby zaszkodzić. Jeśli nowy obraz nie wstanie poprawnie, płyta wróci do obecnego.",
     upgradeUnknown:
-      "BMC uruchomi się ponownie i wystartuje przygotowany obraz. W Turing Pi 2 v2.5 moduły obliczeniowe działają dalej, ale w v2.4 restart BMC wyłącza i włącza też wszystkie cztery węzły, więc najpierw je wyłącz. Jeśli nowy obraz nie wstanie poprawnie, płyta wróci do obecnego.",
+      "BMC uruchomi się ponownie i wystartuje przygotowany obraz. Węzły na około pół minuty tracą sieć. W Turing Pi 2 v2.5 zachowują zasilanie. W v2.4 nie jest to pewne, więc wyłącz je najpierw, jeśli utrata zasilania mogłaby zaszkodzić. Jeśli nowy obraz nie wstanie poprawnie, płyta wróci do obecnego.",
   },
   storage: {
     unmounted:
@@ -228,10 +229,6 @@ const translations = {
       "Ustawienia zapisane na tym woluminie – konfiguracja sieci, certyfikaty, nazwy węzłów i dane aplikacji – zostaną trwale usunięte i nie będzie można ich odzyskać. Teraz się nie wczytują, ale wciąż tam są, dopóki tego nie zrobisz.",
     repairTryReboot:
       "Montowanie mogło zawieść tylko ten jeden raz, więc najpierw spróbuj zwykłego restartu. Naprawiaj tylko wtedy, gdy komunikat wróci.",
-    repairNodes:
-      "W Turing Pi 2 v2.4 restart BMC wyłącza i włącza też wszystkie cztery węzły, więc najpierw je wyłącz.",
-    repairNodesUnknown:
-      "W Turing Pi 2 v2.4 restart BMC wyłącza i włącza też wszystkie cztery węzły, więc najpierw je wyłącz; w v2.5 węzły działają dalej.",
     repairStarted: "Wolumin ustawień jest usuwany, a płyta się restartuje.",
     repairFailed: "Nie udało się naprawić pamięci ustawień",
   },
@@ -722,6 +719,73 @@ const translations = {
     saveFailed: "Ustawienia nie zostały zapisane",
     renewFailed: "Odnawianie nie zostało rozpoczęte",
     offFailed: "Automatyczne certyfikaty nie zostały wyłączone",
+  },
+  otlp: {
+    title: "Eksport logów (OpenTelemetry)",
+    intro: "Wysyłaj logi płytki na swój serwer logów przez OTLP/HTTP.",
+    on: "Włączone",
+    off: "Wyłączone",
+    setUp: "Skonfiguruj eksport logów",
+    change: "Zmień ustawienia",
+    enable: "Wysyłaj logi",
+    endpoint: "Adres (pełny URL)",
+    exampleCollector: "OpenTelemetry Collector:",
+    exampleVictoria: "VictoriaLogs:",
+    secretsNote:
+      "Sekrety wpisuj w nagłówku, nie w adresie: płytka pokazuje adres i zapisuje go w kopii zapasowej ustawień.",
+    caField: "Certyfikat CA (tekst PEM)",
+    caHint: "Opcjonalne. Puste pole oznacza listę CA płytki.",
+    caStored: "Certyfikat jest zapisany.",
+    caRemove: "Usuń certyfikat",
+    caKeep: "Zachowaj zapisany certyfikat",
+    caFile: "Wybierz plik",
+    fileFailed: "Nie udało się odczytać pliku.",
+    headers: "Nagłówki",
+    headersStored: "Zapisane: {{names}}",
+    headersKeep: "Zachowaj zapisane nagłówki",
+    headersReplace: "Zastąp wszystkie",
+    headersRemove: "Usuń je",
+    headerName: "Nazwa",
+    headerValue: "Wartość (tajna)",
+    headerAdd: "Dodaj nagłówek",
+    headerDrop: "Usuń nagłówek {{number}}",
+    headerHint: "Po zapisaniu płytka nigdy więcej nie pokaże wartości.",
+    headersDropped:
+      "Serwer lub CA się zmieniły, więc płytka usunie zapisane nagłówki. Wpisz je ponownie.",
+    plainText:
+      "Przy http:// każdy po drodze w sieci może odczytać nagłówki. Jeśli możesz, użyj https://.",
+    kernel: "Wysyłaj też komunikaty jądra",
+    test: "Wyślij linię testową",
+    testing: "Wysyłanie linii testowej…",
+    testOk: "Serwer przyjął linię testową.",
+    testBad: "Linia testowa nie została przyjęta.",
+    testStatus: "Status HTTP: {{status}}",
+    testBusy: "Płytka nie rozpoczęła testu. Być może jeden już trwa.",
+    testFailed: "Test się nie odbył",
+    waiting: "Oczekujące",
+    sent: "Wysłane",
+    dropped: "Odrzucone",
+    lastSuccess: "Ostatni sukces",
+    lastError: "Ostatni błąd",
+    never: "Brak",
+    readFailed: "Płytka nie podała stanu.",
+    saved: "Zapisano ustawienia eksportu logów.",
+    saveFailed: "Ustawienia nie zostały zapisane",
+    changedMeanwhile:
+      "Ustawienia zmieniły się w międzyczasie, więc nic nie zapisano. Wczytanie nowych ustawień zastąpi to, co tu wpisano.",
+    loadNew: "Wczytaj nowe ustawienia",
+    saveAnyway: "Zapisz mimo to",
+    caOtherHost:
+      "Zapisany certyfikat CA zostaje, a płytka nie ufa wtedy żadnemu innemu. Jeśli nowy serwer go nie używa, wybierz „Usuń certyfikat”.",
+    problems: {
+      url: "Wpisz pełny adres zaczynający się od http:// lub https://.",
+      userInfo: "Usuń nazwę użytkownika i hasło z adresu. Wpisz je w nagłówku.",
+      privateKey:
+        "To był klucz prywatny. Nie został wysłany, a pole wyczyszczono. Dodaj tylko certyfikat.",
+      headerHalf: "Wpisz nazwę i wartość nagłówka.",
+      headerName: "Nazwa nagłówka nie ma spacji ani dwukropka.",
+      headerTwice: "Każdej nazwy nagłówka można użyć tylko raz.",
+    },
   },
   sshKeys: {
     title: "Klucze SSH",

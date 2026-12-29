@@ -190,22 +190,22 @@ const translations = {
   },
   rebootNodes: {
     modalKeep:
-      "BMC 将重启。计算模块全程保持运行，只有此界面、API 和控制台会消失约半分钟。",
+      "BMC 将重启。节点保持运行，但会断网约半分钟。此页面、API 和控制台在同一时间内也无法使用。",
     modal24:
-      "BMC 将重启。在 Turing Pi 2 v2.4 上，BMC 重启还会让全部四个节点断电再上电，请先将它们关机。此界面、API 和控制台会消失约半分钟。",
+      "BMC 将重启。节点会断网约半分钟，此页面、API 和控制台在同一时间内也无法使用。固件为 v2.65.0 或更新版本时，节点通常不会断电，但在 Turing Pi 2 v2.4 上无法保证。如果断电会造成损失，请先将它们关机。",
     modalUnknown:
-      "BMC 将重启。在 Turing Pi 2 v2.5 上计算模块保持运行，但在 v2.4 上，BMC 重启还会让全部四个节点断电再上电，请先将它们关机。此界面、API 和控制台会消失约半分钟。",
-    noteKeep: "BMC 重启期间计算模块保持运行。",
+      "BMC 将重启。节点会断网约半分钟，此页面、API 和控制台在同一时间内也无法使用。在 Turing Pi 2 v2.5 上节点不会断电。在 v2.4 上无法保证，如果断电会造成损失，请先将它们关机。",
+    noteKeep: "BMC 重启期间节点保持运行，但会断网约半分钟。",
     note24:
-      "在 Turing Pi 2 v2.4 上，BMC 重启还会让全部四个节点断电再上电，请先将它们关机。",
+      "BMC 重启会使节点断网约半分钟。固件为 v2.65.0 或更新版本时，节点通常不会断电，但在 Turing Pi 2 v2.4 上无法保证；如果断电会造成损失，请先将它们关机。",
     noteUnknown:
-      "BMC 重启在 Turing Pi 2 v2.5 上不影响计算模块的运行，但在 v2.4 上会让全部四个节点断电再上电。",
+      "BMC 重启会使节点断网约半分钟。在 Turing Pi 2 v2.5 上节点不会断电；在 v2.4 上无法保证，如果断电会造成损失，请先将它们关机。",
     upgradeKeep:
-      "BMC 将重启并启动已暂存的镜像。计算模块全程保持运行。如果新镜像未能正常启动，主板会回退到当前镜像。",
+      "BMC 将重启并启动已暂存的镜像。节点保持运行，但会断网约半分钟。如果新镜像未能正常启动，主板会回退到当前镜像。",
     upgrade24:
-      "BMC 将重启并启动已暂存的镜像。在 Turing Pi 2 v2.4 上，BMC 重启还会让全部四个节点断电再上电，请先将它们关机。如果新镜像未能正常启动，主板会回退到当前镜像。",
+      "BMC 将重启并启动已暂存的镜像。节点会断网约半分钟。固件为 v2.65.0 或更新版本时，节点通常不会断电，但在 Turing Pi 2 v2.4 上无法保证。如果断电会造成损失，请先将它们关机。如果新镜像未能正常启动，主板会回退到当前镜像。",
     upgradeUnknown:
-      "BMC 将重启并启动已暂存的镜像。在 Turing Pi 2 v2.5 上计算模块保持运行，但在 v2.4 上，BMC 重启还会让全部四个节点断电再上电，请先将它们关机。如果新镜像未能正常启动，主板会回退到当前镜像。",
+      "BMC 将重启并启动已暂存的镜像。节点会断网约半分钟。在 Turing Pi 2 v2.5 上节点不会断电。在 v2.4 上无法保证，如果断电会造成损失，请先将它们关机。如果新镜像未能正常启动，主板会回退到当前镜像。",
   },
   storage: {
     unmounted:
@@ -225,10 +225,6 @@ const translations = {
       "保存在该卷上的设置——网络配置、证书、节点名称和应用数据——将被永久删除，且无法恢复。它们现在没有被加载，但在您执行此操作之前仍然存在。",
     repairTryReboot:
       "挂载可能只是这一次失败，所以请先尝试普通重启。只有提示再次出现时才进行修复。",
-    repairNodes:
-      "在 Turing Pi 2 v2.4 上，BMC 重启还会让全部四个节点断电再上电，请先将它们关机。",
-    repairNodesUnknown:
-      "在 Turing Pi 2 v2.4 上，BMC 重启还会让全部四个节点断电再上电，请先将它们关机；在 v2.5 上节点保持运行。",
     repairStarted: "正在删除设置卷，主板正在重启。",
     repairFailed: "无法修复设置存储",
   },
@@ -687,6 +683,72 @@ const translations = {
     saveFailed: "设置未保存",
     renewFailed: "续期未开始",
     offFailed: "自动证书未关闭",
+  },
+  otlp: {
+    title: "日志导出 (OpenTelemetry)",
+    intro: "通过 OTLP/HTTP 将开发板日志发送到您的日志服务器。",
+    on: "已开启",
+    off: "已关闭",
+    setUp: "设置日志导出",
+    change: "修改设置",
+    enable: "发送日志",
+    endpoint: "地址（完整 URL）",
+    exampleCollector: "OpenTelemetry Collector：",
+    exampleVictoria: "VictoriaLogs：",
+    secretsNote:
+      "机密信息请放在请求头中，不要放在地址里：开发板会显示地址，并将其保存到设置备份中。",
+    caField: "CA 证书（PEM 文本）",
+    caHint: "可选。留空则使用开发板自带的 CA 列表。",
+    caStored: "已保存一个证书。",
+    caRemove: "删除证书",
+    caKeep: "保留已保存的证书",
+    caFile: "选择文件",
+    fileFailed: "无法读取该文件。",
+    headers: "请求头",
+    headersStored: "已保存：{{names}}",
+    headersKeep: "保留已保存的请求头",
+    headersReplace: "全部替换",
+    headersRemove: "删除",
+    headerName: "名称",
+    headerValue: "值（机密）",
+    headerAdd: "添加请求头",
+    headerDrop: "删除第 {{number}} 个请求头",
+    headerHint: "保存后，开发板不会再显示请求头的值。",
+    headersDropped:
+      "服务器或 CA 已更改，开发板将删除已保存的请求头。请重新输入。",
+    plainText:
+      "使用 http:// 时，网络路径上的任何人都能读到请求头。请尽量使用 https://。",
+    kernel: "同时发送内核消息",
+    test: "发送测试行",
+    testing: "正在发送测试行…",
+    testOk: "服务器已接收测试行。",
+    testBad: "测试行未被接收。",
+    testStatus: "HTTP 状态码：{{status}}",
+    testBusy: "开发板没有开始测试。可能已有测试正在进行。",
+    testFailed: "测试未运行",
+    waiting: "等待发送",
+    sent: "已发送",
+    dropped: "已丢弃",
+    lastSuccess: "上次成功",
+    lastError: "上次错误",
+    never: "无",
+    readFailed: "开发板未返回状态。",
+    saved: "日志导出设置已保存。",
+    saveFailed: "设置未保存",
+    changedMeanwhile:
+      "设置在此期间已被更改，因此未保存任何内容。加载新设置会替换您在此处填写的内容。",
+    loadNew: "加载新设置",
+    saveAnyway: "仍然保存",
+    caOtherHost:
+      "已保存的 CA 证书会保留，开发板将只信任它。如果新服务器不使用该证书，请选择“删除证书”。",
+    problems: {
+      url: "请输入以 http:// 或 https:// 开头的完整地址。",
+      userInfo: "请从地址中去掉用户名和密码，改放在请求头中。",
+      privateKey: "这是私钥。它没有被发送，输入框已清空。请只添加证书。",
+      headerHalf: "请同时输入请求头的名称和值。",
+      headerName: "请求头名称不能包含空格和冒号。",
+      headerTwice: "每个请求头名称只能使用一次。",
+    },
   },
   sshKeys: {
     title: "SSH 密钥",

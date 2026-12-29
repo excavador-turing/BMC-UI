@@ -140,20 +140,56 @@ function storageFixtureName(): string {
 }
 
 /**
- * The captured board is a v2.5, whose nodes keep running through a BMC reboot.
- * `?board=v2.4` reports a v2.4 revision instead, to show the reboot dialogs
- * that warn the nodes are power-cycled. A written change to one field of a
+ * Log export is off and not set up, so that the demo offers the form.
+ * `?otlp=on` shows a board that exports, with a stored CA and header. Both are
+ * written fixtures, not captures, with example names only.
+ */
+function otlpFixtureName(): string {
+  const otlp = new URLSearchParams(window.location.search).get("otlp");
+  return otlp === "on" ? "otlp_on" : "otlp";
+}
+
+/**
+ * The captured board is a v2.5, whose nodes keep their power through a BMC
+ * reboot. `?board=v2.4` reports a v2.4 revision instead, to show the reboot
+ * dialogs that warn a node may lose power, and `?board=unknown` an empty one,
+ * as a board whose EEPROM holds none. A written change to one field of a
  * capture, not a capture.
  */
 function aboutFixture(): unknown {
   const captured = fixture("about");
   const board = new URLSearchParams(window.location.search).get("board");
-  if (board !== "v2.4") return captured;
+  if (board !== "v2.4" && board !== "unknown") return captured;
   const copy = structuredClone(captured) as {
     response?: { result?: { board_revision?: string } }[];
   };
   const result = copy.response?.[0]?.result;
-  if (result) result.board_revision = "v2.4.1";
+  if (result) result.board_revision = board === "v2.4" ? "v2.4.1" : "";
+  return copy;
+}
+
+/**
+ * The captured nodes have no names. `?names=demo` gives them made-up ones,
+ * one of them long, to show where the interface puts a node's own name.
+ */
+const DEMO_NODE_NAMES = [
+  "my-name",
+  "build-runner",
+  "storage-node-with-a-very-long-name",
+  "gpu",
+];
+
+function nodeInfoFixture(): unknown {
+  const captured = fixture("node_info");
+  if (new URLSearchParams(window.location.search).get("names") !== "demo") {
+    return captured;
+  }
+  const copy = structuredClone(captured) as {
+    response?: { result?: { name?: string | null }[] }[];
+  };
+  copy.response?.[0]?.result?.forEach((node, i) => {
+    node.name = DEMO_NODE_NAMES[i];
+  });
   return copy;
 }
 
@@ -322,7 +358,9 @@ export const demoAdapter: AxiosAdapter = (config) => {
           ? aboutFixture()
           : name === "info"
             ? infoFixture()
-            : firmwareFixture(name);
+            : name === "node_info"
+              ? nodeInfoFixture()
+              : firmwareFixture(name);
       if (data !== undefined) return reply(config, 200, data);
       // An honest miss, in the legacy envelope, so the page says what it lacks
       // rather than rendering a skeleton forever.
@@ -371,6 +409,8 @@ export const demoAdapter: AxiosAdapter = (config) => {
     "/bmc/tls/certificate": "tls_certificate",
     // Off, so that the demo offers the form.
     "/bmc/tls/acme": "tls_acme",
+    // Written, not captured; see `otlpFixtureName`.
+    "/bmc/otlp": otlpFixtureName(),
     "/bmc/access": "access",
     // Written, not captured: a real board's keys name its owners.
     "/bmc/access/ssh-keys": "ssh_keys",

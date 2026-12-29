@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import ConfigBackup from "@/components/ConfigBackup";
 import LoadingButton from "@/components/LoadingButton";
+import OtlpCard from "@/components/OtlpCard";
 import RebootModal from "@/components/RebootModal";
 import InfoSkeleton from "@/components/skeletons/info";
 import SyslogCard from "@/components/SyslogCard";
@@ -99,8 +100,9 @@ export function Settings() {
         <Card>
           <CardHeader>
             <CardTitle>{t("info.bmc")}</CardTitle>
-            {/* The reboot cuts the BMC, not the compute modules. People assume
-              otherwise and hesitate over a button that is safe, so say it. */}
+            {/* What the restart does to the compute modules: their network
+              drops on every board, and their power differs by revision. Said
+              before the button is pressed. */}
             <CardDescription>{copy.note}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -138,7 +140,10 @@ export function Settings() {
         <ConfigBackup />
         <SyslogCard />
       </div>
-      <TimeCard />
+      <div className="flex flex-col gap-6">
+        <TimeCard />
+        <OtlpCard />
+      </div>
 
       <RebootModal
         isOpen={rebootModalOpened}

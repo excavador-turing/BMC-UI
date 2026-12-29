@@ -17,6 +17,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   limits: the lines are plaintext, a name typed at a failed login is in
   that log, and UDP can lose boot lines. On a daemon without
   `GET /api/bmc/syslog` the card is hidden.
+- A "Log export (OpenTelemetry)" card on Maintenance. It sends the board's logs
+  to an OpenTelemetry collector or to VictoriaLogs over OTLP/HTTP. The export is
+  off until you turn it on. You set the address, a CA certificate and headers,
+  and can send a test line. The card shows what was sent and the last error.
+  Header values are never shown again. On a board without this feature the card
+  is hidden. For the idea
+  [#22](https://github.com/excavador-turing/BMC-Firmware/discussions/22).
+
+## [v4.16.1] — 2026-12-28
+
+### Fixed
+
+- The newer tabs of the Switch page now show each node's own name (set under
+  Power Control) beside its port, as the Ports tab does: traffic and its data
+  flow, errors and drops, MAC addresses and their port filter, and limits and
+  priority. Thank you to maximede, who reported it on Discord.
+- The dialogs that restart the BMC said that only the web page, the API and the
+  consoles go away. On every board the nodes also lose their network for about
+  half a minute, and the text says so now, also in the dialog that repairs the
+  settings storage. On a Turing Pi 2 v2.4 with firmware v2.65.0 or newer the
+  nodes normally keep their power, but this is not certain: shut them down first
+  if a power loss would do harm. Thank you to maximede, who reported this too.
+- A dialog could keep the text for an unknown board revision until the page was
+  loaded again, after the board gave no revision once. It asks again now.
 
 ## [v4.16.0] — 2026-12-28
 

@@ -195,23 +195,23 @@ const translations = {
   },
   rebootNodes: {
     modalKeep:
-      "El BMC se reinicia. Los módulos de cómputo siguen funcionando; solo desaparecen esta interfaz, la API y las consolas, durante aproximadamente medio minuto.",
+      "El BMC se reinicia. Los nodos siguen funcionando, pero se quedan sin red durante aproximadamente medio minuto. Esta página, la API y las consolas desaparecen durante el mismo tiempo.",
     modal24:
-      "El BMC se reinicia. En una Turing Pi 2 v2.4, el reinicio del BMC también apaga y enciende los cuatro nodos; apáguelos antes. Esta interfaz, la API y las consolas desaparecen durante aproximadamente medio minuto.",
+      "El BMC se reinicia. Los nodos se quedan sin red durante aproximadamente medio minuto, y esta página, la API y las consolas desaparecen durante el mismo tiempo. Con el firmware v2.65.0 o posterior, los nodos normalmente siguen con alimentación, pero en una Turing Pi 2 v2.4 no es seguro. Apáguelos antes si un corte de corriente pudiera causar daños.",
     modalUnknown:
-      "El BMC se reinicia. En una Turing Pi 2 v2.5 los módulos de cómputo siguen funcionando, pero en una v2.4 el reinicio del BMC también apaga y enciende los cuatro nodos, así que apáguelos antes. Esta interfaz, la API y las consolas desaparecen durante aproximadamente medio minuto.",
+      "El BMC se reinicia. Los nodos se quedan sin red durante aproximadamente medio minuto, y esta página, la API y las consolas desaparecen durante el mismo tiempo. En una Turing Pi 2 v2.5 los nodos siguen con alimentación. En una v2.4 no es seguro, así que apáguelos antes si un corte de corriente pudiera causar daños.",
     noteKeep:
-      "Los módulos de cómputo siguen funcionando durante un reinicio del BMC.",
+      "Durante un reinicio del BMC los nodos siguen funcionando, pero se quedan sin red durante aproximadamente medio minuto.",
     note24:
-      "En una Turing Pi 2 v2.4, el reinicio del BMC también apaga y enciende los cuatro nodos; apáguelos antes.",
+      "Un reinicio del BMC deja los nodos sin red durante aproximadamente medio minuto. Con el firmware v2.65.0 o posterior normalmente siguen con alimentación, pero en una Turing Pi 2 v2.4 no es seguro; apáguelos antes si un corte de corriente pudiera causar daños.",
     noteUnknown:
-      "Un reinicio del BMC deja funcionando los módulos de cómputo en una Turing Pi 2 v2.5, pero apaga y enciende los cuatro nodos en una v2.4.",
+      "Un reinicio del BMC deja los nodos sin red durante aproximadamente medio minuto. En una Turing Pi 2 v2.5 siguen con alimentación; en una v2.4 no es seguro, así que apáguelos antes si un corte de corriente pudiera causar daños.",
     upgradeKeep:
-      "El BMC se reinicia y arranca la imagen preparada. Los módulos de cómputo siguen funcionando. Si la nueva imagen no arranca correctamente, la placa vuelve a la actual.",
+      "El BMC se reinicia y arranca la imagen preparada. Los nodos siguen funcionando, pero se quedan sin red durante aproximadamente medio minuto. Si la nueva imagen no arranca correctamente, la placa vuelve a la actual.",
     upgrade24:
-      "El BMC se reinicia y arranca la imagen preparada. En una Turing Pi 2 v2.4, el reinicio del BMC también apaga y enciende los cuatro nodos; apáguelos antes. Si la nueva imagen no arranca correctamente, la placa vuelve a la actual.",
+      "El BMC se reinicia y arranca la imagen preparada. Los nodos se quedan sin red durante aproximadamente medio minuto. Con el firmware v2.65.0 o posterior normalmente siguen con alimentación, pero en una Turing Pi 2 v2.4 no es seguro. Apáguelos antes si un corte de corriente pudiera causar daños. Si la nueva imagen no arranca correctamente, la placa vuelve a la actual.",
     upgradeUnknown:
-      "El BMC se reinicia y arranca la imagen preparada. En una Turing Pi 2 v2.5 los módulos de cómputo siguen funcionando, pero en una v2.4 el reinicio del BMC también apaga y enciende los cuatro nodos, así que apáguelos antes. Si la nueva imagen no arranca correctamente, la placa vuelve a la actual.",
+      "El BMC se reinicia y arranca la imagen preparada. Los nodos se quedan sin red durante aproximadamente medio minuto. En una Turing Pi 2 v2.5 siguen con alimentación. En una v2.4 no es seguro, así que apáguelos antes si un corte de corriente pudiera causar daños. Si la nueva imagen no arranca correctamente, la placa vuelve a la actual.",
   },
   storage: {
     unmounted:
@@ -231,10 +231,6 @@ const translations = {
       "Los ajustes guardados en ese volumen —configuración de red, certificados, nombres de nodos y datos de aplicaciones— se borran de forma permanente y no se pueden recuperar. Ahora no se cargan, pero siguen ahí hasta que haga esto.",
     repairTryReboot:
       "Puede que el montaje fallara solo esta vez, así que pruebe primero un reinicio simple. Repare solo si el aviso vuelve.",
-    repairNodes:
-      "En una Turing Pi 2 v2.4, el reinicio del BMC también apaga y enciende los cuatro nodos, así que apáguelos antes.",
-    repairNodesUnknown:
-      "En una Turing Pi 2 v2.4, el reinicio del BMC también apaga y enciende los cuatro nodos, así que apáguelos antes; en una v2.5 los nodos siguen funcionando.",
     repairStarted:
       "Se está eliminando el volumen de ajustes y la placa se está reiniciando.",
     repairFailed: "No se pudo reparar el almacenamiento de ajustes",
@@ -728,6 +724,75 @@ const translations = {
     saveFailed: "No se guardaron los ajustes",
     renewFailed: "No se inició la renovación",
     offFailed: "No se apagaron los certificados automáticos",
+  },
+  otlp: {
+    title: "Exportación de registros (OpenTelemetry)",
+    intro:
+      "Envíe los registros de la placa a su servidor de registros por OTLP/HTTP.",
+    on: "Encendido",
+    off: "Apagado",
+    setUp: "Configurar la exportación",
+    change: "Cambiar ajustes",
+    enable: "Enviar los registros",
+    endpoint: "Dirección (URL completa)",
+    exampleCollector: "OpenTelemetry Collector:",
+    exampleVictoria: "VictoriaLogs:",
+    secretsNote:
+      "Ponga los secretos en una cabecera, no en la dirección: la placa muestra la dirección y la guarda en la copia de seguridad de los ajustes.",
+    caField: "Certificado de la CA (texto PEM)",
+    caHint: "Opcional. Déjelo vacío para usar la lista de CA de la placa.",
+    caStored: "Hay un certificado guardado.",
+    caRemove: "Quitar el certificado",
+    caKeep: "Conservar el certificado guardado",
+    caFile: "Elegir un archivo",
+    fileFailed: "No se pudo leer el archivo.",
+    headers: "Cabeceras",
+    headersStored: "Guardadas: {{names}}",
+    headersKeep: "Conservar las cabeceras guardadas",
+    headersReplace: "Sustituirlas todas",
+    headersRemove: "Quitarlas",
+    headerName: "Nombre",
+    headerValue: "Valor (secreto)",
+    headerAdd: "Añadir cabecera",
+    headerDrop: "Quitar la cabecera {{number}}",
+    headerHint: "La placa no vuelve a mostrar un valor después de guardarlo.",
+    headersDropped:
+      "Cambió el servidor o la CA, así que la placa quitará las cabeceras guardadas. Escríbalas de nuevo.",
+    plainText:
+      "Con http://, cualquiera en el camino por la red puede leer las cabeceras. Use https:// si puede.",
+    kernel: "Enviar también los mensajes del kernel",
+    test: "Enviar una línea de prueba",
+    testing: "Enviando una línea de prueba…",
+    testOk: "El servidor aceptó la línea de prueba.",
+    testBad: "No se aceptó la línea de prueba.",
+    testStatus: "Estado HTTP: {{status}}",
+    testBusy: "La placa no inició la prueba. Puede que ya haya una en marcha.",
+    testFailed: "La prueba no se ejecutó",
+    waiting: "En espera",
+    sent: "Enviados",
+    dropped: "Descartados",
+    lastSuccess: "Último éxito",
+    lastError: "Último error",
+    never: "Ninguno",
+    readFailed: "La placa no dio el estado.",
+    saved: "Ajustes de exportación guardados.",
+    saveFailed: "No se guardaron los ajustes",
+    changedMeanwhile:
+      "Los ajustes cambiaron mientras tanto, así que no se guardó nada. Si carga los nuevos ajustes, se pierde lo que escribió aquí.",
+    loadNew: "Cargar los nuevos ajustes",
+    saveAnyway: "Guardar de todos modos",
+    caOtherHost:
+      "El certificado de CA guardado se queda, y la placa no confiará en ningún otro. Si el nuevo servidor no lo usa, elija «Quitar el certificado».",
+    problems: {
+      url: "Escriba una dirección completa que empiece por http:// o https://.",
+      userInfo:
+        "Quite el usuario y la contraseña de la dirección. Póngalos en una cabecera.",
+      privateKey:
+        "Eso era una clave privada. No se envió y se vació el campo. Añada solo el certificado.",
+      headerHalf: "Escriba el nombre y el valor de la cabecera.",
+      headerName: "Un nombre de cabecera no lleva espacios ni dos puntos.",
+      headerTwice: "Cada nombre de cabecera solo puede usarse una vez.",
+    },
   },
   sshKeys: {
     title: "Claves SSH",

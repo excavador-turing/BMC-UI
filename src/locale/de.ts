@@ -193,22 +193,23 @@ const translations = {
   },
   rebootNodes: {
     modalKeep:
-      "Der BMC startet neu. Die Compute-Module laufen dabei weiter – nur diese Oberfläche, die API und die Konsolen sind für etwa eine halbe Minute weg.",
+      "Der BMC startet neu. Die Knoten laufen weiter, verlieren aber für etwa eine halbe Minute ihr Netzwerk. Diese Oberfläche, die API und die Konsolen sind ebenso lange weg.",
     modal24:
-      "Der BMC startet neu. Bei einem Turing Pi 2 v2.4 schaltet ein BMC-Neustart auch alle vier Knoten aus und wieder ein; fahren Sie sie vorher herunter. Diese Oberfläche, die API und die Konsolen sind für etwa eine halbe Minute weg.",
+      "Der BMC startet neu. Die Knoten verlieren für etwa eine halbe Minute ihr Netzwerk; diese Oberfläche, die API und die Konsolen sind ebenso lange weg. Mit Firmware v2.65.0 oder neuer behalten die Knoten normalerweise ihren Strom, sicher ist das bei einem Turing Pi 2 v2.4 aber nicht. Fahren Sie sie vorher herunter, wenn ein Stromausfall Schaden anrichten würde.",
     modalUnknown:
-      "Der BMC startet neu. Bei einem Turing Pi 2 v2.5 laufen die Compute-Module dabei weiter, bei einem v2.4 schaltet ein BMC-Neustart aber auch alle vier Knoten aus und wieder ein; fahren Sie sie daher vorher herunter. Diese Oberfläche, die API und die Konsolen sind für etwa eine halbe Minute weg.",
-    noteKeep: "Die Compute-Module laufen während eines BMC-Neustarts weiter.",
+      "Der BMC startet neu. Die Knoten verlieren für etwa eine halbe Minute ihr Netzwerk; diese Oberfläche, die API und die Konsolen sind ebenso lange weg. Bei einem Turing Pi 2 v2.5 behalten die Knoten ihren Strom. Bei einem v2.4 ist das nicht sicher; fahren Sie sie daher vorher herunter, wenn ein Stromausfall Schaden anrichten würde.",
+    noteKeep:
+      "Während eines BMC-Neustarts laufen die Knoten weiter, verlieren aber für etwa eine halbe Minute ihr Netzwerk.",
     note24:
-      "Bei einem Turing Pi 2 v2.4 schaltet ein BMC-Neustart auch alle vier Knoten aus und wieder ein; fahren Sie sie vorher herunter.",
+      "Bei einem BMC-Neustart verlieren die Knoten für etwa eine halbe Minute ihr Netzwerk. Mit Firmware v2.65.0 oder neuer behalten sie normalerweise ihren Strom, sicher ist das bei einem Turing Pi 2 v2.4 aber nicht; fahren Sie sie vorher herunter, wenn ein Stromausfall Schaden anrichten würde.",
     noteUnknown:
-      "Ein BMC-Neustart lässt die Compute-Module bei einem Turing Pi 2 v2.5 weiterlaufen, schaltet bei einem v2.4 aber alle vier Knoten aus und wieder ein.",
+      "Bei einem BMC-Neustart verlieren die Knoten für etwa eine halbe Minute ihr Netzwerk. Bei einem Turing Pi 2 v2.5 behalten sie ihren Strom; bei einem v2.4 ist das nicht sicher, fahren Sie sie daher vorher herunter, wenn ein Stromausfall Schaden anrichten würde.",
     upgradeKeep:
-      "Der BMC startet neu und bootet das bereitgestellte Image. Die Compute-Module laufen dabei weiter. Kommt das neue Image nicht sauber hoch, bootet das Board zurück auf das jetzige.",
+      "Der BMC startet neu und bootet das bereitgestellte Image. Die Knoten laufen weiter, verlieren aber für etwa eine halbe Minute ihr Netzwerk. Kommt das neue Image nicht sauber hoch, bootet das Board zurück auf das jetzige.",
     upgrade24:
-      "Der BMC startet neu und bootet das bereitgestellte Image. Bei einem Turing Pi 2 v2.4 schaltet ein BMC-Neustart auch alle vier Knoten aus und wieder ein; fahren Sie sie vorher herunter. Kommt das neue Image nicht sauber hoch, bootet das Board zurück auf das jetzige.",
+      "Der BMC startet neu und bootet das bereitgestellte Image. Die Knoten verlieren für etwa eine halbe Minute ihr Netzwerk. Mit Firmware v2.65.0 oder neuer behalten sie normalerweise ihren Strom, sicher ist das bei einem Turing Pi 2 v2.4 aber nicht. Fahren Sie sie vorher herunter, wenn ein Stromausfall Schaden anrichten würde. Kommt das neue Image nicht sauber hoch, bootet das Board zurück auf das jetzige.",
     upgradeUnknown:
-      "Der BMC startet neu und bootet das bereitgestellte Image. Bei einem Turing Pi 2 v2.5 laufen die Compute-Module weiter, bei einem v2.4 schaltet ein BMC-Neustart aber auch alle vier Knoten aus und wieder ein; fahren Sie sie daher vorher herunter. Kommt das neue Image nicht sauber hoch, bootet das Board zurück auf das jetzige.",
+      "Der BMC startet neu und bootet das bereitgestellte Image. Die Knoten verlieren für etwa eine halbe Minute ihr Netzwerk. Bei einem Turing Pi 2 v2.5 behalten sie ihren Strom. Bei einem v2.4 ist das nicht sicher; fahren Sie sie daher vorher herunter, wenn ein Stromausfall Schaden anrichten würde. Kommt das neue Image nicht sauber hoch, bootet das Board zurück auf das jetzige.",
   },
   storage: {
     unmounted:
@@ -227,10 +228,6 @@ const translations = {
       "Die auf diesem Volume gespeicherten Einstellungen – Netzwerkkonfiguration, Zertifikate, Knotennamen und Anwendungsdaten – werden unwiderruflich gelöscht und lassen sich nicht wiederherstellen. Sie werden jetzt nicht geladen, sind aber noch vorhanden, bis Sie das tun.",
     repairTryReboot:
       "Das Einbinden ist vielleicht nur dieses eine Mal fehlgeschlagen; versuchen Sie daher zuerst einen einfachen Neustart. Reparieren Sie nur, wenn die Meldung wiederkommt.",
-    repairNodes:
-      "Bei einem Turing Pi 2 v2.4 schaltet der BMC-Neustart auch alle vier Knoten aus und wieder ein; fahren Sie sie daher vorher herunter.",
-    repairNodesUnknown:
-      "Bei einem Turing Pi 2 v2.4 schaltet der BMC-Neustart auch alle vier Knoten aus und wieder ein; fahren Sie sie daher vorher herunter. Bei einem v2.5 laufen die Knoten weiter.",
     repairStarted:
       "Das Einstellungsvolume wird entfernt, und das Board startet neu.",
     repairFailed: "Der Einstellungsspeicher konnte nicht repariert werden",
@@ -727,6 +724,76 @@ const translations = {
     saveFailed: "Die Einstellungen wurden nicht gespeichert",
     renewFailed: "Die Erneuerung wurde nicht gestartet",
     offFailed: "Die automatischen Zertifikate wurden nicht ausgeschaltet",
+  },
+  otlp: {
+    title: "Log-Export (OpenTelemetry)",
+    intro: "Die Logs des Boards per OTLP/HTTP an Ihren Log-Server senden.",
+    on: "An",
+    off: "Aus",
+    setUp: "Log-Export einrichten",
+    change: "Einstellungen ändern",
+    enable: "Logs senden",
+    endpoint: "Adresse (vollständige URL)",
+    exampleCollector: "OpenTelemetry Collector:",
+    exampleVictoria: "VictoriaLogs:",
+    secretsNote:
+      "Geheimnisse gehören in einen Header, nicht in die Adresse: Das Board zeigt die Adresse an und speichert sie in der Sicherung der Einstellungen.",
+    caField: "CA-Zertifikat (PEM-Text)",
+    caHint: "Optional. Leer lassen für die CA-Liste des Boards.",
+    caStored: "Ein Zertifikat ist gespeichert.",
+    caRemove: "Zertifikat entfernen",
+    caKeep: "Gespeichertes Zertifikat behalten",
+    caFile: "Datei wählen",
+    fileFailed: "Die Datei konnte nicht gelesen werden.",
+    headers: "Header",
+    headersStored: "Gespeichert: {{names}}",
+    headersKeep: "Gespeicherte Header behalten",
+    headersReplace: "Alle ersetzen",
+    headersRemove: "Entfernen",
+    headerName: "Name",
+    headerValue: "Wert (geheim)",
+    headerAdd: "Header hinzufügen",
+    headerDrop: "Header {{number}} entfernen",
+    headerHint: "Nach dem Speichern zeigt das Board einen Wert nie wieder an.",
+    headersDropped:
+      "Server oder CA wurden geändert, deshalb entfernt das Board die gespeicherten Header. Geben Sie sie erneut ein.",
+    plainText:
+      "Mit http:// kann jeder auf dem Weg durchs Netz die Header mitlesen. Nutzen Sie möglichst https://.",
+    kernel: "Auch Kernel-Meldungen senden",
+    test: "Testzeile senden",
+    testing: "Testzeile wird gesendet…",
+    testOk: "Der Server hat die Testzeile angenommen.",
+    testBad: "Die Testzeile wurde nicht angenommen.",
+    testStatus: "HTTP-Status: {{status}}",
+    testBusy:
+      "Das Board hat den Test nicht gestartet. Vielleicht läuft schon einer.",
+    testFailed: "Der Test wurde nicht ausgeführt",
+    waiting: "Wartend",
+    sent: "Gesendet",
+    dropped: "Verworfen",
+    lastSuccess: "Letzter Erfolg",
+    lastError: "Letzter Fehler",
+    never: "Keiner",
+    readFailed: "Das Board hat den Zustand nicht geliefert.",
+    saved: "Einstellungen für den Log-Export gespeichert.",
+    saveFailed: "Die Einstellungen wurden nicht gespeichert",
+    changedMeanwhile:
+      "Die Einstellungen wurden inzwischen geändert, deshalb wurde nichts gespeichert. Wenn Sie die neuen Einstellungen laden, gehen Ihre Eingaben hier verloren.",
+    loadNew: "Neue Einstellungen laden",
+    saveAnyway: "Trotzdem speichern",
+    caOtherHost:
+      "Das gespeicherte CA-Zertifikat bleibt, und das Board vertraut dann keinem anderen. Wenn der neue Server es nicht verwendet, wählen Sie „Zertifikat entfernen“.",
+    problems: {
+      url: "Geben Sie eine vollständige Adresse ein, die mit http:// oder https:// beginnt.",
+      userInfo:
+        "Nehmen Sie Benutzername und Passwort aus der Adresse. Setzen Sie sie in einen Header.",
+      privateKey:
+        "Das war ein privater Schlüssel. Er wurde nicht gesendet, und das Feld wurde geleert. Fügen Sie nur das Zertifikat ein.",
+      headerHalf: "Geben Sie Name und Wert des Headers ein.",
+      headerName:
+        "Ein Header-Name hat keine Leerzeichen und keinen Doppelpunkt.",
+      headerTwice: "Jeder Header-Name darf nur einmal vorkommen.",
+    },
   },
   sshKeys: {
     title: "SSH-Schlüssel",
