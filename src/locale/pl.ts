@@ -852,6 +852,22 @@ const translations = {
   },
   settings: {
     timeOffset: "odchylenie {{value}} {{unit}}",
+    syslogTitle: "Serwer syslog",
+    syslogIntro: "Wysyłaj log systemowy tego BMC na serwer syslog.",
+    syslogEnable: "Wysyłaj log systemowy",
+    syslogHost: "Host",
+    syslogHostPlaceholder: "logs.example, 203.0.113.10 lub [2001:db8::1]",
+    syslogPort: "Port",
+    syslogProtocol: "Protokół",
+    syslogProtocolUdp: "UDP",
+    syslogProtocolTcp: "TCP",
+    syslogHostBad:
+      "Host to nazwa hosta, adres IPv4 lub adres IPv6 w nawiasach kwadratowych.",
+    syslogPortBad: "Port to liczba od 1 do 65535.",
+    syslogNote:
+      "Tożsamość serwera nie jest sprawdzana, a wiersze są wysyłane bez szyfrowania. Nazwa wpisana przy nieudanym logowaniu trafia do tego logu. Przy UDP wiersze z uruchamiania mogą zginąć; TCP zapobiega większości takich strat.",
+    syslogSaved: "zapisano ustawienia serwera syslog",
+    syslogDisabled: "wysyłanie wyłączone; ostatni host zachowany",
   },
   // SSH keys and the password on several boards at once.
   fleetAccess: {

@@ -843,6 +843,22 @@ const translations = {
   },
   settings: {
     timeOffset: "afwijking {{value}} {{unit}}",
+    syslogTitle: "Syslogserver",
+    syslogIntro: "Stuur het systeemlog van deze BMC naar een syslogserver.",
+    syslogEnable: "Het systeemlog versturen",
+    syslogHost: "Host",
+    syslogHostPlaceholder: "logs.example, 203.0.113.10 of [2001:db8::1]",
+    syslogPort: "Poort",
+    syslogProtocol: "Protocol",
+    syslogProtocolUdp: "UDP",
+    syslogProtocolTcp: "TCP",
+    syslogHostBad:
+      "De host is een hostnaam, een IPv4-adres of een IPv6-adres tussen blokhaken.",
+    syslogPortBad: "De poort is een getal van 1 tot en met 65535.",
+    syslogNote:
+      "De identiteit van de server wordt niet gecontroleerd en de regels worden onversleuteld verstuurd. Een naam die bij een mislukte aanmelding is getypt, staat in dat log. Met UDP kunnen regels van het opstarten verloren gaan; TCP voorkomt het meeste daarvan.",
+    syslogSaved: "instellingen van de syslogserver opgeslagen",
+    syslogDisabled: "versturen uitgeschakeld; de laatste host blijft bewaard",
   },
   // SSH keys and the password on several boards at once.
   fleetAccess: {

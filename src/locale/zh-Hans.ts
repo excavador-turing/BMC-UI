@@ -810,6 +810,21 @@ const translations = {
   },
   settings: {
     timeOffset: "偏移 {{value}} {{unit}}",
+    syslogTitle: "Syslog 服务器",
+    syslogIntro: "将此 BMC 的系统日志发送到 Syslog 服务器。",
+    syslogEnable: "发送系统日志",
+    syslogHost: "主机",
+    syslogHostPlaceholder: "logs.example、203.0.113.10 或 [2001:db8::1]",
+    syslogPort: "端口",
+    syslogProtocol: "协议",
+    syslogProtocolUdp: "UDP",
+    syslogProtocolTcp: "TCP",
+    syslogHostBad: "主机可以是主机名、IPv4 地址，或带方括号的 IPv6 地址。",
+    syslogPortBad: "端口是 1 到 65535 之间的数字。",
+    syslogNote:
+      "不会验证服务器的身份，日志行以明文发送。登录失败时输入的名称会出现在该日志中。UDP 可能丢失启动阶段的日志行；TCP 可避免大部分丢失。",
+    syslogSaved: "Syslog 服务器设置已保存",
+    syslogDisabled: "已停止发送；保留最后一个主机",
   },
   // SSH keys and the password on several boards at once.
   fleetAccess: {
