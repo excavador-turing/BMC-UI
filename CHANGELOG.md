@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v4.18.0] — 2026-12-30
+
 ### Added
 
 - A Collector card on Maintenance. It turns remote logging on or off, and
